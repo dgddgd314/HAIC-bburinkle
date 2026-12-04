@@ -102,6 +102,9 @@ class Mission4(Mission):
         if pose is None:
             return False
         if abs(pose[1] - y) > 1.0:
+            # Back away from the camera position before turning beside the door jamb.
+            if pose[0] > 17.0 and not nav.go_to(16.85, pose[1], tol=0.09):
+                return False
             if not nav.go_to(16.3, pose[1], tol=0.18):
                 return False
             if not nav.go_to(16.3, y, tol=0.18):

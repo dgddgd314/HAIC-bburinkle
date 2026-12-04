@@ -1,5 +1,6 @@
 """ROS-free regression tests for the navigation controller."""
 import math
+import threading
 import unittest
 from unittest.mock import Mock, patch
 
@@ -21,6 +22,15 @@ class NavigationTests(unittest.TestCase):
         self.mission.stop.assert_called()
         self.mission.cmd_vel.assert_not_called()
         self.nav.grid.plan.assert_not_called()
+
+    def test_m4_respawn_interrupts_navigation(self):
+        """M4의 방 배치가 바뀌면 촬영하던 위치를 향해 계속 걷지 않는다."""
+        respawn = threading.Event()
+        nav = Navigator(self.mission, grid=Mock(), interrupted=respawn)
+        respawn.set()
+        self.assertFalse(nav.follow([(0, 0), (2, 0)], tol=0.15, timeout=1))
+        self.mission.stop.assert_called()
+        self.mission.cmd_vel.assert_not_called()
 
     def test_deviation_near_later_segment(self):
         """Drifting across a switchback must not select its return leg."""
