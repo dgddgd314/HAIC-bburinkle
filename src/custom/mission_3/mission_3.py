@@ -1,4 +1,25 @@
 #!/usr/bin/env python3
+"""Mission 3: cliff course. Walk in through the entrance door, go south (-y) along the east
+column (x 11.85-13), jump only gaps 1, 3 and 5, walk out through the exit door.
+
+Gaps 2 and 4 only span x 5.5-11.85 (README), so the east column has floor beside them: walking
+south there (WALK_X) passes them without a jump.
+
+Geometry (README, world m): gaps span y [lo, hi]; gaps 1, 3, 5 cover x 6.65-13 and gaps 2, 4
+cover x 5.5-11.85. Between gaps there is a 1.15 m strip of floor. For each gap: stand with the
+pelvis BEFORE m behind the near edge, facing -y, jump gap + BEFORE + PAST so the pelvis lands
+PAST m beyond the far edge.
+
+Each floor strip is built from two triangular collision prisms whose diagonal seam crosses
+the strip; standing or landing on the seam makes a foot catch the edge (offline: gap 2 at
+x = 11.0 failed 2/6 even without latency, 6/6 at x = 7.15). JUMP_XS puts every take-off and
+landing >= 0.25 m away from a seam; between jumps G1 walks south at WALK_X.
+
+A fall into a gap respawns G1 at (16, 11) (+30 s); we then start over from the entrance,
+at most MAX_ATTEMPTS times in total (the whole run only allows 2 respawns). If a retry starts
+with G1 still inside the room (no respawn), it carries on from there instead: a planned path back
+to the entrance would cut across the gaps.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +30,52 @@ SRC_ROOT = Path(__file__).resolve().parents[2]
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+import math  # noqa: E402
+import time  # noqa: E402
+
 from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
+from custom.navigation.nav import Navigator  # noqa: E402
+from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd  # noqa: E402
+from custom.jump.jump_runner import JumpRunner  # noqa: E402
+
+ENTRY_OUT = (13.75, 20.125)       # in front of the entrance door (corridor side; door y 19.53-20.73)
+ENTRY_PRE = (14.6, 20.13)         # 0.85 m before the door on its centre line: the last leg is straight west
+                                  # (a 75 deg turn at the door carried G1 into the north door post, sim NaN)
+ENTRY_IN = (12.3, 20.2)           # just inside the door (strip y 19.60-20.75): turn south here, then walk
+                                  # 0.3 m to gap 1 (heading is corrected while walking)
+GAPS = ((19.25, 19.60), (15.80, 16.45), (11.90, 12.75))   # gaps 1, 3, 5 (y lo, y hi)
+GAP_IDS = (1, 3, 5)
+JUMP_XS = (12.25, 12.25, 12.25)  # take-off x per gap, east column (gap 3 was 12.05 for a collision seam: the
+                                  # walk there veered west towards gap 2, 12/4 trying 12.25)
+WALK_X = 12.4                     # walk south here between jumps: >= 0.5 m east of gaps 2 / 4 (x <= 11.85)
+BEFORE = 0.30                     # pelvis behind the near edge at take-off (toe ~0.15 m behind)
+PAST = 0.45                       # planned pelvis landing beyond the far edge
+MAX_TARGET = 1.75                 # trained up to 2.0 m; a 1.89 m jump landed too hard and tumbled (real sim)
+JUMP_BIAS = (0.40, 0.17, 0.10)   # per gap (1, 3, 5), with the IMU-synced runner (lands ~at the target):
+                                  # gap 3: 0.40 landed 0.8 past, on the seam at y ~14.85 (2 falls / 11; offline 5/6),
+                                  #   0.17 -> ~0.5 past (offline 16/16); gap 5: 1.15 m strip, south wall behind
+ROOM_X_MAX = 13.0                 # cliff room interior x < 13.0 (east wall with both doors)
+ROOM_Y = (10.775, 20.75)          # south / north walls
+EXIT_OUT = (13.6, 11.375)         # success box x 13.0-14.2, y 10.775-11.975 (strafe there facing south)
+SOUTH = -math.pi / 2
+MAX_ATTEMPTS = 2
+# take-off placement (body frame, facing the gap).  The jump target is recomputed from the measured
+# distance to the edge, so a few cm along the jump only shift the take-off, not the landing.
+# Rough is fine ("go roughly there and jump"); only the safety limits stay.
+POS_TOL = 0.20                    # too far back: a longer jump (MAX_TARGET may cut it a little short)
+TOL_CLOSE = 0.08                  # too close to the edge (toe margin ~0.15 m at BEFORE)
+TOL_SIDE = 0.10                   # sideways: landings stay >= ~0.15 m from the floor seams (JUMP_XS)
+YAW_TOL = math.radians(4.0)       # the jump goes where G1 faces: 9 deg landed 0.57 m sideways (seam)
+V_CORRIDOR = 1.8                  # m/s, corridor walk to the entrance (fast policy: 1.96 m/s offline)
+V_DRIVE, VY_DRIVE, W_DRIVE = 0.6, 0.4, 1.0     # holonomic moves inside the cliff room (1.0 m/s overshot into gap 3)
+V_COLUMN = 0.75                   # m/s, south along the east column to each take-off point (braking 0.6 m/s^2)
+VX_BACK = 0.25                    # backwards walking is the least stable
+
+BUNDLE = Path(__file__).resolve().parents[1] / "jump" / "models" / "haic_jump"
+
+
+def wrap(a):
+    return math.atan2(math.sin(a), math.cos(a))
 
 
 class Mission3(Mission):
@@ -17,10 +83,255 @@ class Mission3(Mission):
 
     def __init__(self) -> None:
         super().__init__()
+        self.nav = Navigator(self, v_max=V_CORRIDOR, w_max=1.6)
+        bundle = self.policies.get("jump")
+        bundle = Path(bundle).parent if bundle is not None else BUNDLE
+        self.jr = JumpRunner(self, bundle)
+        self.respawns = 0
+        from std_msgs.msg import Empty
+        from rclpy.qos import qos_profile_sensor_data
+        self.create_subscription(Empty, "/g1/respawned", self._on_respawned, qos_profile_sensor_data)
+
+    def _on_respawned(self, _msg):
+        self.respawns += 1
+
+    def log(self, text: str) -> None:
+        t0 = getattr(self, "_t0", None)             # prefix: seconds since the mission began
+        super().log(text if t0 is None else f"{time.monotonic() - t0:6.1f}s {text}")
+
+    # ------------------------------------------------------------------ motion helpers
+    def place(self, x, y, yaw, tol=POS_TOL, timeout=8.0) -> bool:
+        """Precise stand-still placement: holonomic P control in the body frame."""
+        deadline = time.monotonic() + timeout
+        good = 0
+        r0 = self.respawns
+        try:
+            while time.monotonic() < deadline:
+                if self.respawns != r0:
+                    return False
+                if not self.localized():
+                    self.stop()
+                    good = 0
+                    time.sleep(0.1)
+                    continue
+                p = self.m_pose()
+                if p is None:
+                    continue
+                ex, ey, eyaw = x - p[0], y - p[1], wrap(yaw - p[2])
+                c, s = math.cos(p[2]), math.sin(p[2])
+                bx, by = c * ex + s * ey, -s * ex + c * ey
+                if -TOL_CLOSE < bx < tol and abs(by) < TOL_SIDE and abs(eyaw) < YAW_TOL:
+                    good += 1
+                    if good >= 2:                    # ~0.1 s inside the tolerance
+                        return True
+                else:
+                    good = 0
+                vx = max(-0.3, min(0.3, 1.0 * bx))     # slow final approach: a fast stop spoils the jump
+                vy = max(-0.25, min(0.25, 1.0 * by))
+                wz = max(-0.8, min(0.8, 1.5 * eyaw))
+                # the walking policy ignores small commands: push at least MIN_MOVE (short pulses)
+                if not -TOL_CLOSE * 0.5 < bx < tol * 0.5 and abs(vx) < MIN_MOVE[0]:
+                    vx = math.copysign(MIN_MOVE[0], bx)
+                if abs(by) > TOL_SIDE * 0.5 and abs(vy) < MIN_MOVE[1]:
+                    vy = math.copysign(MIN_MOVE[1], by)
+                if abs(eyaw) > YAW_TOL * 0.5 and abs(wz) < MIN_MOVE[2]:
+                    wz = math.copysign(MIN_MOVE[2], eyaw)
+                send_cmd(self, vx, vy, wz)          # real m/s, rad/s
+                time.sleep(0.05)
+            return False
+        finally:
+            self.stop()
+
+    def drive(self, x, y, yaw, tol=0.12, timeout=30.0, vmax=V_DRIVE, vy_max=VY_DRIVE,
+              yaw_tol=math.radians(10.0), through=False) -> bool:
+        """Fast holonomic move (no turning to face the goal): body-frame P control, slows near the goal.
+        through=True: a waypoint -- no braking, return within tol and keep walking (no stop)."""
+        t_start = time.monotonic()
+        deadline = t_start + timeout
+        r0 = self.respawns
+        try:
+            while time.monotonic() < deadline:
+                if self.respawns != r0:              # fell: the pose we steer by is gone
+                    return False
+                if not self.localized():             # never walk on a stale / wrong pose near a gap
+                    self.stop()
+                    time.sleep(0.1)
+                    continue
+                p = self.m_pose()
+                if p is None:
+                    continue
+                ex, ey, eyaw = x - p[0], y - p[1], wrap(yaw - p[2])
+                d = math.hypot(ex, ey)
+                if d < tol and (through or abs(eyaw) < yaw_tol):
+                    return True
+                c, s = math.cos(p[2]), math.sin(p[2])
+                bx, by = c * ex + s * ey, -s * ex + c * ey
+                # m/s; smaller commands do not move the policy. Braking profile above 0.6 m/s
+                # (constant deceleration), the old P ramp below it
+                sp = vmax if through else max(MIN_MOVE[0], min(1.5 * d, 0.6) if vmax <= 0.6 else
+                         min(vmax, max(1.5 * d, math.sqrt(2.0 * 0.6 * max(0.0, d - 0.15)))))
+                # gentle start (right after a landing G1 is still unsteady: starting at 0.9 m/s it
+                # stumbled, turned 25 deg and fell beside gap 2) and slow while badly off heading
+                sp = min(sp, 0.3 + 0.6 * (time.monotonic() - t_start))
+                if abs(eyaw) > math.radians(15.0):
+                    sp = min(sp, 0.3)
+                vx, vy = bx / max(d, 1e-6) * sp, by / max(d, 1e-6) * sp
+                scale = max(vx / vmax, -vx / VX_BACK, abs(vy) / vy_max, 1.0)  # straight line, inside the speed box
+                vx, vy = vx / scale, vy / scale
+                wz = max(-W_DRIVE, min(W_DRIVE, 1.5 * eyaw))
+                send_cmd(self, vx, vy, wz)          # real m/s, rad/s
+                time.sleep(0.05)
+            return False
+        finally:
+            if not through:
+                self.stop()
+
+    def localized(self) -> bool:
+        """Our localizer's own verdict (fresh /localization/status: ok and not re-searching)."""
+        st = self.nav._status
+        return st is not None and time.monotonic() - st[0] < 1.0 and bool(st[1].get("ok")) \
+            and not st[1].get("searching")
+
+    def m_pose(self):
+        p = self.nav.pose(0.5)
+        if p is None:
+            time.sleep(0.05)
+        return p
+
+    # ------------------------------------------------------------------ course
+    def attempt(self, start_respawns) -> str:
+        """One try from wherever G1 is. Returns 'ok', 'respawned' or 'failed'."""
+        base = [start_respawns]
+
+        def fell():
+            return self.respawns > base[0]
+
+        # decide inside / outside on a locked pose: before the lock pose() is None or stale, and
+        # the fallback (plan to the entrance) is exactly the path across the gaps
+        self.nav.wait_localized(timeout=20.0)
+        p = self.nav.pose()
+        if p is not None and p[0] < ROOM_X_MAX and ROOM_Y[0] < p[1] < ROOM_Y[1]:
+            # still inside (no respawn): never plan back to the entrance -- that path crosses the
+            # gaps. Gaps are bands in y, so a move east at the same y stays on this strip; then
+            # carry on with the gaps still south of G1.
+            first = sum(1 for lo, hi in GAPS if p[1] < 0.5 * (lo + hi))
+            self.log(f"[mission 3] still inside at ({p[0]:.2f}, {p[1]:.2f}): "
+                     f"carrying on from gap {GAP_IDS[first] if first < len(GAPS) else 'exit'}")
+            if not self.drive(WALK_X, p[1], SOUTH, tol=0.15):
+                return "respawned" if fell() else "failed"
+        else:
+            first = 0
+            # corridor -> in front of the door -> through it walking west, without stopping at the
+            # door (the straight last leg stays on the first strip, y 19.60-20.75). A fall on the
+            # way respawns G1 at (16, 11): stop at once -- the rest of the path would then lead
+            # from there straight across the room -- and start over.
+            if not self.nav.go_to(*ENTRY_PRE, tol=0.2, timeout=150.0, then=[ENTRY_OUT, ENTRY_IN], abort=fell,
+                                   log_every=2.0):
+                return "respawned" if fell() else "failed"
+            base[0] = self.respawns
+            self.log("[mission 3] inside")
+            self.nav.turn_to(SOUTH, tol_deg=8.0)
+        for k, ((lo, hi), jx, bias) in enumerate(zip(GAPS, JUMP_XS, JUMP_BIAS)):
+            if k < first:
+                continue
+            i = GAP_IDS[k]
+            ty = hi + BEFORE
+            p = self.nav.pose()
+            if p is None:
+                return "respawned" if fell() else "failed"
+            if p[0] < WALK_X - 0.25:                   # keep clear of gaps 2 / 4 (x <= 11.85) going south
+                # step east and on without stopping (a waypoint 0.3 m south, same strip)
+                if not self.drive(WALK_X, p[1] - 0.3, SOUTH, tol=0.15, vmax=0.5, through=True):
+                    return "respawned" if fell() else "failed"
+            # one walk to the take-off point, facing south. The policy ignores small turns while
+            # STANDING (< 0.8 rad/s) but follows them while walking, so the heading is set on the
+            # way and not adjusted after the stop (that overshot back and forth and left G1 still
+            # turning at take-off). Aim 5 cm behind: G1 drifts on a little after the stop.
+            if not self.drive(jx, ty + 0.05, SOUTH, tol=0.08, vmax=V_COLUMN, yaw_tol=YAW_TOL):
+                return "respawned" if fell() else "failed"
+            self.nav.settle(0.8)                     # fully at rest: no turn left in the body
+            # the jump makes up a far stand only up to MAX_TARGET (gap 5 stood 0.45 m back, jumped
+            # the capped 1.75 m and landed 0.14 m past the edge)
+            tol_far = max(0.04, min(POS_TOL, MAX_TARGET - (BEFORE + (hi - lo) + PAST + bias) - 0.02)) + 0.05
+
+            def safe(q):
+                return (q is not None and -TOL_CLOSE <= q[1] - ty <= tol_far and abs(q[0] - jx) <= TOL_SIDE
+                        and abs(wrap(SOUTH - q[2])) <= YAW_TOL + math.radians(1.0))
+
+            p = self.nav.pose()
+            if not safe(p):
+                self.log(f"[mission 3] gap {i}: stopped at {p}, correcting once")
+                self.place(jx, ty, SOUTH, tol=tol_far, timeout=6.0)
+                self.nav.settle(0.8)
+                p = self.nav.pose()
+                if not safe(p):
+                    self.log(f"[mission 3] gap {i}: still off ({p}), not jumping")
+                    return "respawned" if fell() else "failed"
+            p = self.nav.pose()
+            before = p[1] - hi                       # measured distance behind the edge
+            target = min(before + (hi - lo) + PAST + bias, MAX_TARGET)
+            self.log(f"[mission 3] gap {i} ({hi - lo:.2f} m): at ({p[0]:.2f}, {p[1]:.2f}, "
+                     f"{math.degrees(p[2]):.0f} deg), {before:.2f} m before edge -> jump {target:.2f} m")
+            r = self.jr.jump(target)
+            self.log(f"[mission 3] gap {i}: {r.reason}, max tilt {r.max_tilt_deg:.0f} deg")
+            if fell() or not r.ok:
+                # a fall respawns G1 after 5 s (sim) below 0.3 m, ~15 s wall at the sim's real-time
+                # factor: wait for it rather than walk blind
+                end = time.monotonic() + 30.0
+                while not fell() and time.monotonic() < end:
+                    self.stop()
+                    time.sleep(0.1)
+                if fell():
+                    return "respawned"
+            # the landing tilts the lidar (pitch ~20 deg): let the localizer re-lock, and the walking
+            # policy settle after the jump policy hands back, before moving
+            self.nav.settle(1.0)
+            if not self.nav.wait_localized(timeout=20.0):
+                return "respawned" if fell() else "failed"
+            self.log(f"[mission 3] gap {i}: localized again")
+            p = self.nav.pose()
+            if p is not None:
+                self.log(f"[mission 3] gap {i}: landed at ({p[0]:.2f}, {p[1]:.2f}), "
+                         f"{lo - p[1]:.2f} m past the edge (planned {PAST:.2f})")
+                if lo - p[1] < 0.30:
+                    # short landing, heels near the edge: first step straight south onto the strip
+                    # (a 1.15 m strip; straight south keeps clear of gaps 2 / 4 beside it)
+                    self.log(f"[mission 3] gap {i}: close to the edge, stepping south first")
+                    if not self.drive(p[0], lo - PAST, SOUTH, tol=0.10):
+                        return "respawned" if fell() else "failed"
+            if fell():
+                return "respawned"
+        self.log("[mission 3] last jump done, to the exit")
+        # last strip -> exit door
+        # strafe east through the exit door at the policy's full sideways speed; the exit box is
+        # 1.2 m wide in x, so stop on entering it
+        if not self.drive(*EXIT_OUT, SOUTH, tol=0.3, vy_max=0.5):
+            return "respawned" if fell() else "failed"
+        self.nav.settle(0.3)
+        return "ok"
 
     def run(self) -> MissionResult:
         self.begin_mission(3)
-        # TODO: Cross the cliff course (a fall respawns G1 at the start: /g1/respawned).
+        t0 = self._t0 = time.monotonic()
+        for k in range(MAX_ATTEMPTS):
+            r = self.attempt(self.respawns)
+            self.log(f"[mission 3] attempt {k + 1}: {r} ({time.monotonic() - t0:.0f} s)")
+            if r == "ok":
+                break
+            if r == "failed":                         # e.g. the localizer did not re-lock after a landing
+                self.stop()
+                self.nav.settle(1.0)
+                self.nav.wait_localized(timeout=10.0)
+                continue
+            self.nav.settle(1.0)                     # localizer re-seeds at (16, 11)
+            self.nav.wait_localized(timeout=20.0)
+            end = time.monotonic() + 20.0             # TF can still hold the pre-respawn pose
+            while time.monotonic() < end:
+                p = self.nav.pose(1.0)
+                if p is not None and math.hypot(p[0] - 16.0, p[1] - 11.0) < 1.0:
+                    break
+                time.sleep(0.2)
+        self.stop()
         return self.result()
 
 

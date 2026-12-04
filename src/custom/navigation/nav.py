@@ -12,11 +12,12 @@ from __future__ import annotations
 
 import heapq
 import math
-import threading
 import time
 from pathlib import Path
 
 import numpy as np
+
+from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd
 
 MAP_DIR = Path(__file__).resolve().parents[1] / "maps_structural"
 RES0, OX, OY = 0.02, 5.0, -0.5            # source grid: 2 cm, lower-left world (5.0, -0.5)
@@ -45,31 +46,6 @@ class GridMap:
 
     def free(self, r, c) -> bool:
         return self.inside(r, c) and not self.blocked[r, c]
-
-    def segment_free(self, x, y, tx, ty) -> bool:
-        """Check every grid cell crossed by a world-space steering segment."""
-        r, c = self.to_cell(x, y)
-        goal_r, goal_c = self.to_cell(tx, ty)
-        dx, dy = tx - x, ty - y
-        step_c = 1 if dx > 0 else -1
-        step_r = 1 if dy > 0 else -1
-        while self.free(r, c):
-            if (r, c) == (goal_r, goal_c):
-                return True
-            edge_x = OX + (c + (step_c > 0)) * self.cell
-            edge_y = OY + (r + (step_r > 0)) * self.cell
-            cross_x = (edge_x - x) / dx if c != goal_c else math.inf
-            cross_y = (edge_y - y) / dy if r != goal_r else math.inf
-            if math.isclose(cross_x, cross_y, rel_tol=0, abs_tol=1e-12):
-                if not self.free(r, c + step_c) or not self.free(r + step_r, c):
-                    return False
-                c += step_c
-                r += step_r
-            elif cross_x < cross_y:
-                c += step_c
-            else:
-                r += step_r
-        return False
 
     def nearest_free(self, r, c, max_cells: int = 15):
         if self.free(r, c):
@@ -152,44 +128,44 @@ class GridMap:
 class Navigator:
     """Walks a mission's G1 along planned paths using self.pose() and self.cmd_vel()."""
 
+    # braking: the walking wrapper ramps the command down (~2.4 m/s^2 real with the fast policy) and
+    # the robot lags behind it, so plan with a softer deceleration
+    DECEL = 0.8                              # m/s^2 (1.4 overshot a cone box by 0.21 m at 1.8 m/s)
+    NEAR = 0.7                               # m: closer than this, move holonomically (no turning)
+    W_ICP = 0.9                              # rad/s: 1.2-1.6 made the ICP localizer lose lock (cone room)
+
     def __init__(self, mission, grid: GridMap | None = None, *, v_max: float = 0.5,
-                 w_max: float = 0.7, lookahead: float = 0.6, log=None, interrupted=None):
-        """Follow paths until completion or an optional mission interruption."""
+                 w_max: float = 0.7, lookahead: float = 0.6, log=None):
         self.m = mission
         self.grid = grid or GridMap()
-        self.v_max, self.w_max, self.look = v_max, w_max, lookahead
+        self.v_max, self.w_max = v_max, w_max
+        # look further ahead when walking fast (fewer zig-zags on the path)
+        self.look = max(lookahead, 0.45 * v_max)
         self.log = log or getattr(mission, "log", print)
-        self.interrupted = interrupted or threading.Event()
+        self._status = None                 # last /localization/status JSON (our localizer node)
+        from std_msgs.msg import String
+        mission.create_subscription(String, "/localization/status", self._on_status, 10)
+
+    def _on_status(self, msg):
+        import json
+        try:
+            self._status = (time.monotonic(), json.loads(msg.data))
+        except ValueError:
+            pass
 
     def wait_localized(self, timeout: float = 20.0) -> bool:
         """Block until /localization/status says ok and not searching (e.g. right after
         a respawn the TF can still hold the pre-teleport pose for a moment)."""
-        import json
-        from std_msgs.msg import String
-        ready = threading.Event()
-
-        def on_status(msg):
-            """Use only a localization result delivered during this wait."""
-            try:
-                status = json.loads(msg.data)
-            except ValueError:
-                ready.clear()
-                return
-            if status.get("ok") and not status.get("searching"):
-                ready.set()
-            else:
-                ready.clear()
-
-        sub = self.m.create_subscription(String, "/localization/status", on_status, 1)
-        try:
-            end = time.monotonic() + timeout
-            while time.monotonic() < end and not self.interrupted.is_set():
-                self.m.stop()
-                if ready.wait(0.1):
-                    return not self.interrupted.is_set()
-        finally:
-            self.m.destroy_subscription(sub)
-        self.log("[nav] localization readiness timed out")
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            st = self._status
+            if st is not None and time.monotonic() - st[0] < 1.0:
+                s = st[1]
+                if s.get("ok") and not s.get("searching"):
+                    return True
+            self.m.stop()
+            time.sleep(0.1)
+        self.log("[nav] localization not ready, continuing anyway")
         return False
 
     def pose(self, wait: float = 2.0):
@@ -202,11 +178,10 @@ class Navigator:
         return None
 
     def go_to(self, x: float, y: float, tol: float = 0.2, timeout: float = 120.0,
-              final_yaw: float | None = None) -> bool:
-        """Plan and follow a route only after localization reports ready."""
-        if not self.wait_localized():
-            self.m.stop()
-            return False
+              final_yaw: float | None = None, then=(), abort=None, log_every: float = 0.0) -> bool:
+        """then: extra waypoints walked straight after (x, y) without stopping there;
+        abort: callable, True -> stop and return False (e.g. G1 respawned)."""
+        self.wait_localized()
         p = self.pose(5.0)
         if p is None:
             self.log("[nav] no pose (map -> pelvis TF missing)")
@@ -215,20 +190,23 @@ class Navigator:
         if path is None:
             self.log(f"[nav] no path from ({p[0]:.2f}, {p[1]:.2f}) to ({x:.2f}, {y:.2f})")
             return False
+        path = list(path) + [tuple(w) for w in then]
         self.log(f"[nav] path {len(path)} pts: " + " -> ".join(f"({a:.1f},{b:.1f})" for a, b in path))
-        ok = self.follow(path, tol, timeout)
+        ok = self.follow(path, tol, timeout, abort, log_every)
         if ok and final_yaw is not None:
             ok = self.turn_to(final_yaw)
         return ok
 
-    def follow(self, path, tol: float, timeout: float) -> bool:
-        """Follow consecutive path segments and stop if the current segment is lost."""
+    def follow(self, path, tol: float, timeout: float, abort=None, log_every: float = 0.0) -> bool:
         deadline = time.monotonic() + timeout
         seg = 0
         gx, gy = path[-1]
         lost_since = None
+        t_log = time.monotonic()
         try:
-            while time.monotonic() < deadline and not self.interrupted.is_set():
+            while time.monotonic() < deadline:
+                if abort is not None and abort():
+                    return False
                 p = self.m.pose(timeout=0.2)
                 if p is None:
                     self.m.stop()
@@ -239,88 +217,130 @@ class Navigator:
                     continue
                 lost_since = None
                 x, y, yaw = p
+                if log_every and time.monotonic() - t_log >= log_every:
+                    t_log = time.monotonic()
+                    self.log(f"[nav]   at ({x:.2f}, {y:.2f}, {math.degrees(yaw):.0f} deg)")
                 dg = math.hypot(gx - x, gy - y)
+                if dg < tol:
+                    return True
+                if dg < self.NEAR:
+                    # short correction (e.g. after an overshoot): walk there in the body frame
+                    # instead of spinning round, keep the current heading
+                    c, s = math.cos(yaw), math.sin(yaw)
+                    bx, by = c * (gx - x) + s * (gy - y), -s * (gx - x) + c * (gy - y)
+                    sp = max(MIN_MOVE[0], min(0.6, 1.2 * dg))   # below MIN_MOVE the policy stands
+                    vx, vy = bx / dg * sp, by / dg * sp
+                    k = max(-vx / 0.4, abs(vy) / 0.35, 1.0)      # backwards <= 0.4, sideways <= 0.35
+                    send_cmd(self.m, vx / k, vy / k, 0.0)
+                    time.sleep(0.05)
+                    continue
                 # advance along the path: lookahead point on the remaining polyline
                 while seg < len(path) - 2 and math.hypot(path[seg + 1][0] - x, path[seg + 1][1] - y) < self.look:
-                    # A nearby waypoint may still be on the far side of a corner.
-                    candidate = self._lookahead(path, seg + 1, x, y)
-                    if candidate is None:
-                        break
-                    if not self.grid.segment_free(x, y, *candidate):
-                        break
                     seg += 1
-                on_final_leg = seg >= len(path) - 2
-                if on_final_leg and dg < tol:
-                    return True
-                target = self._lookahead(path, seg, x, y)
-                if target is None:
-                    self.log("[nav] outside lookahead of current path segment; stopping")
-                    return False
-                tx, ty = target
-                if not self.grid.segment_free(x, y, tx, ty):
-                    # Rejoin the current leg before looking beyond the obstructed corner.
-                    ax, ay = path[seg]
-                    bx, by = path[min(seg + 1, len(path) - 1)]
-                    dx, dy = bx - ax, by - ay
-                    length_sq = dx * dx + dy * dy
-                    along = ((x - ax) * dx + (y - ay) * dy) / length_sq if length_sq else 0
-                    along = max(0.0, min(1.0, along))
-                    tx, ty = ax + along * dx, ay + along * dy
-                    if math.hypot(tx - x, ty - y) < 1e-6 or not self.grid.segment_free(x, y, tx, ty):
-                        self.log("[nav] no visible route back to path; stopping")
-                        return False
+                tx, ty = self._lookahead(path, seg, x, y)
                 heading = math.atan2(ty - y, tx - x)
                 err = math.atan2(math.sin(heading - yaw), math.cos(heading - yaw))
-                wz = max(-self.w_max, min(self.w_max, 1.5 * err))
+                w_lim = min(self.w_max, self.W_ICP)
+                wz = max(-w_lim, min(w_lim, 1.5 * err))
                 # forward speed: slow when facing away or close to the goal
-                v = self.v_max * max(0.0, math.cos(err)) ** 3 * min(1.0, dg / 0.8)
-                v = max(v, 0.08) if abs(err) < 0.35 else (0.0 if abs(err) > 0.8 else v)
+                v_stop = math.sqrt(2.0 * self.DECEL * max(0.0, dg - 0.5 * tol))
+                # reach the holonomic last stretch (NEAR) at ~0.5 m/s: arriving faster, the policy
+                # walks on a step or two after the stop (mission 2 stopped 0.1-0.2 m past the goal)
+                v_stop = min(v_stop, 0.5 + 1.2 * max(0.0, dg - self.NEAR))
+                v = min(self.v_max, v_stop, 0.5 + dg) * max(0.0, math.cos(err)) ** 3
+                # sharp corner ahead (> ~57 deg): arrive at it at ~0.5 m/s, or G1 swings wide
+                if seg + 2 < len(path):
+                    (ax, ay), (bx_, by_), (cx, cy) = path[seg], path[seg + 1], path[seg + 2]
+                    turn = abs(math.atan2(math.sin(math.atan2(cy - by_, cx - bx_) - math.atan2(by_ - ay, bx_ - ax)),
+                                          math.cos(math.atan2(cy - by_, cx - bx_) - math.atan2(by_ - ay, bx_ - ax))))
+                    if turn > 1.0:
+                        v = min(v, 0.5 + 0.8 * max(0.0, math.hypot(bx_ - x, by_ - y) - self.look))
+                v = max(v, MIN_MOVE[0]) if abs(err) < 0.35 else (0.0 if abs(err) > 0.8 else v)
                 # small lateral correction near the goal (G1 can strafe)
                 vy = 0.0
-                if on_final_leg and dg < 0.6:
+                if dg < 0.6:
                     ly = -math.sin(yaw) * (gx - x) + math.cos(yaw) * (gy - y)
                     vy = max(-0.2, min(0.2, 0.8 * ly))
-                self.m.cmd_vel(v, vy, wz)
+                send_cmd(self.m, v, vy, wz)
                 time.sleep(0.05)
-            self.log("[nav] interrupted or timed out")
+            self.log("[nav] timeout")
             return False
         finally:
             self.m.stop()
 
     def _lookahead(self, path, seg, x, y):
-        """Return the forward target on the active segment, or None when off route."""
-        ax, ay = path[seg]
-        bx, by = path[min(seg + 1, len(path) - 1)]
-        if math.hypot(bx - x, by - y) <= self.look:
-            return bx, by
-        dx, dy = bx - ax, by - ay
-        length_sq = dx * dx + dy * dy
-        if length_sq == 0:
-            return None
-        fx, fy = ax - x, ay - y
-        b = 2 * (fx * dx + fy * dy)
-        c = fx * fx + fy * fy - self.look ** 2
-        disc = b * b - 4 * length_sq * c
-        if disc >= 0:
-            t = (-b + math.sqrt(disc)) / (2 * length_sq)
-            if 0 <= t <= 1:
-                return ax + t * dx, ay + t * dy
-        return None
+        for i in range(seg, len(path) - 1):
+            ax, ay = path[i]
+            bx, by = path[i + 1]
+            dx, dy = bx - ax, by - ay
+            L2 = dx * dx + dy * dy
+            if L2 < 1e-9:
+                continue
+            # farthest point on this segment within the lookahead circle
+            fx, fy = ax - x, ay - y
+            b = 2 * (fx * dx + fy * dy)
+            c = fx * fx + fy * fy - self.look ** 2
+            disc = b * b - 4 * L2 * c
+            if disc >= 0:
+                t = (-b + math.sqrt(disc)) / (2 * L2)
+                if 0 <= t <= 1:
+                    return ax + t * dx, ay + t * dy
+        return path[-1]
 
     def turn_to(self, yaw_goal: float, tol_deg: float = 5.0, timeout: float = 15.0) -> bool:
-        """Rotate in place unless the mission is interrupted."""
         deadline = time.monotonic() + timeout
         try:
-            while time.monotonic() < deadline and not self.interrupted.is_set():
+            while time.monotonic() < deadline:
                 p = self.m.pose(timeout=0.2)
                 if p is None:
                     continue
                 err = math.atan2(math.sin(yaw_goal - p[2]), math.cos(yaw_goal - p[2]))
                 if abs(math.degrees(err)) < tol_deg:
                     return True
-                self.m.cmd_vel(0.0, 0.0, max(-self.w_max, min(self.w_max, 1.5 * err)))
+                w_lim = min(self.w_max, self.W_ICP)
+                wz = max(-w_lim, min(w_lim, 1.5 * err))
+                if abs(wz) < MIN_MOVE[2]:                 # smaller turn commands do not move the policy
+                    wz = math.copysign(MIN_MOVE[2], err)
+                send_cmd(self.m, 0.0, 0.0, wz)
                 time.sleep(0.05)
             return False
+        finally:
+            self.m.stop()
+
+    def stop_at(self, x: float, y: float, tol: float = 0.08, tries: int = 2, rest: float = 0.8) -> float:
+        """Call after go_to: stand still, measure, and nudge back if the stop drifted. Returns the
+        final distance (inf without a pose)."""
+        d = float("inf")
+        for k in range(tries + 1):
+            self.settle(rest)
+            p = self.pose(1.0)
+            if p is None:
+                return d
+            d = math.hypot(x - p[0], y - p[1])
+            self.log(f"[nav] stop {k}: ({p[0]:.2f}, {p[1]:.2f}), {d:.2f} m from ({x:.2f}, {y:.2f})")
+            if d < tol or k == tries:
+                return d
+            # stop the nudge halfway: G1 drifts on after the stop (a full nudge overshot 0.09 -> 0.08 m)
+            self._nudge(x, y, max(0.5 * tol, 0.5 * d))
+        return d
+
+    def _nudge(self, x: float, y: float, tol: float, timeout: float = 4.0) -> None:
+        """Short slow holonomic step towards (x, y), heading kept."""
+        deadline = time.monotonic() + timeout
+        try:
+            while time.monotonic() < deadline:
+                p = self.m.pose(timeout=0.2)
+                if p is None:
+                    continue
+                ex, ey = x - p[0], y - p[1]
+                d = math.hypot(ex, ey)
+                if d < tol:
+                    return
+                c, s = math.cos(p[2]), math.sin(p[2])
+                bx, by = c * ex + s * ey, -s * ex + c * ey
+                sp = max(MIN_MOVE[1], min(0.35, 1.0 * d))    # below MIN_MOVE the policy stands
+                send_cmd(self.m, bx / d * sp, by / d * sp, 0.0)
+                time.sleep(0.05)
         finally:
             self.m.stop()
 

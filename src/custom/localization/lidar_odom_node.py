@@ -23,11 +23,13 @@ from odom_core import ScanOdometry  # noqa: E402
 import rclpy  # noqa: E402
 from geometry_msgs.msg import TransformStamped  # noqa: E402
 from nav_msgs.msg import Odometry  # noqa: E402
+from rclpy.executors import ExternalShutdownException  # noqa: E402
 from rclpy.node import Node  # noqa: E402
 from rclpy.parameter import Parameter  # noqa: E402
 from rclpy.qos import qos_profile_sensor_data  # noqa: E402
 from rclpy.time import Time  # noqa: E402
 from sensor_msgs.msg import Imu, PointCloud2  # noqa: E402
+from std_msgs.msg import Empty  # noqa: E402
 from tf2_ros import Buffer, TransformBroadcaster, TransformListener  # noqa: E402
 
 
@@ -58,8 +60,16 @@ class LidarOdom(Node):
         self.last_t = None
         self.create_subscription(PointCloud2, "/lidar/points", self.on_cloud, qos_profile_sensor_data)
         self.create_subscription(Imu, "/imu", self.on_imu, qos_profile_sensor_data)
+        # after a fall + respawn G1 stands upright again, but the tilt tracked through the tumble
+        # is wrong (the leveling follows only a few degrees per scan): start the tilt afresh
+        self.respawned = False
+        self.create_subscription(Empty, "/g1/respawned", self.on_respawned, qos_profile_sensor_data)
         threading.Thread(target=self.loop, daemon=True).start()
         self.get_logger().info(f"LiDAR odometry: TF {self.frame} -> {self.child}")
+
+    def on_respawned(self, _msg):
+        with self.lock:
+            self.respawned = True
 
     def on_cloud(self, msg):
         with self.lock:
@@ -110,8 +120,14 @@ class LidarOdom(Node):
         pts = cloud_xyz(msg) @ R.T + np.array([tr.x, tr.y, tr.z])
         t = stamp.nanoseconds * 1e-9
         with self.lock:
+            respawned, self.respawned = self.respawned, False
             dyaw, self.gyro_yaw = self.gyro_yaw, 0.0
             dt = 0.0 if self.last_t is None else max(0.0, min(0.5, t - self.last_t))
+        if respawned:
+            p0, init = self.od.pose, ScanOdometry().pose
+            self.od.reset(Pose(p0.x, p0.y, p0.yaw, init.z, init.roll, init.pitch))
+            self.vel[:] = 0.0
+            self.get_logger().info("respawned: odometry tilt / keyframe reset")
         before = Pose(**vars(self.od.pose))
         pose, ok = self.od.update(pts, dyaw, tuple(self.vel * dt))
         if ok and dt > 0:
@@ -151,12 +167,20 @@ def main():
     node = LidarOdom()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
-    finally:
-        node.destroy_node()
+    except RuntimeError:
+        # SIGINT from ros2 launch can shut the context down while the executor is taking a
+        # message ("Unable to convert call argument to Python object"): a normal shutdown
         if rclpy.ok():
-            rclpy.shutdown()
+            raise
+    finally:
+        try:                                   # a second SIGINT from ros2 launch can land here
+            node.destroy_node()
+            if rclpy.ok():
+                rclpy.shutdown()
+        except (KeyboardInterrupt, Exception):  # noqa: BLE001
+            pass
 
 
 if __name__ == "__main__":

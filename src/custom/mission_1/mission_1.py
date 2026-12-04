@@ -12,10 +12,11 @@ if str(SRC_ROOT) not in sys.path:
 import math  # noqa: E402
 import time  # noqa: E402
 
-from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
+from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
 
-GOAL_TOL = 0.15        # stop this close (success radius is 0.5 m)
+GOAL_TOL = 0.10        # stop this close (success radius is 0.5 m; stop_at then corrects to 0.06)
+V_MAX, W_MAX = 1.8, 1.6          # real m/s, rad/s (fast walking policy, navigation/walk_cmd.py)
 RETRY_TOL = 0.30       # after settling, walk again if drifted farther than this
 
 
@@ -24,10 +25,9 @@ class Mission1(Mission):
 
     def __init__(self) -> None:
         super().__init__()
-        self.nav = Navigator(self)
+        self.nav = Navigator(self, v_max=V_MAX, w_max=W_MAX)
 
     def run(self) -> MissionResult:
-        """Reach the goal and retry settling drift only after successful navigation."""
         self.begin_mission(1)
         goal = self.params.get("goal") or self.m1_goal
         self.log(f"[mission 1] goal {goal}")
@@ -38,10 +38,8 @@ class Mission1(Mission):
 
         t0 = time.monotonic()
         for attempt in range(3):
-            if not self.nav.go_to(gx, gy, tol=GOAL_TOL, timeout=150.0):
-                self.stop()
-                return MissionResult(self.MISSION, status=FAIL, detail="Navigation failed")
-            self.nav.settle(1.5)                     # come to rest before the referee judges
+            self.nav.go_to(gx, gy, tol=GOAL_TOL, timeout=150.0)
+            self.nav.stop_at(gx, gy)                 # come to rest (and correct the stop) before judging
             p = self.nav.pose()
             if p is None:
                 break
