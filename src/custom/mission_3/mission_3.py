@@ -231,6 +231,39 @@ class Mission3(Mission):
         return p
 
     # ------------------------------------------------------------------ course
+    def walk_course(self, start_respawns) -> str:
+        """모든 절벽 순열에 공통으로 남는 발판과 안쪽 연결로를 따라 걷는다."""
+        def fell():
+            """공개 리스폰 알림으로 이전 위치에서의 이동을 중단한다."""
+            return self.respawns != start_respawns
+
+        if self.route_respawns != start_respawns:
+            self.route_step = 0
+            self.route_respawns = start_respawns
+        course = [(ENTRY_IN, math.pi)]
+        for i, y in enumerate((18.425, 16.65, 14.85, 13.075, 11.375)):
+            x = 6.075 if i % 2 == 0 else 12.425
+            prev_y = (20.125, 18.425, 16.65, 14.85, 13.075)[i]
+            course.extend([((x, prev_y), math.pi if i % 2 == 0 else 0.0), ((x, y), SOUTH)])
+        course.append((EXIT_OUT, 0.0))
+        if not self.nav.wait_localized():
+            return "respawned" if fell() else "failed"
+        if self.route_step == 0:
+            pose = self.nav.pose()
+            at_door = pose and 12.0 < pose[0] < ENTRY_PRE[0] + 0.3 and abs(pose[1] - ENTRY_PRE[1]) < 0.35
+            if not at_door and not self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=150.0, abort=fell):
+                return "respawned" if fell() else "failed"
+        while self.route_step < len(course) and not fell():
+            point, heading = course[self.route_step]
+            self.log(f"[mission 3] walkway {self.route_step + 1}/{len(course)}: {point}")
+            if not self.nav.turn_to(heading, tol_deg=8) or fell():
+                return "respawned" if fell() else "failed"
+            if not self.drive(*point, heading, tol=0.07, vmax=0.55, timeout=50.0):
+                return "respawned" if fell() else "failed"
+            self.nav.settle(0.5)
+            self.route_step += 1
+        return "respawned" if fell() else "ok"
+
     def jump_gap(self, gap, north, south, margin, bias, start_respawns):
         """추정한 도약 위치에 정렬한 뒤 팀 점프 정책으로 건너간다."""
         takeoff = north + BEFORE
@@ -313,7 +346,7 @@ class Mission3(Mission):
         self.begin_mission(3)
         t0 = self._t0 = time.monotonic()
         for k in range(MAX_ATTEMPTS):
-            r = self.attempt(self.respawns)
+            r = self.walk_course(self.respawns)
             self.log(f"[mission 3] attempt {k + 1}: {r} ({time.monotonic() - t0:.0f} s)")
             if r == "ok":
                 break
