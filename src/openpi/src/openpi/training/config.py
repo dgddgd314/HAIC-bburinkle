@@ -761,6 +761,37 @@ _CONFIGS = [
         pytorch_weight_path="/path/to/your/pytorch_weight_path",
         num_train_steps=30_000,
     ),
+    # HAIC mission 5: Panda pencil insertion. LoRA fine-tuning of pi0.5-LIBERO on demos recorded with
+    # src/tools/collect_panda.py and converted by src/tools/convert_panda_hdf5_to_lerobot.py
+    # (same keys and shapes as LIBERO: image, wrist_image, 8-D state, 7-D delta actions).
+    # Sized for the team5 GPU share (27 GB): LoRA on both experts, batch 16.
+    TrainConfig(
+        name="pi05_haic_m5_lora",
+        model=pi0_config.Pi0Config(
+            pi05=True,
+            action_horizon=10,
+            discrete_state_input=False,
+            paligemma_variant="gemma_2b_lora",
+            action_expert_variant="gemma_300m_lora",
+        ),
+        data=LeRobotLiberoDataConfig(
+            repo_id="local/mission5_panda",
+            base_config=DataConfig(prompt_from_task=True),
+            extra_delta_transform=False,
+        ),
+        weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_libero/params"),
+        freeze_filter=pi0_config.Pi0Config(
+            pi05=True,
+            action_horizon=10,
+            discrete_state_input=False,
+            paligemma_variant="gemma_2b_lora",
+            action_expert_variant="gemma_300m_lora",
+        ).get_freeze_filter(),
+        ema_decay=None,
+        batch_size=16,
+        num_train_steps=20_000,
+        wandb_enabled=False,
+    ),
     #
     # Fine-tuning Aloha configs.
     #

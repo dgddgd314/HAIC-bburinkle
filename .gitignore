@@ -1,2 +1,3 @@
 __pycache__/
 *.py[cod]
+src/custom/mission_5/dataset/
