@@ -154,8 +154,10 @@ def plan(instruction: str) -> list:
               file=sys.stderr, flush=True)
     except Exception as exc:                              # noqa: BLE001 - no LLM: the regex
         print(f"[planner] LLM failed ({type(exc).__name__}: {exc})", file=sys.stderr, flush=True)
-        if rules is None:
+        if rules is None or os.environ.get("HAIC_REQUIRE_LLM") == "1":
             raise
+    if os.environ.get("HAIC_REQUIRE_LLM") == "1":
+        raise ValueError("Team LLM plan disagreed with the written instruction; please resubmit.")
     print(f"[planner] regex plan: {rules}", file=sys.stderr, flush=True)
     return rules
 
