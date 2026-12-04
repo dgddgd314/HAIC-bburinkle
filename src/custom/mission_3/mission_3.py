@@ -71,10 +71,10 @@ def wrap(a):
     return math.atan2(math.sin(a), math.cos(a))
 
 
-def floor_centre(depth, intrinsics, rotation, translation, nominal, direction):
-    """가로 통로 앞의 깊이 영상에서 폭 1.15 m 발판의 양쪽 가장자리를 찾는다."""
-    ys = nominal + np.arange(-1.05, 1.06, 0.025)
-    xs = translation[0] + direction * np.linspace(2.0, 3.5, 20)
+def floor_centre(depth, intrinsics, rotation, translation, centres, direction):
+    """깊이 관측과 일치하는 후보 발판을 찾아 한쪽 가장자리만 보이는 경우도 처리한다."""
+    ys = np.arange(centres.min() - 0.83, centres.max() + 0.84, 0.025)
+    xs = translation[0] + direction * np.linspace(1.7, 4.0, 32)
     x, y = np.meshgrid(xs, ys)
     world = np.stack((x, y, np.zeros_like(x)), axis=-1)
     camera = (world - translation) @ rotation
@@ -84,19 +84,29 @@ def floor_centre(depth, intrinsics, rotation, translation, nominal, direction):
     valid = (camera[..., 2] > 0) & (u >= 0) & (u < depth.shape[1]) & (v >= 0) & (v < depth.shape[0])
     dz = np.full(x.shape, np.nan)
     dz[valid] = depth[v[valid], u[valid]] - camera[..., 2][valid]
-    floor = (np.abs(dz) < 0.12).sum(axis=1) >= 8
-    pit = (dz > 0.20).sum(axis=1) >= 8
-    if not floor[len(ys) // 2]:
+    # Height error is independent of viewing distance and camera tilt.
+    height = -dz * translation[2] / np.maximum(camera[..., 2], 1e-6)
+    floor = (np.abs(height) < 0.07).sum(axis=1) >= 5
+    pit = (height < -0.10).sum(axis=1) >= 5
+    known = floor ^ pit
+    if not np.any(floor & known) or not np.any(pit & known):
         return None
-    # Look outwards from the guaranteed common strip, ignoring isolated bad depth pixels.
-    below = ys[pit & (ys < nominal)]
-    above = ys[pit & (ys > nominal)]
-    if not len(below) or not len(above):
+    scores = []
+    for c in np.unique(centres.round(4)):
+        offset = np.abs(ys - c)
+        # Further away the neighbouring strip can reappear beyond a narrow gap.
+        mask = known & (offset < 0.575 + 0.32)
+        if mask.sum() < 18:
+            continue
+        wrong = np.mean((floor[mask] != (offset[mask] < 0.575)))
+        scores.append((wrong, c))
+    if not scores:
         return None
-    width = above.min() - below.max()
-    if not 0.9 < width < 1.45:
+    best = min(loss for loss, _ in scores)
+    plausible = [c for loss, c in scores if loss <= best + 0.025]
+    if best > 0.23 or max(plausible) - min(plausible) > 0.16:
         return None
-    return float((below.max() + above.min()) / 2)
+    return float(np.mean(plausible))
 
 
 class Mission3(Mission):
@@ -127,7 +137,7 @@ class Mission3(Mission):
         """깊이 영상과 정합된 카메라 내부 파라미터를 저장한다."""
         self.intrinsics = msg.k
 
-    def crossing_centre(self, nominal, direction):
+    def crossing_centre(self, centres, direction):
         """정지 후 새 깊이 프레임들의 중앙값으로 가로 통로 목표를 보정한다."""
         values = []
         last = self.frame
@@ -146,7 +156,7 @@ class Mission3(Mission):
             rotation = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_matrix()
             depth = np.ndarray((msg.height, msg.width), dtype=">f4" if msg.is_bigendian else "<f4",
                                buffer=bytes(msg.data), strides=(msg.step, 4))
-            y = floor_centre(depth, self.intrinsics, rotation, [t.x, t.y, t.z], nominal, direction)
+            y = floor_centre(depth, self.intrinsics, rotation, [t.x, t.y, t.z], centres, direction)
             if y is not None:
                 values.append(y)
         if len(values) >= 2 and max(values) - min(values) < 0.12:
@@ -238,7 +248,7 @@ class Mission3(Mission):
                 return "respawned" if fell() else "failed"
             if self.route_step in (3, 5, 7, 9):
                 self.nav.settle(0.4)
-                observed = self.crossing_centre(point[1], 1 if heading == 0 else -1)
+                observed = self.crossing_centre(centres, 1 if heading == 0 else -1)
                 if observed is not None:
                     fits = np.abs(centres - observed) <= 0.10
                     if np.any(fits):

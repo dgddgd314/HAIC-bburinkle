@@ -89,10 +89,24 @@ class Mission4(Mission):
         """Yield the same stationary JPEGs to the mission and practice recorder."""
         # Spawn is beside the middle door. Visit middle, north, then south.
         for y in (DOOR_Y[1], DOOR_Y[0], DOOR_Y[2]):
-            if not nav.go_to(17.4, y, tol=0.15, final_yaw=0.0):
+            if not self.stand_at_door(nav, y):
                 raise ValueError(f"Doorway y={y} unreachable")
             nav.settle()
             yield y, self.capture()
+
+    def stand_at_door(self, nav, y):
+        """빠른 보행 정책의 팔·어깨가 벽에 걸리지 않도록 복도 중앙을 통해 문에 접근한다."""
+        if not nav.wait_localized():
+            return False
+        pose = nav.pose()
+        if pose is None:
+            return False
+        if abs(pose[1] - y) > 1.0:
+            if not nav.go_to(16.3, pose[1], tol=0.18):
+                return False
+            if not nav.go_to(16.3, y, tol=0.18):
+                return False
+        return nav.go_to(17.4, y, tol=0.12, final_yaw=0.0)
 
     def survey(self, nav, url):
         """Classify each view, solve the layout and enter the identified classroom."""
@@ -102,7 +116,7 @@ class Mission4(Mission):
             self.log(f"[M4] Door y={y}: {scores[y]}")
         rooms = assign_rooms([scores[y] for y in DOOR_Y])
         y = DOOR_Y[rooms.index("classroom")]
-        if not nav.go_to(17.4, y, tol=0.15, final_yaw=0.0) or not nav.go_to(18.85, y, tol=0.15):
+        if not self.stand_at_door(nav, y) or not nav.go_to(18.85, y, tol=0.15):
             return MissionResult(self.MISSION, status=FAIL, detail="Classroom entry failed",
                                  data={"rooms": rooms})
         nav.settle()
