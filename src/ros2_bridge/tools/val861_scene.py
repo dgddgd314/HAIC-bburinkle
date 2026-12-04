@@ -21,6 +21,7 @@ if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
 from environment.test_zone.src import layout_loader as EDITOR  # noqa: E402
+from ros2_bridge.tools import cliff_course as CLIFF_COURSE  # noqa: E402
 from ros2_bridge.tools import g1_sensor_rig as G1_SENSOR_RIG  # noqa: E402
 from ros2_bridge.tools.interactive_sim import ROBOT_XML  # noqa: E402
 from ros2_bridge.tools.panda_controller import (  # noqa: E402
@@ -819,9 +820,12 @@ def build_combined_model(args: argparse.Namespace):
     if maze_map is not None:
         save_maze_map(layout, maze_map)
     EDITOR.hydrate_layout_assets(layout, catalog, assets_dir)
+    # mission 3: the course floor is built as movable pieces (the gap order can change)
+    cliff_floor = CLIFF_COURSE.take_floor(layout)
     scene_spec, _, _, removed, _ = EDITOR.build_editor_spec(
         assets_dir, catalog, layout, movable_instances=False
     )
+    CLIFF_COURSE.add_floor_pieces(scene_spec, EDITOR, *cliff_floor)
     scene_spec.copy_during_attach = True
     show_task_zones = getattr(args, "show_task_zones", False)
     add_task_sites(scene_spec, task, show_task_zones)
@@ -906,6 +910,9 @@ def build_combined_model(args: argparse.Namespace):
     scene_spec.worldbody.add_frame().attach_body(panda_root, PANDA_PREFIX, "")
 
     model = scene_spec.compile()
+    # Near clip 1 cm. MuJoCo's default (znear x the scene extent, 0.001 x ~57 m = 5.7 cm) cut
+    # away the gripper housing ~4 cm in front of the Panda wrist camera (see-through, a grey line).
+    model.vis.map.znear = 0.01 / model.stat.extent
     # Keep collision alpha nonzero for ray queries; hide colliders through geom groups.
     data = mujoco.MjData(model)
     copy_stand_pose(source_g1_model, model, data)

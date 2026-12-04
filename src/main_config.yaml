@@ -39,4 +39,6 @@ simulator:
   # Ball friction: sliding, torsional, rolling; overrides floor friction.
   # Rolling 0.01 permits the short-run-up kick; 0.015 stops it short.
   ball_friction: [0.62, 0.02, 0.01]
+  # Mission 6 goalkeeper: seconds for one sweep across the goal and back (smaller = faster).
+  goalkeeper_period_s: 3.0
   extra_args: []

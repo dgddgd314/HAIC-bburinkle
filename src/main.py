@@ -47,7 +47,8 @@ CONFIG_DEFAULTS = {
                   "ball_region": [7.25, 11.25, 5.5, 8.5]},
     "instruction": {"expect": None, "web_port": 8501, "open_browser": True},
     "simulator": {"view": True, "start_pose": [16.0, 11.0, 0.0], "shadow_size": 0,
-                  "ball_friction": [0.72, 0.02, 0.01], "extra_args": []},
+                  "ball_friction": [0.72, 0.02, 0.01], "goalkeeper_period_s": 3.0,
+                  "extra_args": []},
 }
 ROBOT_FILE = SRC_ROOT / "custom" / "robot.yaml"
 
@@ -155,6 +156,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     args.ball_friction = [float(v) for v in sim["ball_friction"]]
     if len(args.ball_friction) != 3:
         ap.error("simulator.ball_friction takes [sliding, torsional, rolling]")
+    args.goalkeeper_period_s = float(sim["goalkeeper_period_s"])
+    if args.goalkeeper_period_s <= 0:
+        ap.error("simulator.goalkeeper_period_s must be > 0")
     args.sim_arg = [str(a) for a in sim["extra_args"] or []]
     return args
 
@@ -167,6 +171,7 @@ def start_simulator(args: argparse.Namespace) -> subprocess.Popen:
                "--judge-cone-box", str(args.judge["cone_box_m"]),
                "--judge-cone-offset", str(args.judge["cone_box_offset_m"]),
                "--ball-friction", *(str(v) for v in args.ball_friction),
+               "--goalkeeper-period", str(args.goalkeeper_period_s),
                "--m1-goal-region", *(str(v) for v in args.randomize["m1_goal_region"]),
                "--m1-goal-yaw", str(args.randomize["m1_goal_yaw_deg"]),
                "--ball-region", *(str(v) for v in args.randomize["ball_region"])]

@@ -8,6 +8,8 @@ from typing import Any, Optional, Sequence
 
 import numpy as np
 
+from ros2_bridge.tools.cliff_course import GAP_WIDTHS, check_order
+
 COLORS = ("green", "blue", "orange")
 ROOMS = ("classroom", "medical", "cafeteria")
 DEFAULT_M1_GOAL = (15.5, 18.0, 90.0)
@@ -28,6 +30,7 @@ class Scenario:
     room_order: list[str] = field(default_factory=lambda: list(DEFAULT_ROOM_ORDER))
     ball_xy: list[float] = field(default_factory=lambda: list(DEFAULT_BALL_XY))
     panda_task: Optional[dict[str, Any]] = None
+    gap_order: list[float] = field(default_factory=lambda: list(GAP_WIDTHS))
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], source: str = "scenario") -> "Scenario":
@@ -61,6 +64,8 @@ class Scenario:
             if len(ball) != 2:
                 raise ValueError(f"{source}: ball_xy must be [x, y]")
             env.ball_xy = ball
+        if "gap_order" in data:
+            env.gap_order = list(check_order(data["gap_order"], f"{source}: gap_order"))
         task = data.get("panda_task")
         if task:
             env.panda_task = {
@@ -107,6 +112,7 @@ class Scenario:
             f"cone_order: {_flow(data['cone_order'])}   # cone colours left -> right (x 14.0, 15.5, 17.0)",
             f"room_order: {_flow(data['room_order'])}   # rooms north -> south (y 17.5, 10.5, 3.5)",
             f"ball_xy: {_flow(data['ball_xy'])}          # soccer ball (the white ring follows it)",
+            f"gap_order: {_flow(data['gap_order'])}   # mission 3 gap widths (m), entrance -> exit",
         ]
         if task is None:
             lines.append("panda_task: null               # pencil / holder: as the scene builder draws them")
@@ -124,7 +130,8 @@ class Scenario:
     def summary(self) -> str:
         goal = ", ".join(f"{v:.2f}" for v in self.m1_goal[:2])
         return (f"m1 goal ({goal}), m2 {self.m2_color}, cones {' | '.join(self.cone_order)}, "
-                f"rooms {' | '.join(self.room_order)}, ball ({self.ball_xy[0]:.2f}, {self.ball_xy[1]:.2f})")
+                f"rooms {' | '.join(self.room_order)}, ball ({self.ball_xy[0]:.2f}, {self.ball_xy[1]:.2f}), "
+                f"gaps {' | '.join(f'{w:.2f}' for w in self.gap_order)}")
 
 
 DEFAULT = Scenario()
