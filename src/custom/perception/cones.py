@@ -119,7 +119,7 @@ class ConeDetector:
         end = time.monotonic() + timeout
         total = {s: np.zeros(3) for s in CONE_SLOTS}
         n = 0
-        last_stamp = None
+        last_stamp = self.img[1] if self.img is not None else None
         while time.monotonic() < end and n < frames:
             if self.img is not None and self.img[1] != last_stamp:
                 last_stamp = self.img[1]
@@ -136,11 +136,12 @@ class ConeDetector:
         # assignment: the three colours are all different -> best permutation of votes
         import itertools
         slots = list(CONE_SLOTS)
-        best, best_score = None, -1
-        for perm in itertools.permutations(range(3)):
-            score = sum(total[s][k] for s, k in zip(slots, perm))
-            if score > best_score:
-                best, best_score = perm, score
+        ranked = sorted((sum(total[s][k] for s, k in zip(slots, perm)), perm)
+                        for perm in itertools.permutations(range(3)))
+        best_score, best = ranked[-1]
+        if best_score == ranked[-2][0] or any(total[s][k] < 15 for s, k in zip(slots, best)):
+            self.log("[cones] ambiguous or missing colours; need another view")
+            return {}
         order = {s: COLORS[k] for s, k in zip(slots, best)}
         self.log(f"[cones] {n} frames, votes " +
                  ", ".join(f"{s}: g{int(v[0])} b{int(v[1])} o{int(v[2])}" for s, v in total.items()) +

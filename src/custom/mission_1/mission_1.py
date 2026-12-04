@@ -28,6 +28,7 @@ class Mission1(Mission):
         self.nav = Navigator(self, v_max=V_MAX, w_max=W_MAX)
 
     def run(self) -> MissionResult:
+        """명령 좌표까지 경로를 따라 이동한 후 정지 위치를 보정한다."""
         self.begin_mission(1)
         goal = self.params.get("goal") or self.m1_goal
         self.log(f"[mission 1] goal {goal}")
@@ -38,7 +39,8 @@ class Mission1(Mission):
 
         t0 = time.monotonic()
         for attempt in range(3):
-            self.nav.go_to(gx, gy, tol=GOAL_TOL, timeout=150.0)
+            if not self.nav.go_to(gx, gy, tol=GOAL_TOL, timeout=150.0):
+                break
             self.nav.stop_at(gx, gy)                 # come to rest (and correct the stop) before judging
             p = self.nav.pose()
             if p is None:

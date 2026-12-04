@@ -47,6 +47,31 @@ class GridMap:
     def free(self, r, c) -> bool:
         return self.inside(r, c) and not self.blocked[r, c]
 
+    def segment_free(self, x, y, tx, ty) -> bool:
+        """Check every grid cell crossed by a world-space steering segment."""
+        r, c = self.to_cell(x, y)
+        goal_r, goal_c = self.to_cell(tx, ty)
+        dx, dy = tx - x, ty - y
+        step_c = 1 if dx > 0 else -1
+        step_r = 1 if dy > 0 else -1
+        while self.free(r, c):
+            if (r, c) == (goal_r, goal_c):
+                return True
+            edge_x = OX + (c + (step_c > 0)) * self.cell
+            edge_y = OY + (r + (step_r > 0)) * self.cell
+            cross_x = (edge_x - x) / dx if c != goal_c else math.inf
+            cross_y = (edge_y - y) / dy if r != goal_r else math.inf
+            if math.isclose(cross_x, cross_y, rel_tol=0, abs_tol=1e-12):
+                if not self.free(r, c + step_c) or not self.free(r + step_r, c):
+                    return False
+                c += step_c
+                r += step_r
+            elif cross_x < cross_y:
+                c += step_c
+            else:
+                r += step_r
+        return False
+
     def nearest_free(self, r, c, max_cells: int = 15):
         if self.free(r, c):
             return r, c
@@ -135,7 +160,8 @@ class Navigator:
     W_ICP = 0.9                              # rad/s: 1.2-1.6 made the ICP localizer lose lock (cone room)
 
     def __init__(self, mission, grid: GridMap | None = None, *, v_max: float = 0.5,
-                 w_max: float = 0.7, lookahead: float = 0.6, log=None):
+                 w_max: float = 0.7, lookahead: float = 0.6, log=None, interrupted=None):
+        """빠른 보행 제어기와 미션별 중단 신호를 연결한다."""
         self.m = mission
         self.grid = grid or GridMap()
         self.v_max, self.w_max = v_max, w_max
@@ -143,8 +169,8 @@ class Navigator:
         self.look = max(lookahead, 0.45 * v_max)
         self.log = log or getattr(mission, "log", print)
         self._status = None                 # last /localization/status JSON (our localizer node)
-        from std_msgs.msg import String
-        mission.create_subscription(String, "/localization/status", self._on_status, 10)
+        self._status_sub = None
+        self.interrupted = interrupted
 
     def _on_status(self, msg):
         import json
@@ -156,8 +182,11 @@ class Navigator:
     def wait_localized(self, timeout: float = 20.0) -> bool:
         """Block until /localization/status says ok and not searching (e.g. right after
         a respawn the TF can still hold the pre-teleport pose for a moment)."""
+        if self._status_sub is None:
+            from std_msgs.msg import String
+            self._status_sub = self.m.create_subscription(String, "/localization/status", self._on_status, 10)
         end = time.monotonic() + timeout
-        while time.monotonic() < end:
+        while time.monotonic() < end and not (self.interrupted and self.interrupted.is_set()):
             st = self._status
             if st is not None and time.monotonic() - st[0] < 1.0:
                 s = st[1]
@@ -165,7 +194,7 @@ class Navigator:
                     return True
             self.m.stop()
             time.sleep(0.1)
-        self.log("[nav] localization not ready, continuing anyway")
+        self.log("[nav] localization interrupted or timed out")
         return False
 
     def pose(self, wait: float = 2.0):
@@ -181,7 +210,9 @@ class Navigator:
               final_yaw: float | None = None, then=(), abort=None, log_every: float = 0.0) -> bool:
         """then: extra waypoints walked straight after (x, y) without stopping there;
         abort: callable, True -> stop and return False (e.g. G1 respawned)."""
-        self.wait_localized()
+        if not self.wait_localized():
+            self.m.stop()
+            return False
         p = self.pose(5.0)
         if p is None:
             self.log("[nav] no pose (map -> pelvis TF missing)")
@@ -198,6 +229,7 @@ class Navigator:
         return ok
 
     def follow(self, path, tol: float, timeout: float, abort=None, log_every: float = 0.0) -> bool:
+        """현재 경로 구간의 가시성을 확인하며 보행하고 리스폰 시 정지한다."""
         deadline = time.monotonic() + timeout
         seg = 0
         gx, gy = path[-1]
@@ -205,7 +237,7 @@ class Navigator:
         t_log = time.monotonic()
         try:
             while time.monotonic() < deadline:
-                if abort is not None and abort():
+                if (abort and abort()) or (self.interrupted and self.interrupted.is_set()):
                     return False
                 p = self.m.pose(timeout=0.2)
                 if p is None:
@@ -221,9 +253,36 @@ class Navigator:
                     t_log = time.monotonic()
                     self.log(f"[nav]   at ({x:.2f}, {y:.2f}, {math.degrees(yaw):.0f} deg)")
                 dg = math.hypot(gx - x, gy - y)
-                if dg < tol:
+                # advance along the path: lookahead point on the remaining polyline
+                while seg < len(path) - 2 and math.hypot(path[seg + 1][0] - x, path[seg + 1][1] - y) < self.look:
+                    # A nearby waypoint may still be on the far side of a corner.
+                    candidate = self._lookahead(path, seg + 1, x, y)
+                    if candidate is None:
+                        break
+                    if not self.grid.segment_free(x, y, *candidate):
+                        break
+                    seg += 1
+                on_final_leg = seg >= len(path) - 2
+                if on_final_leg and dg < tol:
                     return True
-                if dg < self.NEAR:
+                target = self._lookahead(path, seg, x, y)
+                if target is None:
+                    self.log("[nav] outside lookahead of current path segment; stopping")
+                    return False
+                tx, ty = target
+                if not self.grid.segment_free(x, y, tx, ty):
+                    # Rejoin the current leg before looking beyond the obstructed corner.
+                    ax, ay = path[seg]
+                    bx, by = path[min(seg + 1, len(path) - 1)]
+                    dx, dy = bx - ax, by - ay
+                    length_sq = dx * dx + dy * dy
+                    along = ((x - ax) * dx + (y - ay) * dy) / length_sq if length_sq else 0
+                    along = max(0.0, min(1.0, along))
+                    tx, ty = ax + along * dx, ay + along * dy
+                    if math.hypot(tx - x, ty - y) < 1e-6 or not self.grid.segment_free(x, y, tx, ty):
+                        self.log("[nav] no visible route back to path; stopping")
+                        return False
+                if on_final_leg and dg < self.NEAR and self.grid.segment_free(x, y, gx, gy):
                     # short correction (e.g. after an overshoot): walk there in the body frame
                     # instead of spinning round, keep the current heading
                     c, s = math.cos(yaw), math.sin(yaw)
@@ -234,10 +293,6 @@ class Navigator:
                     send_cmd(self.m, vx / k, vy / k, 0.0)
                     time.sleep(0.05)
                     continue
-                # advance along the path: lookahead point on the remaining polyline
-                while seg < len(path) - 2 and math.hypot(path[seg + 1][0] - x, path[seg + 1][1] - y) < self.look:
-                    seg += 1
-                tx, ty = self._lookahead(path, seg, x, y)
                 heading = math.atan2(ty - y, tx - x)
                 err = math.atan2(math.sin(heading - yaw), math.cos(heading - yaw))
                 w_lim = min(self.w_max, self.W_ICP)
@@ -258,7 +313,7 @@ class Navigator:
                 v = max(v, MIN_MOVE[0]) if abs(err) < 0.35 else (0.0 if abs(err) > 0.8 else v)
                 # small lateral correction near the goal (G1 can strafe)
                 vy = 0.0
-                if dg < 0.6:
+                if on_final_leg and dg < 0.6:
                     ly = -math.sin(yaw) * (gx - x) + math.cos(yaw) * (gy - y)
                     vy = max(-0.2, min(0.2, 0.8 * ly))
                 send_cmd(self.m, v, vy, wz)
@@ -269,28 +324,30 @@ class Navigator:
             self.m.stop()
 
     def _lookahead(self, path, seg, x, y):
-        for i in range(seg, len(path) - 1):
-            ax, ay = path[i]
-            bx, by = path[i + 1]
-            dx, dy = bx - ax, by - ay
-            L2 = dx * dx + dy * dy
-            if L2 < 1e-9:
-                continue
-            # farthest point on this segment within the lookahead circle
-            fx, fy = ax - x, ay - y
-            b = 2 * (fx * dx + fy * dy)
-            c = fx * fx + fy * fy - self.look ** 2
-            disc = b * b - 4 * L2 * c
-            if disc >= 0:
-                t = (-b + math.sqrt(disc)) / (2 * L2)
-                if 0 <= t <= 1:
-                    return ax + t * dx, ay + t * dy
-        return path[-1]
+        """Return the forward target on the active segment, or None when off route."""
+        ax, ay = path[seg]
+        bx, by = path[min(seg + 1, len(path) - 1)]
+        if math.hypot(bx - x, by - y) <= self.look:
+            return bx, by
+        dx, dy = bx - ax, by - ay
+        length_sq = dx * dx + dy * dy
+        if length_sq == 0:
+            return None
+        fx, fy = ax - x, ay - y
+        b = 2 * (fx * dx + fy * dy)
+        c = fx * fx + fy * fy - self.look ** 2
+        disc = b * b - 4 * length_sq * c
+        if disc >= 0:
+            t = (-b + math.sqrt(disc)) / (2 * length_sq)
+            if 0 <= t <= 1:
+                return ax + t * dx, ay + t * dy
+        return None
 
     def turn_to(self, yaw_goal: float, tol_deg: float = 5.0, timeout: float = 15.0) -> bool:
+        """목표 방향으로 회전하고 미션이 중단되면 정지한다."""
         deadline = time.monotonic() + timeout
         try:
-            while time.monotonic() < deadline:
+            while time.monotonic() < deadline and not (self.interrupted and self.interrupted.is_set()):
                 p = self.m.pose(timeout=0.2)
                 if p is None:
                     continue
@@ -313,6 +370,8 @@ class Navigator:
         d = float("inf")
         for k in range(tries + 1):
             self.settle(rest)
+            if self.interrupted and self.interrupted.is_set():
+                return d
             p = self.pose(1.0)
             if p is None:
                 return d
@@ -328,7 +387,7 @@ class Navigator:
         """Short slow holonomic step towards (x, y), heading kept."""
         deadline = time.monotonic() + timeout
         try:
-            while time.monotonic() < deadline:
+            while time.monotonic() < deadline and not (self.interrupted and self.interrupted.is_set()):
                 p = self.m.pose(timeout=0.2)
                 if p is None:
                     continue

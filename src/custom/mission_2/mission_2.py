@@ -10,7 +10,9 @@ if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
 import math  # noqa: E402
+import threading  # noqa: E402
 import time  # noqa: E402
+from std_msgs.msg import Empty  # noqa: E402
 
 from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
@@ -27,18 +29,31 @@ class Mission2(Mission):
     MISSION = 2
 
     def __init__(self) -> None:
+        """이동·색상 인식과 공개 리스폰 알림을 연결한다."""
         super().__init__()
-        self.nav = Navigator(self, v_max=V_MAX, w_max=W_MAX)
+        self.respawned = threading.Event()
+        self.create_subscription(Empty, "/g1/respawned", lambda _: self.respawned.set(), 10)
+        self.nav = Navigator(self, v_max=V_MAX, w_max=W_MAX, interrupted=self.respawned)
         self.cones = ConeDetector(self)
 
     def look(self, where):
-        self.nav.go_to(*where, tol=0.15, timeout=120.0)
-        self.nav.turn_to(math.radians(90))
+        """관측 위치·방향에 도달하면 새 카메라 영상에서 콘을 찾는다."""
+        if not self.nav.go_to(*where, tol=0.15, timeout=120.0, final_yaw=math.radians(90)):
+            return {}
         self.nav.settle(0.3)
         return self.cones.observe(timeout=8.0, frames=5)
 
     def run(self) -> MissionResult:
+        """리스폰 시 관측을 폐기하고 현재 배치에서 목표 콘을 다시 찾는다."""
         self.begin_mission(2)
+        while True:
+            self.respawned.clear()
+            result = self.approach_cone()
+            if not self.respawned.is_set():
+                return result
+
+    def approach_cone(self) -> MissionResult:
+        """현재 배치에서 명령 색상의 콘 앞 판정 영역까지 이동한다."""
         color = (self.params.get("color") or self.m2_color or "").lower()
         self.log(f"[mission 2] target cone: {color}")
         if not color:
@@ -59,7 +74,8 @@ class Mission2(Mission):
         gx, gy = goal_for(slot)
         self.log(f"[mission 2] {color} cone is {slot} -> go to ({gx:.2f}, {gy:.2f})")
         for attempt in range(3):
-            self.nav.go_to(gx, gy, tol=GOAL_TOL, timeout=120.0, final_yaw=math.radians(90))
+            if not self.nav.go_to(gx, gy, tol=GOAL_TOL, timeout=120.0, final_yaw=math.radians(90)):
+                break
             self.nav.stop_at(gx, gy)
             p = self.nav.pose()
             if p is None:
