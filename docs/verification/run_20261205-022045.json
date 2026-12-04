@@ -1,0 +1,176 @@
+{
+  "run": {
+    "started_at": "2026-12-05T02:20:45+09:00",
+    "package": "repo",
+    "mode": "auto",
+    "config": "/home/irteam/gpu-share/teams/team5/m1-m4/run-REZ8Fl4t/headless.yaml",
+    "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/run-REZ8Fl4t/shuffle.yaml",
+    "referee": {
+      "goal_radius_m": 0.5,
+      "cone_box_m": 0.5,
+      "cone_box_offset_m": 0.75,
+      "m4_room": "classroom",
+      "m1_goal": [
+        15.5,
+        18.0,
+        90.0
+      ],
+      "m2_color": "green"
+    },
+    "plans": [],
+    "ended_at": "2026-12-05T02:29:47+09:00"
+  },
+  "missions": [
+    {
+      "mission": 4,
+      "label": "Semantic delivery",
+      "verdict": "FAIL",
+      "success": false,
+      "seconds": 193.29,
+      "started_at": "2026-12-05T02:20:45+09:00",
+      "ended_at": "2026-12-05T02:23:59+09:00",
+      "checks": [
+        {
+          "name": "rooms",
+          "ok": false,
+          "summary": "0/3 rooms right"
+        },
+        {
+          "name": "delivery",
+          "ok": false,
+          "summary": "pelvis (17.36, 17.49) in no room; target classroom x 18.25..23.00, y 7.10..13.90"
+        }
+      ],
+      "reported": {
+        "status": "fail",
+        "detail": "Doorway y=3.59 unreachable"
+      },
+      "referee": {
+        "mission": 4,
+        "pelvis": [
+          17.356,
+          17.488,
+          0.78
+        ],
+        "success": false,
+        "summary": "pelvis (17.36, 17.49) in no room; target classroom x 18.25..23.00, y 7.10..13.90",
+        "room": "classroom",
+        "room_box": [
+          18.25,
+          23.0,
+          7.1,
+          13.9
+        ],
+        "pelvis_room": "no room",
+        "rooms": {
+          "cafeteria": [
+            18.25,
+            23.0,
+            14.1,
+            20.9
+          ],
+          "classroom": [
+            18.25,
+            23.0,
+            7.1,
+            13.9
+          ],
+          "medical": [
+            18.25,
+            23.0,
+            0.1,
+            6.9
+          ]
+        }
+      },
+      "data": {},
+      "rooms": {
+        "ok": false,
+        "correct": 0,
+        "total": 3,
+        "truth": "north cafeteria | middle classroom | south medical",
+        "answer": "no answer (self.result(rooms=[...]))",
+        "rows": [
+          {
+            "room": "cafeteria",
+            "slot": "north",
+            "answer_xy": null,
+            "answer_in": null,
+            "ok": false
+          },
+          {
+            "room": "classroom",
+            "slot": "middle",
+            "answer_xy": null,
+            "answer_in": null,
+            "ok": false
+          },
+          {
+            "room": "medical",
+            "slot": "south",
+            "answer_xy": null,
+            "answer_in": null,
+            "ok": false
+          }
+        ],
+        "given": {}
+      }
+    },
+    {
+      "mission": 3,
+      "label": "Cliff crossing",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 345.1,
+      "started_at": "2026-12-05T02:24:00+09:00",
+      "ended_at": "2026-12-05T02:29:45+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "crossed entrance -> exit; pelvis (13.62, 11.37) inside the exit zone x 13.00..14.20, y 10.78..11.97"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 3,
+        "pelvis": [
+          13.62,
+          11.373,
+          0.78
+        ],
+        "success": true,
+        "summary": "crossed entrance -> exit; pelvis (13.62, 11.37) inside the exit zone x 13.00..14.20, y 10.78..11.97",
+        "crossed": true,
+        "in_exit_zone": true,
+        "exit_zone": [
+          13.0,
+          14.2,
+          10.775,
+          11.975
+        ]
+      },
+      "data": {}
+    }
+  ],
+  "total": {
+    "missions": 2,
+    "passed": 1,
+    "failed": 1,
+    "not_judged": 0,
+    "mission_seconds": 538.39,
+    "respawns": 0,
+    "penalty_seconds": 0.0,
+    "total_seconds": 538.39,
+    "run_seconds": 541.97,
+    "by_mission": [
+      "4 FAIL 193.3s",
+      "3 PASS 345.1s"
+    ],
+    "complete": true,
+    "updated_at": "2026-12-05T02:29:47+09:00"
+  }
+}
