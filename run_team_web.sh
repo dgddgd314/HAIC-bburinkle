@@ -5,6 +5,7 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 work=$(dirname "$root")
 exec 9>"$work/web.lock"
 flock -n 9 || { echo '팀 M1~M4 웹 연습이 이미 실행 중입니다.' >&2; exit 1; }
+bash "$root/start_team_models.sh"
 source /opt/conda/etc/profile.d/conda.sh
 conda activate "$work/sim-env"
 cd "$root/src"

@@ -10,7 +10,7 @@ ROOMS = ("classroom", "medical", "cafeteria")
 def request_scores(url, jpeg):
     """Read one finite VLM score per room for a doorway image."""
     request = Request(url, data=jpeg, headers={"Content-Type": "image/jpeg"})
-    with urlopen(request, timeout=30) as response:
+    with urlopen(request, timeout=125) as response:
         scores = json.load(response)
     if not isinstance(scores, dict) or any(
         type(scores.get(room)) not in (float, int) or not math.isfinite(scores[room])

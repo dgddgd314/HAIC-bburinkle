@@ -124,7 +124,7 @@ def llm_plan(instruction: str, timeout: float = 60.0) -> list:
     messages.append({"role": "user", "content": instruction})
     body = json.dumps({"model": os.environ.get("HAIC_PLANNER_MODEL", "qwen3.5:4b"),
                        "messages": messages, "stream": False, "format": SCHEMA,
-                       "think": False, "options": {"temperature": 0, "seed": 0}}).encode()
+                       "think": False, "options": {"temperature": 0, "seed": 0, "num_ctx": 4096}}).encode()
     req = urllib.request.Request(_ollama_host() + "/api/chat", body,
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
