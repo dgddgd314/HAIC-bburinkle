@@ -25,7 +25,6 @@ from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd  # noqa: E402
 from custom.jump.jump_runner import JumpRunner  # noqa: E402
 
-ENTRY_OUT = (13.75, 20.125)       # in front of the entrance door (corridor side; door y 19.53-20.73)
 ENTRY_PRE = (14.6, 20.13)         # 0.85 m before the door on its centre line: the last leg is straight west
                                   # (a 75 deg turn at the door carried G1 into the north door post, sim NaN)
 ENTRY_IN = (12.3, 20.2)           # just inside the door (strip y 19.60-20.75): turn south here, then walk
@@ -233,8 +232,13 @@ class Mission3(Mission):
         while self.route_step <= exit_step and not fell():
             step = self.route_step
             if step == 0:
-                ok = self.nav.go_to(*ENTRY_PRE, tol=0.2, timeout=150.0,
-                                    then=[ENTRY_OUT, ENTRY_IN], abort=fell, log_every=2.0)
+                pose = self.nav.pose()
+                at_door = (pose is not None and 12.0 < pose[0] < ENTRY_PRE[0] + 0.3
+                           and abs(pose[1] - ENTRY_PRE[1]) < 0.35)
+                ok = at_door or self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=150.0,
+                                                final_yaw=math.pi, abort=fell)
+                if ok and not fell():
+                    ok = self.drive(*ENTRY_IN, math.pi, tol=0.10, vmax=0.45)
             elif step == 1 or step == exit_step - 1:
                 jump = OUTER_JUMPS[0 if step == 1 else 1]
                 pose = self.nav.pose()
