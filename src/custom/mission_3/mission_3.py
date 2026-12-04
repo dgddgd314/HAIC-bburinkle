@@ -17,8 +17,13 @@ if str(SRC_ROOT) not in sys.path:
 
 import math  # noqa: E402
 import time  # noqa: E402
+import numpy as np
 from rclpy.qos import qos_profile_sensor_data
+from rclpy.time import Time
+from scipy.spatial.transform import Rotation
+from sensor_msgs.msg import CameraInfo, Image
 from std_msgs.msg import Empty
+from tf2_ros import TransformException
 
 from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
@@ -52,6 +57,34 @@ def wrap(a):
     return math.atan2(math.sin(a), math.cos(a))
 
 
+def floor_centre(depth, intrinsics, rotation, translation, nominal, direction):
+    """가로 통로 앞의 깊이 영상에서 폭 1.15 m 발판의 양쪽 가장자리를 찾는다."""
+    ys = nominal + np.arange(-1.05, 1.06, 0.025)
+    xs = translation[0] + direction * np.linspace(2.0, 3.5, 20)
+    x, y = np.meshgrid(xs, ys)
+    world = np.stack((x, y, np.zeros_like(x)), axis=-1)
+    camera = (world - translation) @ rotation
+    uvz = camera @ np.asarray(intrinsics).reshape(3, 3).T
+    uv = np.rint(uvz[..., :2] / np.maximum(uvz[..., 2:], 1e-6)).astype(int)
+    u, v = uv[..., 0], uv[..., 1]
+    valid = (camera[..., 2] > 0) & (u >= 0) & (u < depth.shape[1]) & (v >= 0) & (v < depth.shape[0])
+    dz = np.full(x.shape, np.nan)
+    dz[valid] = depth[v[valid], u[valid]] - camera[..., 2][valid]
+    floor = (np.abs(dz) < 0.12).sum(axis=1) >= 8
+    pit = (dz > 0.20).sum(axis=1) >= 8
+    if not floor[len(ys) // 2]:
+        return None
+    # Look outwards from the guaranteed common strip, ignoring isolated bad depth pixels.
+    below = ys[pit & (ys < nominal)]
+    above = ys[pit & (ys > nominal)]
+    if not len(below) or not len(above):
+        return None
+    width = above.min() - below.max()
+    if not 0.9 < width < 1.45:
+        return None
+    return float((below.max() + above.min()) / 2)
+
+
 class Mission3(Mission):
     MISSION = 3
 
@@ -62,10 +95,48 @@ class Mission3(Mission):
         self.respawns = 0
         self.route_step = 0
         self.route_respawns = 0
+        self.frame = self.intrinsics = None
+        self.create_subscription(Image, "/camera/depth/image_raw", self.on_depth, qos_profile_sensor_data)
+        self.create_subscription(CameraInfo, "/camera/camera_info", self.on_info, qos_profile_sensor_data)
         self.create_subscription(Empty, "/g1/respawned", self._on_respawned, qos_profile_sensor_data)
 
     def _on_respawned(self, _msg):
         self.respawns += 1
+
+    def on_depth(self, msg):
+        """바닥 관측에 사용할 최신 깊이 프레임을 저장한다."""
+        if msg.encoding == "32FC1":
+            self.frame = msg
+
+    def on_info(self, msg):
+        """깊이 영상과 정합된 카메라 내부 파라미터를 저장한다."""
+        self.intrinsics = msg.k
+
+    def crossing_centre(self, nominal, direction):
+        """정지 후 새 깊이 프레임들의 중앙값으로 가로 통로 목표를 보정한다."""
+        values = []
+        last = self.frame
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline and len(values) < 3:
+            msg = self.frame
+            if msg is None or msg is last or self.intrinsics is None:
+                time.sleep(0.05)
+                continue
+            last = msg
+            try:
+                tf = self._tf().lookup_transform("map", msg.header.frame_id, Time()).transform
+            except TransformException:
+                continue
+            t, q = tf.translation, tf.rotation
+            rotation = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_matrix()
+            depth = np.ndarray((msg.height, msg.width), dtype=">f4" if msg.is_bigendian else "<f4",
+                               buffer=bytes(msg.data), strides=(msg.step, 4))
+            y = floor_centre(depth, self.intrinsics, rotation, [t.x, t.y, t.z], nominal, direction)
+            if y is not None:
+                values.append(y)
+        if len(values) >= 2 and max(values) - min(values) < 0.12:
+            return float(np.median(values))
+        return nominal
 
     def log(self, text: str) -> None:
         t0 = getattr(self, "_t0", None)             # prefix: seconds since the mission began
@@ -143,6 +214,16 @@ class Mission3(Mission):
             self.log(f"[mission 3] walkway {self.route_step + 1}/{len(course)}: {point}")
             if not self.nav.turn_to(heading, tol_deg=10, timeout=25.0) or fell():
                 return "respawned" if fell() else "failed"
+            if self.route_step in (3, 5, 7, 9):
+                self.nav.settle(0.4)
+                target_y = self.crossing_centre(point[1], 1 if heading == 0 else -1)
+                self.log(f"[mission 3] crossing y={target_y:.2f} (common strip {point[1]:.2f})")
+                pose = self.nav.pose()
+                if pose is None or fell():
+                    return "respawned" if fell() else "failed"
+                if abs(target_y - pose[1]) > 0.10 and not self.drive(pose[0], target_y, heading):
+                    return "respawned" if fell() else "failed"
+                point = (point[0], target_y)
             if not self.drive(*point, heading):
                 return "respawned" if fell() else "failed"
             self.nav.settle(0.5)
