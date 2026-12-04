@@ -2,10 +2,8 @@
 """Cross the shuffled cliff course using the team walking and jumping policies.
 
 The first northern lip and last southern lip never move. For those jumps, use the
-widest possible opening and land on floor shared by all permutations. In the middle,
-pass gap 2 on the east, gap 3 on the west and gap 4 on the east. The two lateral
-crossings follow the intersection of the 1.15 m walkways across all five-width orders.
-Only localization and the public course dimensions are used at runtime.
+widest possible opening and land on the shared floor. The east lane bypasses gaps 2
+and 4 in every layout. Measure gap 3 from the head camera before jumping it.
 """
 
 from __future__ import annotations
@@ -19,6 +17,14 @@ if str(SRC_ROOT) not in sys.path:
 
 import math  # noqa: E402
 import time  # noqa: E402
+import numpy as np
+from rclpy.qos import qos_profile_sensor_data
+from rclpy.time import Time
+from scipy.spatial.transform import Rotation
+from sensor_msgs.msg import CameraInfo, Image
+from tf2_ros import TransformException
+
+from custom.mission_3.gap_vision import measure_middle_gap
 
 from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
@@ -30,11 +36,10 @@ ENTRY_PRE = (14.6, 20.13)         # 0.85 m before the door on its centre line: t
 ENTRY_IN = (12.3, 20.2)           # just inside the door (strip y 19.60-20.75): turn south here, then walk
                                   # 0.3 m to gap 1 (heading is corrected while walking)
 JUMP_X = 12.25
-WALK_X = 12.4
 # (gap, northernmost lip, southernmost lip, landing margin, policy distance correction)
 OUTER_JUMPS = ((1, 19.60, 18.75, 0.30, 0.08), (5, 12.75, 11.90, 0.45, 0.10))
-# The shared strips span y=16.45..16.85 and 14.65..15.05. The west bridge is x=5.5..6.65.
-MIDDLE_PATH = ((WALK_X, 16.65), (6.075, 16.65), (6.075, 14.85), (WALK_X, 14.85))
+# The scan point stays on the east bypass or its adjoining floor for every gap order.
+SCAN_POINT = (12.30, 17.85)
 BEFORE = 0.30
 MAX_TARGET = 1.75
 ROOM_X_MAX = 13.0                 # cliff room interior x < 13.0 (east wall with both doors)
@@ -71,12 +76,53 @@ class Mission3(Mission):
         bundle = self.policies.get("jump")
         bundle = Path(bundle).parent if bundle is not None else BUNDLE
         self.jr = JumpRunner(self, bundle)
+        self.depth_frame = self.intrinsics = self.middle_jump = None
+        self.create_subscription(CameraInfo, "/camera/camera_info", self.on_info, qos_profile_sensor_data)
+        self.create_subscription(Image, "/camera/depth/image_raw", self.on_depth, qos_profile_sensor_data)
         self.respawns = 0
         self.route_step = 0
         self.route_respawns = 0
         from std_msgs.msg import Empty
-        from rclpy.qos import qos_profile_sensor_data
         self.create_subscription(Empty, "/g1/respawned", self._on_respawned, qos_profile_sensor_data)
+
+    def on_info(self, message):
+        """G1 깊이 영상과 정합된 카메라 내부 파라미터를 보관한다."""
+        self.intrinsics = message.k
+
+    def on_depth(self, message):
+        """도약 구간 관측에 사용할 최신 깊이 프레임을 보관한다."""
+        if message.encoding == "32FC1":
+            self.depth_frame = message
+
+    def observe_middle(self, start_respawns):
+        """정지 상태에서 서로 다른 두 깊이 프레임의 틈 경계가 일치하는지 확인한다."""
+        previous = self.depth_frame
+        candidate = None
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline and self.respawns == start_respawns:
+            msg = self.depth_frame
+            if msg is previous or msg is None or self.intrinsics is None or not self.localized():
+                time.sleep(0.05)
+                continue
+            previous = msg
+            try:
+                transform = self._tf().lookup_transform("map", msg.header.frame_id, Time()).transform
+            except TransformException:
+                continue
+            q, t = transform.rotation, transform.translation
+            rotation = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_matrix()
+            dtype = ">f4" if msg.is_bigendian else "<f4"
+            depth = np.ndarray((msg.height, msg.width), dtype=dtype, buffer=bytes(msg.data),
+                               strides=(msg.step, 4))
+            edges = measure_middle_gap(depth, self.intrinsics, rotation, [t.x, t.y, t.z])
+            if edges is not None and edges == candidate:
+                south, north = edges
+                self.middle_jump = (3, north, south, 0.45, 0.17)
+                self.log(f"[mission 3] depth observed gap 3: y={south:.2f}..{north:.2f}")
+                return True
+            candidate = edges
+        self.log("[mission 3] middle gap not resolved from depth")
+        return False
 
     def _on_respawned(self, _msg):
         self.respawns += 1
@@ -185,13 +231,16 @@ class Mission3(Mission):
         return p
 
     # ------------------------------------------------------------------ course
-    def jump_outer_gap(self, gap, north, south, margin, bias, start_respawns):
-        """양 끝 틈에서 모든 배치에 공통인 발판으로 팀 점프 정책을 실행한다."""
+    def jump_gap(self, gap, north, south, margin, bias, start_respawns):
+        """추정한 도약 위치에 정렬한 뒤 팀 점프 정책으로 건너간다."""
         takeoff = north + BEFORE
         if not self.drive(JUMP_X, takeoff + 0.05, SOUTH, tol=0.08, vmax=V_COLUMN, yaw_tol=YAW_TOL):
             return False
         self.nav.settle(0.8)
+        # For the widest observed gap trim the learned overshoot correction to stay in range.
+        bias = min(bias, MAX_TARGET - (takeoff - south + margin) - 0.05)
         far = min(POS_TOL, MAX_TARGET - (takeoff - south + margin + bias))
+
         def ready(pose):
             """위치 추정과 점프 거리로 도약 가능한 자세인지 확인한다."""
             return (pose is not None and self.localized() and self.respawns == start_respawns
@@ -226,9 +275,10 @@ class Mission3(Mission):
         if self.route_respawns != start_respawns:
             self.route_step = 0
             self.route_respawns = start_respawns
+            self.middle_jump = None
         if not self.nav.wait_localized(timeout=20.0):
             return "respawned" if fell() else "failed"
-        exit_step = len(MIDDLE_PATH) + 3
+        exit_step = 5
         while self.route_step <= exit_step and not fell():
             step = self.route_step
             if step == 0:
@@ -239,18 +289,20 @@ class Mission3(Mission):
                                                 final_yaw=math.pi, abort=fell)
                 if ok and not fell():
                     ok = self.drive(*ENTRY_IN, math.pi, tol=0.10, vmax=0.45)
-            elif step == 1 or step == exit_step - 1:
-                jump = OUTER_JUMPS[0 if step == 1 else 1]
+            elif step in (1, 3, 4):
+                jump = {1: OUTER_JUMPS[0], 3: self.middle_jump, 4: OUTER_JUMPS[1]}[step]
                 pose = self.nav.pose()
                 # A delayed localization update after a landing can arrive on the next attempt.
                 ok = (pose is not None and pose[0] < ROOM_X_MAX and ROOM_Y[0] < pose[1] < jump[2] - 0.05)
                 if not ok:
-                    ok = self.jump_outer_gap(*jump, start_respawns)
+                    ok = self.jump_gap(*jump, start_respawns)
             elif step == exit_step:
                 ok = self.drive(*EXIT_OUT, SOUTH, tol=0.22, vy_max=0.45)
             else:
-                x, y = MIDDLE_PATH[step - 2]
-                ok = self.drive(x, y, SOUTH, tol=0.055, vmax=0.45, vy_max=0.35, timeout=60.0)
+                ok = self.drive(*SCAN_POINT, SOUTH, tol=0.10, vmax=0.5)
+                if ok and not fell():
+                    self.nav.settle(0.7)
+                    ok = self.observe_middle(start_respawns)
             if not ok or fell():
                 return "respawned" if fell() else "failed"
             self.route_step += 1
