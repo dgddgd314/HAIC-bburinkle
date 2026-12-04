@@ -71,7 +71,7 @@ class Mission4(Mission):
     def run(self) -> MissionResult:
         """Survey the doors and repeat from scratch after a respawn."""
         self.begin_mission(4)
-        nav = Navigator(self, interrupted=self.respawned)
+        nav = Navigator(self, w_max=1.2, interrupted=self.respawned)
         url = os.environ.get("M4_VLM_URL", "http://127.0.0.1:8044/scores")
         while True:
             self.respawned.clear()

@@ -17,6 +17,7 @@ if str(SRC_ROOT) not in sys.path:
 
 import math  # noqa: E402
 import time  # noqa: E402
+from itertools import permutations
 import numpy as np
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
@@ -36,7 +37,7 @@ CROSSINGS_Y = (20.125, 18.425, 16.65, 14.85, 13.075, 11.375)
 WEST_LINK_X, EAST_LINK_X = 6.075, 12.425
 EXIT_OUT = (13.6, 11.375)
 SOUTH = -math.pi / 2
-MAX_ATTEMPTS = 2
+MAX_ATTEMPTS = 3
 V_CORRIDOR = 1.8
 V_DRIVE, VY_DRIVE, W_DRIVE = 0.55, 0.4, 1.0
 VX_BACK = 0.25
@@ -51,6 +52,19 @@ def course_route():
         route.extend([((x, north), math.pi if west else 0.0), ((x, south), SOUTH)])
     route.append((EXIT_OUT, 0.0))
     return route
+
+
+def possible_crossings():
+    """공개 폭 다섯 개의 순열마다 네 내부 가로 발판의 중심을 계산한다."""
+    layouts = []
+    for order in permutations((0.35, 0.50, 0.65, 0.75, 0.85)):
+        north = 19.60
+        centres = []
+        for width in order[:-1]:
+            centres.append(north - width - 1.15 / 2)
+            north -= width + 1.15
+        layouts.append(centres)
+    return np.asarray(layouts)
 
 
 def wrap(a):
@@ -96,6 +110,7 @@ class Mission3(Mission):
         self.route_step = 0
         self.route_respawns = 0
         self.frame = self.intrinsics = None
+        self.layouts = possible_crossings()
         self.create_subscription(Image, "/camera/depth/image_raw", self.on_depth, qos_profile_sensor_data)
         self.create_subscription(CameraInfo, "/camera/camera_info", self.on_info, qos_profile_sensor_data)
         self.create_subscription(Empty, "/g1/respawned", self._on_respawned, qos_profile_sensor_data)
@@ -136,7 +151,7 @@ class Mission3(Mission):
                 values.append(y)
         if len(values) >= 2 and max(values) - min(values) < 0.12:
             return float(np.median(values))
-        return nominal
+        return None
 
     def log(self, text: str) -> None:
         t0 = getattr(self, "_t0", None)             # prefix: seconds since the mission began
@@ -161,7 +176,7 @@ class Mission3(Mission):
                     continue
                 ex, ey, eyaw = x - p[0], y - p[1], wrap(yaw - p[2])
                 d = math.hypot(ex, ey)
-                if d < 0.07 and abs(eyaw) < math.radians(10):
+                if d < 0.07:
                     return True
                 c, s = math.cos(p[2]), math.sin(p[2])
                 bx, by = c * ex + s * ey, -s * ex + c * ey
@@ -211,13 +226,27 @@ class Mission3(Mission):
                 return "respawned" if fell() else "failed"
         while self.route_step < len(course) and not fell():
             point, heading = course[self.route_step]
+            if 2 <= self.route_step <= 9:
+                strip = (self.route_step - 2) // 2
+                centres = self.layouts[:, strip]
+                point = (point[0], float((centres.min() + centres.max()) / 2))
             self.log(f"[mission 3] walkway {self.route_step + 1}/{len(course)}: {point}")
-            if not self.nav.turn_to(heading, tol_deg=10, timeout=25.0) or fell():
+            # Exact turning at rest can stall the walking policy. It finishes aligning
+            # during translation; floor projection uses the measured camera orientation.
+            if not self.nav.turn_to(heading, tol_deg=18, timeout=25.0) or fell():
+                self.log(f"[mission 3] heading alignment stopped at {self.nav.pose()}")
                 return "respawned" if fell() else "failed"
             if self.route_step in (3, 5, 7, 9):
                 self.nav.settle(0.4)
-                target_y = self.crossing_centre(point[1], 1 if heading == 0 else -1)
-                self.log(f"[mission 3] crossing y={target_y:.2f} (common strip {point[1]:.2f})")
+                observed = self.crossing_centre(point[1], 1 if heading == 0 else -1)
+                if observed is not None:
+                    fits = np.abs(centres - observed) <= 0.10
+                    if np.any(fits):
+                        self.layouts = self.layouts[fits]
+                centres = self.layouts[:, strip]
+                target_y = float((centres.min() + centres.max()) / 2)
+                self.log(f"[mission 3] crossing y={target_y:.2f}, depth={observed}, "
+                         f"{len(self.layouts)} possible layouts")
                 pose = self.nav.pose()
                 if pose is None or fell():
                     return "respawned" if fell() else "failed"
@@ -225,6 +254,7 @@ class Mission3(Mission):
                     return "respawned" if fell() else "failed"
                 point = (point[0], target_y)
             if not self.drive(*point, heading):
+                self.log(f"[mission 3] segment to {point} stopped at {self.nav.pose()}")
                 return "respawned" if fell() else "failed"
             self.nav.settle(0.5)
             self.route_step += 1

@@ -311,6 +311,9 @@ class Navigator:
                     if turn > 1.0:
                         v = min(v, 0.5 + 0.8 * max(0.0, math.hypot(bx_ - x, by_ - y) - self.look))
                 v = max(v, MIN_MOVE[0]) if abs(err) < 0.35 else (0.0 if abs(err) > 0.8 else v)
+                if v == 0.0 and 0 < abs(wz) < MIN_MOVE[2]:
+                    # M4's conservative speed limit can otherwise leave G1 standing at a 90° turn.
+                    wz = math.copysign(MIN_MOVE[2], err)
                 # small lateral correction near the goal (G1 can strafe)
                 vy = 0.0
                 if on_final_leg and dg < 0.6:

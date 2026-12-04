@@ -10,7 +10,7 @@ source /opt/conda/etc/profile.d/conda.sh
 conda activate "$work/sim-env"
 cd "$root/src"
 export HAIC_ROOT="$root" MLSPACES_ASSETS_DIR="$root/src/environment/models/assets/molmo"
-export PYTHONPATH="$PWD:${PYTHONPATH:-}" ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=65
+export PYTHONPATH="$PWD:${PYTHONPATH:-}" ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-65}"
 export MUJOCO_GL=egl EGL_PLATFORM=surfaceless OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export STREAMLIT_SERVER_ADDRESS=127.0.0.1 HAIC_REQUIRE_LLM=1
 config=$(mktemp "$work/web-XXXXXXXX.yaml")
