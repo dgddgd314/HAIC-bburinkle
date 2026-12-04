@@ -51,6 +51,7 @@ from ros2_bridge.tools.scenario import (  # noqa: E402
     quat_yaw_deg,
     sample_point,
 )
+from ros2_bridge.tools.cliff_course import GapOrderRuntime  # noqa: E402
 from ros2_bridge.tools.sensors import load_sensors, sensors_signature  # noqa: E402
 
 ROOM_SLOT_CENTERS = (17.5, 10.5, 3.5)
@@ -725,7 +726,7 @@ def _arguments(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     ap.add_argument(
         "--scenario", type=Path, default=None, metavar="FILE",
         help="scenario file (ros2_bridge/tools/scenario.py): mission 1 goal, mission 2 "
-             "colour, cone and room order, ball, pencil/holder; default: the scene's stock "
+             "colour, cone and room order, ball, pencil/holder, mission 3 gap order; default: the scene's stock "
              "layout.  Key R / /g1/randomize draw a new one; every mission status carries "
              "the current one as 'environment'",
     )
@@ -759,6 +760,11 @@ def _arguments(argv: Optional[Sequence[str]]) -> argparse.Namespace:
         default=None,
         help="the soccer ball's friction coefficients (default: the ball model's); it wins "
              "over the floor's",
+    )
+    ap.add_argument(
+        "--goalkeeper-period", type=float, default=3.0, metavar="S",
+        help="mission 6 goalkeeper: seconds for one sweep across the goal and back "
+             "(smaller = faster)",
     )
     ap.add_argument(
         "--judge-regions", action=argparse.BooleanOptionalAction, default=True,
@@ -1075,6 +1081,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else:
             x, y = args.pos[:2]
             z = args.pos[2] if len(args.pos) == 3 else 0.0
+        from hidden.goalkeeper import install_in_scene_builder
+
+        install_in_scene_builder(combined)
         combined_args = SimpleNamespace(
             assets_dir=args.assets_dir,
             layout=args.scene,
@@ -1379,9 +1388,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     soccer_mission = None
     room_permutation = None
     cone_permutation = None
+    gap_permutation = None
     if args.scene.suffix.lower() == ".json":
         soccer_mission = SoccerMissionReset(sim.model, sim.data)
         cone_permutation = ConePermutationRuntime(sim.model, sim.data)
+        if panda_prefix:            # val861_scene builds the cliff course as movable pieces
+            gap_permutation = GapOrderRuntime(sim.model, sim.data)
         if task is not None and panda_prefix:
             room_permutation = RoomPermutationRuntime(
                 sim.model, sim.data, args.scene, args.assets_dir, task
@@ -1391,6 +1403,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if soccer_mission is not None and args.ball_friction is not None:
         soccer_mission.set_friction(args.ball_friction)
+    goalkeeper = None
+    if soccer_mission is not None:
+        from hidden.goalkeeper import MovingGoalkeeper
+
+        goalkeeper = MovingGoalkeeper(sim.model, sim.data, soccer_mission,
+                                      period_s=args.goalkeeper_period)
     RANDOM_RGBA = (0.35, 0.55, 1.0, 0.10)
     mission_judge = MissionJudge(
         sim.model, sim.data, g1_prefix=spawn.prefix, m2_color=scenario.m2_color,
@@ -1699,7 +1717,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 mission_judge.mission_started(checkpoint)
                 if checkpoint is None:
                     # A respawn at the start point (fall, gap, key B): cone order, room order
-                    # and ball are drawn again.
+                    # and ball are drawn again (the gap order stays).
                     room_order, cone_order = randomize_scenario(source, respawn=True)
                     pub.node.get_logger().info(
                         f"Scenario after {source}: {current_scenario().summary()}")
@@ -1731,10 +1749,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 tuple[str, ...] | None, tuple[str, ...] | None
             ]:
                 """``respawn``: only the cone order, room order and ball are drawn again (the mission 1
-                goal, mission 2 colour and pencil/holder placement stay)."""
+                goal, mission 2 colour, pencil/holder placement and gap order stay)."""
 
                 room_order = None
                 cone_order = None
+                if gap_permutation is not None and not respawn:
+                    gx, gy, _ = g1_planar_pose()
+                    if gap_permutation.contains(gx, gy):
+                        # the walkways would slide under G1's feet
+                        pub.node.get_logger().warning(
+                            f"{source}: G1 is in the cliff room, the gap order stays "
+                            + " | ".join(f"{w:.2f}" for w in gap_permutation.current_order))
+                    else:
+                        gap_permutation.randomize()
                 if room_permutation is not None:
                     room_order, moved_panda, classroom_delta_y = room_permutation.randomize()
                     rooms_moved(moved_panda, classroom_delta_y)
@@ -1768,6 +1795,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     env.cone_order = list(cone_permutation.current_order)
                 if room_permutation is not None:
                     env.room_order = list(room_permutation.current_order)
+                if gap_permutation is not None:
+                    env.gap_order = list(gap_permutation.current_order)
                 if soccer_mission is not None:
                     env.ball_xy = list(soccer_mission.home_xy)
                 if task is not None:
@@ -1789,6 +1818,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     rooms_moved(moved_panda, classroom_delta_y)
                 if cone_permutation is not None:
                     cone_permutation.apply(env.cone_order)
+                if gap_permutation is not None:
+                    gap_permutation.apply(env.gap_order)
                 mission_judge.set_m2_color(env.m2_color)
                 mission_judge.set_m1_goal_world(*env.m1_goal)
                 if soccer_mission is not None:
@@ -1862,6 +1893,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         "Cone colour order after " + source
                         + " (left -> right): " + " | ".join(cone_order)
                         + "; G1 pose preserved"
+                    )
+                if gap_permutation is not None:
+                    pub.node.get_logger().info(
+                        "Mission 3 gap widths after " + source + " (entrance -> exit, m): "
+                        + " | ".join(f"{w:.2f}" for w in gap_permutation.current_order)
                     )
 
             def announce_respawn(index: int, label: str, target_pos, source: str) -> None:
@@ -2040,7 +2076,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                             "5 Panda desk, 6 soccer door); B = respawn G1 at the start (16, 11), "
                             "counted like a fall; G then a double-click = G1 to that "
                             "point; R = new random scenario "
-                            "(goal, cones, rooms, ball, pencil; G1 not moved); "
+                            "(goal, cones, rooms, ball, pencil, gap order; G1 not moved); "
                             "J = success regions on/off, K = random spawn regions on/off, "
                             "F = coordinate frames (world origin, G1 start), door centres and cone "
                             "centres on/off (viewer only)"
@@ -2073,6 +2109,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                     panda_runtime.before_step(sim.data)
                                 elif panda_controller is not None:
                                     panda_controller.before_step(sim.data)
+                                if goalkeeper is not None:
+                                    goalkeeper.update(sim.data)
                                 sim.step()
                                 recovered_pose = recover_unready_g1()
                                 if recovered_pose is not None:
@@ -2202,6 +2240,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                             panda_runtime.before_step(sim.data)
                         elif panda_controller is not None:
                             panda_controller.before_step(sim.data)
+                        if goalkeeper is not None:
+                            goalkeeper.update(sim.data)
                         sim.step()
                         recovered_pose = recover_unready_g1()
                         if recovered_pose is not None:
