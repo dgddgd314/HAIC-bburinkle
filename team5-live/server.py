@@ -18,7 +18,7 @@ from PIL import Image
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import Image as RosImage
-from practice import PRACTICE_LABEL, ROOT, reset_session
+from practice import PRACTICE_LABEL, ROOT, SCENARIO, SELECTED_MAP, current_layout, draw_map, reset_session, start_map
 
 STATE = Path(os.environ.get("HAIC_WEB_STATE", ROOT / "src/web/state"))
 STATE.mkdir(parents=True, exist_ok=True)
@@ -54,14 +54,20 @@ def overhead_frame():
     return None
 
 
-def recover():
-    """웹 연결을 유지한 채 복구하고 모든 관전자에게 결과를 알린다."""
+def recover(action):
+    """명령 사이에 연습기를 새로 띄우고 선택한 배치의 적용 결과를 알린다."""
     global reset_notice
     try:
-        reset_session()
-        reset_notice = "초기 위치 (16, 11)에서 새 연습을 시작했습니다."
-    except (OSError, RuntimeError) as exc:
-        reset_notice = f"복귀 실패 · {exc}"
+        reset_session(SCENARIO if action == "/base-map" else start_map())
+        if action == "/randomize":
+            draw_map()
+            reset_notice = "새 랜덤 맵을 준비했습니다. 하단에서 M1 좌표와 M2 색을 확인하세요."
+        else:
+            if action == "/base-map":
+                SELECTED_MAP.unlink(missing_ok=True)
+            reset_notice = "초기 위치 (16, 11)에서 새 연습을 시작했습니다."
+    except Exception as exc:
+        reset_notice = f"연습 준비 실패 · {exc}"
     finally:
         resetting.clear()
 
@@ -107,9 +113,14 @@ def state():
             label = "방 분류 요청 중 · VLM"
         elif time.monotonic()-velocity[0] < 1 and velocity[1]:
             label = "보행 명령 실행 중"
+    layout = current_layout()
     if resetting.is_set():
-        phase, label, current = "resetting", "초기 위치로 복귀 중", ""
-    return dict(id=req.get("id"), instruction=req.get("instruction",""), phase=phase, label=label, practice=PRACTICE_LABEL, reset_notice=reset_notice, error=p.get("error",""),
+        phase, label, current, layout = "resetting", "새 연습 준비 중", "", None
+    random_map = SELECTED_MAP.is_file()
+    return dict(id=req.get("id"), instruction=req.get("instruction",""), phase=phase, label=label,
+                practice="랜덤 연습 배치" if random_map else PRACTICE_LABEL, random_map=random_map,
+                m1_goal=layout.m1_goal[:2] if layout else None, m2_color=layout.m2_color if layout else None,
+                reset_notice=reset_notice, error=p.get("error",""),
                 plan=plan, records=records, total=p.get("total"), elapsed=round(max(0,time.time()-int(req["id"])/1e9),1) if req else 0,
                 live=time.monotonic()-frame[0]<4, current=current)
 
@@ -150,9 +161,9 @@ class Handler(BaseHTTPRequestHandler):
             self.data(503 if path == "/camera.jpg" else 404,{})
 
     def do_POST(self):
-        """명령 제출과 현재 실행에 대한 초기화 요청을 직렬화한다."""
+        """명령 제출, 리셋, 연습 배치 변경이 서로 겹치지 않게 한다."""
         global reset_notice
-        if self.path not in ("/reset", "/force-reset", "/submit") or self.headers.get_content_type() != "application/json":
+        if self.path not in ("/reset", "/force-reset", "/randomize", "/base-map", "/submit") or self.headers.get_content_type() != "application/json":
             return self.data(400,{"error":"잘못된 요청"})
         try:
             length = int(self.headers.get("Content-Length", 0))
@@ -163,7 +174,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError()
         except (ValueError, UnicodeError):
             return self.data(400,{"error":"JSON 요청을 확인하세요."})
-        if self.path in ("/reset", "/force-reset"):
+        if self.path != "/submit":
             with lock:
                 current = state()
                 busy = current["phase"] in ("queued", "planning", "running")
@@ -175,8 +186,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif busy:
                     return self.data(409, {"error":"실행 중인 명령을 중단하려면 강제 리셋을 사용하세요."})
                 resetting.set()
-                reset_notice = ""
-                threading.Thread(target=recover, daemon=True).start()
+                reset_notice = "연습 세션과 시험장 배치를 준비하고 있습니다."
+                threading.Thread(target=recover, args=(self.path,), daemon=True).start()
             return self.data(202, {"ok":True})
         command = value.get("instruction")
         if not isinstance(command,str) or not 1 <= len(command.strip()) <= 500:

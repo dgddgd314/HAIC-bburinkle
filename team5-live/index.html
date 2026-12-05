@@ -4,20 +4,24 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101619;color:#ecf4ef;font:16px/1.5 "Malgun Gothic",system-ui,sans-serif}main{max-width:1560px;margin:auto;padding:24px clamp(14px,3vw,52px)}header,form,.row,.top{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #374647;padding-bottom:16px;margin-bottom:22px}h1{font-size:clamp(21px,3vw,32px);margin:0;letter-spacing:-.05em}.team{color:#92ebad;font:700 13px monospace}.panel{background:#1b2428;border:1px solid #384649;border-radius:12px;padding:16px}label,h2{display:block;font-size:15px;font-weight:700;margin:0 0 9px}form{align-items:stretch}textarea,button{font:inherit;border-radius:7px}textarea{flex:1;min-width:0;resize:vertical;color:white;background:#11191d;border:1px solid #536263;padding:10px}button{background:#a6edba;border:0;font-weight:700;padding:0 21px;cursor:pointer}button:disabled{opacity:.5;cursor:default}.grid{display:grid;grid-template-columns:minmax(0,3.4fr) minmax(230px,1fr);gap:16px;margin-top:16px;align-items:start}.video{background:#070c0e;border:1px solid #384649;border-radius:12px;overflow:hidden}.top{justify-content:space-between;padding:12px 16px;background:#1b2428}.top h2{margin:0}#cam{display:block;width:100%;height:clamp(320px,66vh,840px);object-fit:contain}.sub,small{color:#b0bec2;font-size:13px}.time{font:600 32px ui-monospace,monospace;font-variant-numeric:tabular-nums}.row{justify-content:space-between;padding:11px 0;border-top:1px solid #384649}.pass{color:#a6edba}.fail,#err{color:#ffab9d}#last{overflow-wrap:anywhere;margin:0}.panel h2:not(:first-child){margin-top:16px}#err:empty{display:none}@media(max-width:760px){.grid{grid-template-columns:1fr}#cam{height:auto;min-height:210px;aspect-ratio:4/3}button{padding:0 12px}}
 .overview{margin-top:16px}.overview .top{flex-wrap:wrap}.overview img{display:block;height:min(80vh,860px);max-width:100%;width:100%;object-fit:contain;background:#101619}
+.controls{justify-content:flex-start;flex-wrap:wrap}.controls button{min-height:38px}.secondary{background:#34434a;color:#ecf4ef}.guide{margin-top:16px}.guide p{margin:4px 0}.guide code{font-size:1em;color:#caefcf}
 </style>
 <main><header><span class="team">TEAM 05</span><h1>G1 미션 컨트롤</h1></header>
-<section class="panel"><label for="instruction">미션 명령</label><form id="form"><textarea id="instruction" required maxlength="500" rows="2" placeholder="예: Do mission 2. Mission 2 color is green."></textarea><button id="send" disabled>명령 제출</button></form><small>M2 콘 색은 green, blue, orange 중 하나를 입력하세요.</small><span id="err" role="alert"></span></section>
-<div class="top"><button type="button" id="reset" disabled>초기 위치로 복귀</button><small id="notice" role="status"></small></div>
+<section class="panel"><label for="instruction">미션 명령</label><form id="form"><textarea id="instruction" required maxlength="500" rows="2" placeholder="영문 명령을 입력하세요." aria-describedby="targets"></textarea><button id="send" disabled>명령 제출</button></form><span id="err" role="alert"></span></section>
+<div class="top controls"><button type="button" id="reset" disabled>초기 위치로 복귀</button><button type="button" id="randomize" class="secondary" disabled>새 랜덤 맵</button><button type="button" id="baseMap" class="secondary" hidden>검증 배치로 복귀</button><small id="notice" role="status"></small></div>
 <div class="grid"><section class="video"><div class="top"><h2>G1 전방 카메라</h2><small id="feed">연결 중</small></div><img id="cam" alt="G1 머리 카메라 실시간 영상"></section>
 <aside class="panel"><h2>실행 상태</h2><b id="status">연결 중</b><h2>총 경과 시간</h2><div class="time" id="clock">00:00</div><h2>미션별 판정</h2><div id="missions"></div><h2>현재 명령</h2><p class="sub" id="last">—</p></aside></div>
 <section class="video overview"><div class="top"><h2>전체 시험장 · Top view</h2><small id="topStatus">상공 뷰 준비 중</small></div>
-<img id="overhead" alt="시험장 전체를 위에서 본 모습과 G1의 현재 추정 위치"><div class="top sub"><span id="layout"></span> · 초록 원은 G1의 실시간 추정 위치</div></section></main>
+<img id="overhead" alt="시험장 전체를 위에서 본 모습과 G1의 현재 추정 위치"><div class="top sub"><span id="layout"></span> · 초록 원은 G1의 실시간 추정 위치</div></section>
+<footer class="panel guide" id="targets"><h2>이 맵의 명령 입력값</h2><p>M1 목표 좌표 <strong id="goal">—</strong> · M2 목표 색 <strong id="color">—</strong></p>
+<p class="sub">M2 콘 색상은 <code>green</code> (초록), <code>blue</code> (파랑), <code>orange</code> (주황)입니다.</p>
+<p><code id="example"></code></p></footer></main>
 <script>
 const el=id=>document.getElementById(id), names=['좌표 이동','콘 찾기','절벽 통과','방 탐색','연필 꽂기','골 득점'];
-let activeCommand=null;
+let activeCommand=null, changingMap=false;
 // 서버 시각으로 받은 경과 시간을 분·초로 표시한다.
 function duration(seconds){const n=Math.floor(seconds);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-// 계획에 반복되는 미션도 별도의 단계로 표시한다.
+// 현재 배치에 맞는 명령 입력값과 단계별 진행 상태를 표시한다.
 function render(s){
   el('status').textContent=s.label+(s.current?' · M'+s.current.split(' ')[1]:'');
   el('clock').textContent=duration(s.total?.seconds??s.elapsed);
@@ -25,9 +29,14 @@ function render(s){
   el('layout').textContent=s.practice||'기본 시험장 배치';
   activeCommand=['queued','running','planning'].includes(s.phase)?s.id:null;
   el('reset').textContent=activeCommand?'진행 중 강제 리셋':'초기 위치로 복귀';
-  el('reset').disabled=s.phase==='resetting';
+  const goal=s.m1_goal?'('+s.m1_goal.join(', ')+')':'—';
+  el('goal').textContent=goal;el('color').textContent=s.m2_color||'—';
+  el('example').textContent=s.m1_goal&&s.m2_color?'Do missions 1, 2, 3, 4 in this order. Mission 1 goal is '+goal+'. Mission 2 color is '+s.m2_color+'.':'';
+  el('reset').disabled=changingMap||s.phase==='resetting';
   el('send').disabled=el('reset').disabled||Boolean(activeCommand);
-  el('notice').textContent=s.phase==='resetting'?'새 연습 세션을 준비하고 있습니다.':s.error||s.reset_notice;
+  el('randomize').disabled=el('baseMap').disabled=el('send').disabled;
+  el('baseMap').hidden=!s.random_map;
+  el('notice').textContent=s.phase==='resetting'?s.reset_notice:s.error||s.reset_notice;
   const plan=s.plan.length?s.plan:['mission 1','mission 2','mission 3','mission 4'];
   const rows=plan.map((step,i)=>{
     const m=Number(step.split(' ')[1]), rec=s.records[i],row=document.createElement('div'), badge=document.createElement('b');
@@ -40,7 +49,7 @@ function render(s){
   });el('missions').replaceChildren(...rows)
 }
 // 이전 상태 요청이 끝난 뒤 다음 갱신을 예약한다.
-async function refresh(){try{const r=await fetch('/state');if(!r.ok)throw Error();render(await r.json())}catch{el('status').textContent='연결 끊김';el('send').disabled=el('reset').disabled=true}setTimeout(refresh,650)}
+async function refresh(){try{const r=await fetch('/state');if(!r.ok)throw Error();render(await r.json())}catch{el('status').textContent='연결 끊김';el('send').disabled=el('reset').disabled=el('randomize').disabled=el('baseMap').disabled=true}setTimeout(refresh,650)}
 // 느린 연결에서 프레임 요청이 겹치지 않게 다음 이미지를 예약한다.
 function nextFrame(){el('cam').src='/camera.jpg?t='+Date.now()}
 el('cam').onload=()=>setTimeout(nextFrame,120);el('cam').onerror=()=>setTimeout(nextFrame,1200);
@@ -52,9 +61,15 @@ function nextOverhead(){el('overhead').src='/overhead.jpg?t='+Date.now()}
 el('overhead').onload=()=>{el('topStatus').textContent='● LIVE';setTimeout(nextOverhead,400)};
 el('overhead').onerror=()=>{el('topStatus').textContent='시험장 또는 위치 신호 대기 중';setTimeout(nextOverhead,1500)};
 nextOverhead();
-// 팀의 공유 연습 세션을 새로 시작하기 전에 사용자 의사를 확인한다.
-el('reset').onclick=async()=>{const id=activeCommand;
-if(!confirm(id?'진행 중인 명령과 남은 미션을 중단하고 새 연습을 시작할까요? 완료된 판정은 보관됩니다.':'로봇을 (16, 11)로 복귀시켜 새 연습을 시작할까요?'))return;
-el('reset').disabled=el('send').disabled=true;el('err').textContent='';
-try{const r=await fetch(id?'/force-reset':'/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(id?{id}:{})});if(!r.ok)throw Error((await r.json()).error||'복귀 요청 실패')}catch(e){el('err').textContent=e.message}};
+// 공유 세션에서 선택한 배치 변경 또는 복귀 요청을 한 번 보낸다.
+async function changeSession(path,message,id){
+  if(changingMap||!confirm(message))return;
+  changingMap=true;el('reset').disabled=el('send').disabled=el('randomize').disabled=el('baseMap').disabled=true;
+  el('err').textContent='';
+  try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(id?{id}:{})});if(!r.ok)throw Error((await r.json()).error||'연습 준비 실패')}
+  catch(e){el('err').textContent=e.message}finally{changingMap=false}
+}
+el('reset').onclick=()=>activeCommand?changeSession('/force-reset','진행 중인 명령과 남은 미션을 중단하고 같은 배치에서 다시 시작할까요?',activeCommand):changeSession('/reset','같은 배치의 초기 위치 (16, 11)에서 다시 시작할까요?');
+el('randomize').onclick=()=>changeSession('/randomize','새 랜덤 맵에서 시작할까요? M1 좌표, M2 색, 절벽과 방 배치 등이 새로 정해집니다.');
+el('baseMap').onclick=()=>changeSession('/base-map','4/4 통과를 기록한 검증 배치로 돌아갈까요?');
 </script></html>

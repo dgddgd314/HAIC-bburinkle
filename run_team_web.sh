@@ -17,11 +17,14 @@ config=$(mktemp "$work/web-XXXXXXXX.yaml")
 trap 'rm -f -- "$config"' EXIT
 python - "$config" <<'PY'
 import sys
+import os
 import yaml
 from pathlib import Path
 
 config = yaml.safe_load(Path("main_config.yaml").read_text())
 config["simulator"]["view"] = False
+if snapshot := os.getenv("TEAM5_SCENARIO_OUT"):
+    config["simulator"]["extra_args"] += ["--scenario-out", snapshot]
 config["instruction"]["open_browser"] = False
 Path(sys.argv[1]).write_text(yaml.safe_dump(config))
 PY

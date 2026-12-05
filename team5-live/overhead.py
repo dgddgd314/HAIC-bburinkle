@@ -10,12 +10,14 @@ from geometry_msgs.msg import PoseWithCovarianceStamped
 from PIL import Image, ImageDraw
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import JointState
-from practice import SCENARIO
+from practice import current_layout
 
 from ros2_bridge.tools import val861_scene as scene
 from ros2_bridge.tools.cliff_course import GapOrderRuntime
-from ros2_bridge.tools.scenario import Scenario
-from ros2_bridge.run_g1_ros import set_black_skybox, soften_classic_visuals
+from ros2_bridge.run_g1_ros import (
+    ConePermutationRuntime, RoomPermutationRuntime, SoccerMissionReset, _prefixed_root_body,
+    set_black_skybox, soften_classic_visuals,
+)
 
 
 def joint_addresses(model, prefix):
@@ -44,14 +46,19 @@ def mark_robot(image, gl, xyz):
 
 
 def main():
-    """실행기와 같은 절벽 배치를 사용해 관전용 상공 화면을 그린다."""
+    """최신 시나리오 배치와 로봇 관측을 함께 상공 화면에 그린다."""
     cache = Path(os.environ["TEAM5_VIEW_CACHE"])
     parent = os.getppid()
     args = scene.parse_args()
     args.no_task_randomization = True
-    model, data, _, _ = scene.build_combined_model(args)
-    if SCENARIO is not None:
-        GapOrderRuntime(model, data).apply(Scenario.load(SCENARIO).gap_order)
+    model, data, _, task = scene.build_combined_model(args)
+    gaps = GapOrderRuntime(model, data)
+    rooms = RoomPermutationRuntime(model, data, args.layout, scene.resolve_assets_dir(args.assets_dir), task)
+    cones = ConePermutationRuntime(model, data)
+    ball = SoccerMissionReset(model, data)
+    pencil = _prefixed_root_body(model, "editor/panda_task_random_pencil/")
+    cup = _prefixed_root_body(model, "editor/school_room7_empty_desk_pencil_cup/")
+    displayed = None
     soften_classic_visuals(model)
     set_black_skybox(model)
     model.vis.quality.shadowsize = 512
@@ -100,6 +107,18 @@ def main():
             next_frame = now+.4
             if not cache.exists() or time.time()-cache.joinpath("requested").stat().st_mtime > 8:
                 continue
+            layout = current_layout()
+            if layout is None:
+                continue
+            if layout != displayed:
+                gaps.apply(layout.gap_order)
+                rooms.apply(layout.room_order)
+                cones.apply(layout.cone_order)
+                ball.set_home(data, *layout.ball_xy)
+                if layout.panda_task:
+                    scene.place_panda_task(model, data, task, pencil, cup, **layout.panda_task)
+                    rooms.rebase_task_objects((pencil, cup))
+                displayed = layout
             mujoco.mj_forward(model,data)
             renderer.update_scene(data,camera=camera,scene_option=options)
             image = Image.fromarray(renderer.render())
