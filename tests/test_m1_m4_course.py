@@ -4,10 +4,11 @@ import unittest
 
 import numpy as np
 
-from custom.mission_3.mission_3 import ENTRY_PRE, cone_departure, course_route
+from custom.mission_3.gap_vision import MIDDLE_GAPS
+from custom.mission_3.mission_3 import BEFORE, EAST_LANE, ENTRY_PRE, JUMP_X, OUTER_JUMPS, SCAN_Y, cone_departure
 from custom.navigation.nav import GridMap
 from custom.perception.cones import CONE_SLOTS, goal_for
-from ros2_bridge.tools.cliff_course import GAP_WIDTHS, pieces
+from ros2_bridge.tools.cliff_course import GAP_WIDTHS, gap_bands, pieces
 
 
 class CliffCourseTests(unittest.TestCase):
@@ -30,16 +31,23 @@ class CliffCourseTests(unittest.TestCase):
                     self.assertTrue(grid.segment_free(*departure, *path[1]))
         self.assertIsNone(cone_departure(12.93, 8.52))
 
-    def test_entire_route_has_floor_for_every_gap_order(self):
-        """공식 120개 순열에서 실내 보행선과 좌우 12 cm가 모두 바닥인지 확인한다."""
-        points = np.array([point for point, _ in course_route()])
-        # The corridor past x=13 is outside the floor pieces built for the cliff room.
-        points[-1, 0] = 12.85
-        lines = [a + np.linspace(0, 1, 150)[:, None] * (b - a)
-                 for a, b in zip(points, points[1:])]
-        line = np.concatenate(lines)
-        xy = np.concatenate([line + [dx, dy] for dx in (-0.12, 0.12) for dy in (-0.12, 0.12)])
+    def test_jump_landings_and_bypass_have_floor_for_every_gap_order(self):
+        """120개 순열에서 세 이착륙 지점, 관측 위치와 두 보행 구간을 확인한다."""
         for order in permutations(GAP_WIDTHS):
+            bands = gap_bands(order)
+            south, north = bands[2]
+            self.assertIn((south, north), MIDDLE_GAPS)
+            jumps = (OUTER_JUMPS[0], (3, north, south, 0.45, 0.17), OUTER_JUMPS[1])
+            lines = []
+            for gap, near, far, margin, _ in jumps:
+                actual_far, actual_near = bands[gap - 1]
+                self.assertGreaterEqual(near, actual_near)
+                self.assertLessEqual(far, actual_far)
+                lines.extend([(JUMP_X, near + BEFORE), (JUMP_X, far - margin)])
+            for first, following in zip(jumps, jumps[1:]):
+                lines.extend((EAST_LANE, y) for y in np.linspace(first[2] - first[3], following[1] + BEFORE, 70))
+            lines.extend((EAST_LANE, y) for y in SCAN_Y)
+            xy = np.concatenate([np.array(lines) + [dx, dy] for dx in (-0.12, 0.12) for dy in (-0.12, 0.12)])
             supported = np.zeros(len(xy), dtype=bool)
             for _, (left, right, bottom, top), _ in pieces(order):
                 supported |= ((left <= xy[:, 0]) & (xy[:, 0] <= right)
