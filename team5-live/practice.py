@@ -5,7 +5,9 @@ import os
 import signal
 import subprocess
 import time
+from dataclasses import replace
 from functools import lru_cache
+from math import isfinite
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -16,10 +18,14 @@ SCENARIO = ROOT / profile["scenario"] if profile.get("scenario") else None
 PRACTICE_LABEL = profile.get("label", "")
 LIVE_MAP = profile_file.with_name("practice-live.yaml")
 SELECTED_MAP = profile_file.with_name("practice-selected.yaml")
+COMMAND_MAP = profile_file.with_name("practice-command.yaml")
+WEB_HEALTH = f"http://127.0.0.1:{int(profile.get('web_port', 8501))}/_stcore/health"
 
 
 def start_map():
-    """직전에 뽑은 연습 배치가 있으면 같은 배치로 재시작한다."""
+    """재시도할 때는 가장 최근에 적용한 명령 목표와 연습 배치를 복원한다."""
+    if COMMAND_MAP.is_file():
+        return COMMAND_MAP.resolve()
     return SELECTED_MAP if SELECTED_MAP.exists() else SCENARIO
 
 
@@ -56,7 +62,8 @@ def practice_pid():
             argv = (proc / "cmdline").read_bytes().split(b"\0")
             if b"main.py" not in argv or b"--llm-web" not in argv or proc.joinpath("cwd").resolve() != (ROOT / "src").resolve():
                 continue
-            if b"ROS_DOMAIN_ID=65" in (proc / "environ").read_bytes().split(b"\0"):
+            domain = "ROS_DOMAIN_ID=" + os.environ.get("ROS_DOMAIN_ID", "65")
+            if domain.encode() in (proc / "environ").read_bytes().split(b"\0"):
                 return int(proc.name)
         except (FileNotFoundError, PermissionError, ProcessLookupError):
             continue
@@ -94,7 +101,7 @@ def reset_session(scenario):
             raise RuntimeError("새 연습 실행기가 종료됐습니다. 서버 로그를 확인하세요.")
         if b"type the instruction" in log.read_bytes():
             try:
-                with urlopen("http://127.0.0.1:8501/_stcore/health", timeout=1) as response:
+                with urlopen(WEB_HEALTH, timeout=1) as response:
                     if response.read() == b"ok":
                         return
             except OSError:
@@ -118,3 +125,42 @@ def draw_map():
     temp = SELECTED_MAP.with_suffix(".tmp")
     layout.save(temp, "team5 practice")
     temp.replace(SELECTED_MAP)
+    COMMAND_MAP.unlink(missing_ok=True)
+
+
+def targets_for_instruction(layout, instruction):
+    """연습 명령에 들어 있는 미션의 목표만 교체하고 나머지 맵 필드는 보존한다."""
+    from custom.planner.planner import ConeColorError, plan, rule_plan
+
+    try:
+        steps = rule_plan(instruction)
+    except ConeColorError:
+        raise
+    except ValueError:
+        steps = plan(instruction)
+    targets = dict(step for step in steps if isinstance(step, tuple))
+    goal = targets.get(1, {}).get("goal", layout.m1_goal[:2])
+    if not all(isfinite(coord) for coord in goal):
+        raise ValueError("M1 목표에는 유한한 좌표 두 개를 입력하세요.")
+    return replace(layout, m1_goal=[*goal, *layout.m1_goal[2:]],
+                   m2_color=targets.get(2, {}).get("color", layout.m2_color))
+
+
+def prepare_targets(instruction, request_id):
+    """목표가 바뀌면 이번 실행용 시나리오를 로드하고 실제 심판의 목표를 확인한다."""
+    layout = current_layout()
+    if layout is None:
+        raise RuntimeError("현재 맵을 읽지 못했습니다. 잠시 후 다시 제출하세요.")
+    requested = targets_for_instruction(layout, instruction)
+    if requested == layout:
+        return
+    snapshot = profile_file.parent / "practice-scenarios" / f"{request_id}.yaml"
+    requested.save(snapshot, "team5 practice instruction")
+    reset_session(snapshot)
+    live = current_layout()
+    if live is None or live.m2_color != requested.m2_color or live.m1_goal != requested.as_dict()["m1_goal"]:
+        raise RuntimeError("시뮬레이터에서 명령의 채점 목표를 확인하지 못했습니다.")
+    link = COMMAND_MAP.with_suffix(".tmp")
+    link.unlink(missing_ok=True)
+    link.symlink_to(snapshot.resolve())
+    link.replace(COMMAND_MAP)
