@@ -1,3 +1,8 @@
 __pycache__/
 *.py[cod]
 /m4-work/
+/src/results/
+/src/web/state/
+/src/haic_rsp_*.yaml
+/src/MUJOCO_LOG.TXT
+/src/environment/test_zone/texture_cache/*.png
