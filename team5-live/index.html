@@ -12,15 +12,17 @@
 <div class="targets" id="targets"><h2>이 맵의 명령 입력값</h2>
 <p class="target-values"><span>M1 목표 좌표 <strong id="goal">—</strong></span><span>M2 목표 색 <strong id="color">—</strong></span></p>
 <small>새 랜덤 맵을 만들면 두 목표를 다시 뽑습니다. 연습 명령에 다른 좌표나 색을 지정하면 그 값으로 채점합니다.</small></div>
-<label for="instruction">미션 명령</label><form id="form"><textarea id="instruction" required maxlength="500" rows="2" placeholder="영문 명령을 입력하세요." aria-describedby="targets"></textarea><button id="send" disabled>명령 제출</button></form><span id="err" role="alert"></span></section>
+<label for="instruction">미션 명령</label><form id="form"><textarea id="instruction" required maxlength="500" rows="2" placeholder="영문 명령을 입력하세요." aria-describedby="targets instruction-example"></textarea><button id="send" disabled>명령 제출</button></form><span id="err" role="alert"></span>
+<div class="guide" id="instruction-example"><h2>M1~M4 영문 명령 예시</h2>
+<p><code>Do missions 1, 2, 3, 4 in this order. Mission 1 goal is {M1 dest}. Mission 2 color is {M2 color}.</code></p>
+<p class="sub">입력할 때 <code>{M1 dest}</code>는 위에 표시된 <code>(x, y)</code> 좌표로, <code>{M2 color}</code>는 목표 색으로 바꿔 주세요.</p></div></section>
 <div class="top controls"><button type="button" id="reset" disabled>초기 위치로 복귀</button><button type="button" id="randomize" class="secondary" disabled>새 랜덤 맵</button><button type="button" id="baseMap" class="secondary" hidden>검증 배치로 복귀</button><small id="notice" role="status"></small></div>
 <div class="grid"><section class="video"><div class="top"><h2>G1 전방 카메라</h2><small id="feed">연결 중</small></div><img id="cam" alt="G1 머리 카메라 실시간 영상"></section>
 <aside class="panel"><h2>실행 상태</h2><b id="status">연결 중</b><h2>총 경과 시간</h2><div class="time" id="clock">00:00</div><h2>미션별 판정</h2><div id="missions"></div><h2>현재 명령</h2><p class="sub" id="last">—</p></aside></div>
 <section class="video overview"><div class="top"><h2>전체 시험장 · Top view</h2><small id="topStatus">상공 뷰 준비 중</small></div>
 <img id="overhead" alt="시험장 전체를 위에서 본 모습과 G1의 현재 추정 위치"><div class="top sub"><span id="layout"></span> · 초록 원은 G1의 실시간 추정 위치</div></section>
-<footer class="panel guide"><h2>M1~M4 추천 스크립트</h2>
-<p><code>Do missions 1, 2, 3, 4 in this order. Mission 1 goal is {M1 dest}. Mission 2 color is {M2 color}.</code></p>
-<p class="sub">입력할 때 <code>{M1 dest}</code>는 위에 표시된 <code>(x, y)</code> 좌표로, <code>{M2 color}</code>는 목표 색으로 바꿔 주세요. 가능한 색은 <code>green</code> (초록), <code>blue</code> (파랑), <code>orange</code> (주황)입니다.</p></footer></main>
+<footer class="panel guide"><h2>M2 콘 색상</h2>
+<p class="sub"><code>green</code> (초록), <code>blue</code> (파랑), <code>orange</code> (주황)</p></footer></main>
 <script>
 const el=id=>document.getElementById(id), names=['좌표 이동','콘 찾기','절벽 통과','방 탐색','연필 꽂기','골 득점'];
 let activeCommand=null, changingMap=false;
