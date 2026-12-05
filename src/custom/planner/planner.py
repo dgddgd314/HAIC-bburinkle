@@ -29,11 +29,11 @@ COLORS = ("green", "blue", "orange")
 NUM = r"[-+]?\d+(?:\.\d+)?"
 ORDER_RE = re.compile(r"missions?\s*((?:[1-6]\b[\s,]*(?:and|then|->|→)?[\s,]*)+)", re.I)
 GOAL_RE = re.compile(rf"[(\[]\s*({NUM})\s*,\s*({NUM})\s*[)\]]")
-COLOR_RE = re.compile(r"\b(green|blue|orange)\b", re.I)
 COLOR_FIELD = re.compile(r"\bmission\s*2(?:'s)?\s+(?:target\s+)?(?:cone\s+)?colou?r\s*(?:is\b\s*|[:=]\s*)?[\"']?([a-z]+)\b", re.I)
 CONE_DESCRIPTION = re.compile(
-    r"\b(?:a|an|the|find|approach|locate|reach|to)\s+"
-    r"(?!(?:a|an|the|traffic|target)\b)([a-z]+)(?:[- ]colou?red)?\s+(?:traffic\s+)?cone\b", re.I)
+    r"\b(?!(?:a|an|the|traffic|target)\b)([a-z]+)(?:[- ]colou?red)?\s+(?:traffic\s+)?cones?\b", re.I)
+CONE_PREDICATE = re.compile(
+    r"\b(?:cones?\s+(?:(?:that|which)\s+)?(?:is|in|colou?red)\s+|mission\s*2\s*[:,=]\s*)([a-z]+)\b", re.I)
 
 SYSTEM_PROMPT = """You read one instruction for a humanoid robot and copy three things from it into JSON:
 - "order": the mission numbers (1-6) in exactly the order they are written. Do not reorder, add or drop any.
@@ -89,9 +89,7 @@ def requested_cone_color(instruction: str) -> str:
     """명시적인 M2 색을 우선하고, 자유 문장에서는 하나의 콘 색만 허용한다."""
     colors = COLOR_FIELD.findall(instruction)
     if not colors:
-        colors = CONE_DESCRIPTION.findall(instruction)
-    if not colors:
-        colors = COLOR_RE.findall(instruction)
+        colors = CONE_PREDICATE.findall(instruction) or CONE_DESCRIPTION.findall(instruction)
     values = {word.lower() for word in colors}
     if len(values) == 1 and values <= set(COLORS):
         return values.pop()

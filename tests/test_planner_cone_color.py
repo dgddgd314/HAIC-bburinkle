@@ -18,7 +18,8 @@ class ConeCommandTests(unittest.TestCase):
     def test_free_form_requires_the_requested_cone_color(self):
         """자유 문장에서도 지원하지 않는 색과 모델이 지어낸 색을 거절한다."""
         with patch.object(planner, "llm_plan", return_value=[(2, {"color": "green"})]):
-            for text in ("Find the red cone then enter the green room.", "Find a blue traffic cone."):
+            for text in ("Find the red cone then enter the green room.", "Find a blue traffic cone.",
+                         "Find the cone then enter the green room."):
                 with self.subTest(text=text), self.assertRaises(ValueError):
                     planner.plan(text)
 
@@ -28,5 +29,6 @@ class ConeCommandTests(unittest.TestCase):
             steps = [(2, {"color": color})]
             with self.subTest(color=color), patch.object(planner, "llm_plan", return_value=steps):
                 self.assertEqual(planner.plan(f"Do mission 2. Mission 2 colour is {color.upper()}."), steps)
+                self.assertEqual(planner.plan(f"Find the cone that is {color}."), steps)
         with patch.object(planner, "llm_plan", return_value=[3]):
             self.assertEqual(planner.plan("Do mission 3."), [3])
