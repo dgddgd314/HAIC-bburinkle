@@ -18,9 +18,9 @@
 <aside class="panel"><h2>실행 상태</h2><b id="status">연결 중</b><h2>총 경과 시간</h2><div class="time" id="clock">00:00</div><h2>미션별 판정</h2><div id="missions"></div><h2>현재 명령</h2><p class="sub" id="last">—</p></aside></div>
 <section class="video overview"><div class="top"><h2>전체 시험장 · Top view</h2><small id="topStatus">상공 뷰 준비 중</small></div>
 <img id="overhead" alt="시험장 전체를 위에서 본 모습과 G1의 현재 추정 위치"><div class="top sub"><span id="layout"></span> · 초록 원은 G1의 실시간 추정 위치</div></section>
-<footer class="panel guide"><h2>M1~M4 영문 명령 예시</h2>
-<p class="sub">M2 색은 <code>green</code> (초록), <code>blue</code> (파랑), <code>orange</code> (주황) 중에서 고르세요.</p>
-<p><code id="example"></code></p></footer></main>
+<footer class="panel guide"><h2>M1~M4 추천 스크립트</h2>
+<p><code>Do missions 1, 2, 3, 4 in this order. Mission 1 goal is {M1 dest}. Mission 2 color is {M2 color}.</code></p>
+<p class="sub">입력할 때 <code>{M1 dest}</code>는 위에 표시된 <code>(x, y)</code> 좌표로, <code>{M2 color}</code>는 목표 색으로 바꿔 주세요. 가능한 색은 <code>green</code> (초록), <code>blue</code> (파랑), <code>orange</code> (주황)입니다.</p></footer></main>
 <script>
 const el=id=>document.getElementById(id), names=['좌표 이동','콘 찾기','절벽 통과','방 탐색','연필 꽂기','골 득점'];
 let activeCommand=null, changingMap=false;
@@ -36,7 +36,6 @@ function render(s){
   el('reset').textContent=activeCommand?'진행 중 강제 리셋':'초기 위치로 복귀';
   const goal=s.m1_goal?'('+s.m1_goal.join(', ')+')':'—';
   el('goal').textContent=goal;el('color').textContent=s.m2_color||'—';
-  el('example').textContent=s.m1_goal&&s.m2_color?'Do missions 1, 2, 3, 4 in this order. Mission 1 goal is '+goal+'. Mission 2 color is '+s.m2_color+'.':'';
   el('reset').disabled=changingMap||s.phase==='resetting'||s.phase==='preparing';
   el('send').disabled=el('reset').disabled||Boolean(activeCommand);
   el('randomize').disabled=el('baseMap').disabled=el('send').disabled;
