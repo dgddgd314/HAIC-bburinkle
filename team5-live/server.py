@@ -96,11 +96,12 @@ def motion(msg):
 
 
 def read(name):
-    """공식 실행기가 원자적으로 교체하는 상태 파일을 읽는다."""
+    """요청·진행 파일의 내용과 기록 시각을 같은 파일에서 읽는다."""
     try:
-        return json.loads((STATE / name).read_bytes())
+        with (STATE / name).open("rb") as stream:
+            return json.load(stream), os.fstat(stream.fileno()).st_mtime
     except FileNotFoundError:
-        return {}
+        return {}, None
 
 
 def submit_practice(request):
@@ -119,12 +120,14 @@ def submit_practice(request):
 
 
 def state():
-    """연습 목표 준비부터 공식 실행기의 미션 판정까지 표시한다."""
+    """준비 상태를 표시하고 실행기에 명령을 넘긴 뒤부터 경과 시간을 센다."""
     pending = submission
+    dispatched_at = progressed_at = None
     if pending:
         req, p = pending, pending
     else:
-        req, p = read("request.json"), read("progress.json")
+        req, dispatched_at = read("request.json")
+        p, progressed_at = read("progress.json")
     if req.get("id") != p.get("id"):
         p = {}
     phase = p.get("state", "queued" if req else "idle")
@@ -140,13 +143,19 @@ def state():
     layout = None if phase == "preparing" else current_layout()
     if resetting.is_set():
         phase, label, current, layout = "resetting", "새 연습 준비 중", "", None
+    elapsed = 0
+    if phase == "done" and p.get("total"):
+        elapsed = p["total"]["seconds"]
+    elif dispatched_at is not None and phase != "resetting":
+        end = progressed_at if phase == "error" else time.time()
+        elapsed = round(max(0, end - dispatched_at), 1)
     random_map = SELECTED_MAP.is_file()
     return dict(id=req.get("id"), instruction=req.get("instruction",""), phase=phase, label=label,
                 practice="랜덤 연습 배치" if random_map else PRACTICE_LABEL, random_map=random_map,
                 command_map=COMMAND_MAP.is_file(),
                 m1_goal=layout.m1_goal[:2] if layout else None, m2_color=layout.m2_color if layout else None,
                 reset_notice=reset_notice, error=p.get("error",""),
-                plan=plan, records=records, total=p.get("total"), elapsed=round(max(0,time.time()-int(req["id"])/1e9),1) if req else 0,
+                plan=plan, records=records, total=p.get("total"), elapsed=elapsed,
                 live=time.monotonic()-frame[0]<4, current=current)
 
 
