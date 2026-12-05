@@ -37,7 +37,8 @@ def reset_session():
         os.kill(old, signal.SIGTERM)
     # main.py 종료 후에도 실행 셸이 정리를 마칠 때까지 공식 잠금을 보유한다.
     with (ROOT.parent / "web.lock").open("a") as guard:
-        for _ in range(60):
+        # 공식 종료기는 자식 프로세스 정리에 최대 35초를 사용한다.
+        for _ in range(120):
             try:
                 fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 break

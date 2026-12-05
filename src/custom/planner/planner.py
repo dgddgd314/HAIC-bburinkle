@@ -30,6 +30,10 @@ NUM = r"[-+]?\d+(?:\.\d+)?"
 ORDER_RE = re.compile(r"missions?\s*((?:[1-6]\b[\s,]*(?:and|then|->|→)?[\s,]*)+)", re.I)
 GOAL_RE = re.compile(rf"[(\[]\s*({NUM})\s*,\s*({NUM})\s*[)\]]")
 COLOR_RE = re.compile(r"\b(green|blue|orange)\b", re.I)
+COLOR_FIELD = re.compile(r"\bmission\s*2(?:'s)?\s+(?:target\s+)?(?:cone\s+)?colou?r\s*(?:is\b\s*|[:=]\s*)?[\"']?([a-z]+)\b", re.I)
+CONE_DESCRIPTION = re.compile(
+    r"\b(?:a|an|the|find|approach|locate|reach|to)\s+"
+    r"(?!(?:a|an|the|traffic|target)\b)([a-z]+)(?:[- ]colou?red)?\s+(?:traffic\s+)?cone\b", re.I)
 
 SYSTEM_PROMPT = """You read one instruction for a humanoid robot and copy three things from it into JSON:
 - "order": the mission numbers (1-6) in exactly the order they are written. Do not reorder, add or drop any.
@@ -77,13 +81,31 @@ def to_steps(order, goal, color) -> list:
     return steps
 
 
+class ConeColorError(ValueError):
+    """M2 명령에 사용할 색을 원문에서 확정할 수 없을 때 발생한다."""
+
+
+def requested_cone_color(instruction: str) -> str:
+    """명시적인 M2 색을 우선하고, 자유 문장에서는 하나의 콘 색만 허용한다."""
+    colors = COLOR_FIELD.findall(instruction)
+    if not colors:
+        colors = CONE_DESCRIPTION.findall(instruction)
+    if not colors:
+        colors = COLOR_RE.findall(instruction)
+    values = {word.lower() for word in colors}
+    if len(values) == 1 and values <= set(COLORS):
+        return values.pop()
+    supplied = ", ".join(sorted(values)) or "(없음)"
+    raise ConeColorError(f"M2 콘 색을 확인하세요. 입력값 {supplied}. 가능한 색은 green, blue, orange입니다.")
+
+
 def rule_plan(instruction: str) -> list:
-    """Regex reading of the team's fixed sentence."""
+    """팀의 정형 명령에서 순서와 좌표, 지정한 콘 색을 읽는다."""
     m = ORDER_RE.search(instruction)
     order = [int(d) for d in re.findall(r"[1-6]", m.group(1))] if m else []
     g = GOAL_RE.search(instruction)
-    c = COLOR_RE.search(instruction)
-    return to_steps(order, g and [g.group(1), g.group(2)], c and c.group(1))
+    color = requested_cone_color(instruction) if 2 in order or COLOR_FIELD.search(instruction) else None
+    return to_steps(order, g and [g.group(1), g.group(2)], color)
 
 
 def _ollama_host() -> str:
@@ -133,10 +155,12 @@ def llm_plan(instruction: str, timeout: float = 60.0) -> list:
 
 
 def plan(instruction: str) -> list:
-    """Return ordered mission numbers (1-6) or (number, params) pairs."""
+    """LLM 계획을 원문의 좌표·콘 색과 대조한 후 미션 순서를 반환한다."""
     instruction = (instruction or "").strip()
     try:
         rules = rule_plan(instruction)
+    except ConeColorError:
+        raise
     except ValueError as exc:
         print(f"[planner] regex check could not read the sentence ({exc})", file=sys.stderr, flush=True)
         rules = None
@@ -147,6 +171,10 @@ def plan(instruction: str) -> list:
             if isinstance(step, tuple) and step[0] == 1 and \
                     any(round(v, 3) not in written for v in step[1]["goal"]):
                 raise ValueError(f"mission 1 goal {step[1]['goal']} is not written in the instruction")
+            if isinstance(step, tuple) and step[0] == 2:
+                color = requested_cone_color(instruction)
+                if step[1]["color"] != color:
+                    raise ValueError(f"M2 입력 색은 {color}인데 플래너가 {step[1]['color']}를 선택했습니다.")
         if rules is None or steps == rules:
             print(f"[planner] LLM plan: {steps}", file=sys.stderr, flush=True)
             return steps

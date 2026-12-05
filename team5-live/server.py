@@ -109,7 +109,7 @@ def state():
             label = "보행 명령 실행 중"
     if resetting.is_set():
         phase, label, current = "resetting", "초기 위치로 복귀 중", ""
-    return dict(id=req.get("id"), instruction=req.get("instruction",""), phase=phase, label=label, practice=PRACTICE_LABEL, reset_notice=reset_notice,
+    return dict(id=req.get("id"), instruction=req.get("instruction",""), phase=phase, label=label, practice=PRACTICE_LABEL, reset_notice=reset_notice, error=p.get("error",""),
                 plan=plan, records=records, total=p.get("total"), elapsed=round(max(0,time.time()-int(req["id"])/1e9),1) if req else 0,
                 live=time.monotonic()-frame[0]<4, current=current)
 
@@ -150,27 +150,36 @@ class Handler(BaseHTTPRequestHandler):
             self.data(503 if path == "/camera.jpg" else 404,{})
 
     def do_POST(self):
-        """유효한 명령 한 건만 공식 입력함에 원자적으로 제출한다."""
+        """명령 제출과 현재 실행에 대한 초기화 요청을 직렬화한다."""
         global reset_notice
-        if self.path == "/reset" and self.headers.get_content_type() == "application/json":
+        if self.path not in ("/reset", "/force-reset", "/submit") or self.headers.get_content_type() != "application/json":
+            return self.data(400,{"error":"잘못된 요청"})
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 < length <= 4096:
+                raise ValueError()
+            value = json.loads(self.rfile.read(length))
+            if not isinstance(value,dict):
+                raise ValueError()
+        except (ValueError, UnicodeError):
+            return self.data(400,{"error":"JSON 요청을 확인하세요."})
+        if self.path in ("/reset", "/force-reset"):
             with lock:
-                if state()["phase"] in ("queued", "running", "planning", "resetting"):
-                    return self.data(409, {"error":"현재 작업이 끝난 후 복귀할 수 있습니다."})
+                current = state()
+                busy = current["phase"] in ("queued", "planning", "running")
+                if current["phase"] == "resetting":
+                    return self.data(409, {"error":"이미 초기 위치로 복귀 중입니다."})
+                if self.path == "/force-reset":
+                    if not busy or not current["id"] or current["id"] != value.get("id"):
+                        return self.data(409, {"error":"화면에서 선택한 명령은 이미 끝났거나 바뀌었습니다."})
+                elif busy:
+                    return self.data(409, {"error":"실행 중인 명령을 중단하려면 강제 리셋을 사용하세요."})
                 resetting.set()
                 reset_notice = ""
                 threading.Thread(target=recover, daemon=True).start()
             return self.data(202, {"ok":True})
-        if self.path != "/submit" or self.headers.get_content_type() != "application/json":
-            return self.data(400,{"error":"잘못된 요청"})
-        try:
-            length = int(self.headers.get("Content-Length",0))
-            if not 0 < length <= 4096:
-                raise ValueError()
-            value = json.loads(self.rfile.read(length))
-            command = value.get("instruction") if isinstance(value,dict) else None
-            if not isinstance(command,str) or not 1 <= len(command.strip()) <= 500:
-                raise ValueError()
-        except (ValueError, UnicodeError):
+        command = value.get("instruction")
+        if not isinstance(command,str) or not 1 <= len(command.strip()) <= 500:
             return self.data(400,{"error":"명령은 1~500자로 입력하세요."})
         with lock:
             if state()["phase"] in ("queued","running","planning","resetting"):
