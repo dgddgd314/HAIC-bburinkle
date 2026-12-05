@@ -5,16 +5,21 @@
 *{box-sizing:border-box}body{margin:0;background:#101619;color:#ecf4ef;font:16px/1.5 "Malgun Gothic",system-ui,sans-serif}main{max-width:1560px;margin:auto;padding:24px clamp(14px,3vw,52px)}header,form,.row,.top{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #374647;padding-bottom:16px;margin-bottom:22px}h1{font-size:clamp(21px,3vw,32px);margin:0;letter-spacing:-.05em}.team{color:#92ebad;font:700 13px monospace}.panel{background:#1b2428;border:1px solid #384649;border-radius:12px;padding:16px}label,h2{display:block;font-size:15px;font-weight:700;margin:0 0 9px}form{align-items:stretch}textarea,button{font:inherit;border-radius:7px}textarea{flex:1;min-width:0;resize:vertical;color:white;background:#11191d;border:1px solid #536263;padding:10px}button{background:#a6edba;border:0;font-weight:700;padding:0 21px;cursor:pointer}button:disabled{opacity:.5;cursor:default}.grid{display:grid;grid-template-columns:minmax(0,3.4fr) minmax(230px,1fr);gap:16px;margin-top:16px;align-items:start}.video{background:#070c0e;border:1px solid #384649;border-radius:12px;overflow:hidden}.top{justify-content:space-between;padding:12px 16px;background:#1b2428}.top h2{margin:0}#cam{display:block;width:100%;height:clamp(320px,66vh,840px);object-fit:contain}.sub,small{color:#b0bec2;font-size:13px}.time{font:600 32px ui-monospace,monospace;font-variant-numeric:tabular-nums}.row{justify-content:space-between;padding:11px 0;border-top:1px solid #384649}.pass{color:#a6edba}.fail,#err{color:#ffab9d}#last{overflow-wrap:anywhere;margin:0}.panel h2:not(:first-child){margin-top:16px}#err:empty{display:none}@media(max-width:760px){.grid{grid-template-columns:1fr}#cam{height:auto;min-height:210px;aspect-ratio:4/3}button{padding:0 12px}}
 .overview{margin-top:16px}.overview .top{flex-wrap:wrap}.overview img{display:block;height:min(80vh,860px);max-width:100%;width:100%;object-fit:contain;background:#101619}
 .controls{justify-content:flex-start;flex-wrap:wrap}.controls button{min-height:38px}.secondary{background:#34434a;color:#ecf4ef}.guide{margin-top:16px}.guide p{margin:4px 0}.guide code{font-size:1em;color:#caefcf}
+.targets{border-bottom:1px solid #384649;margin-bottom:12px;padding-bottom:12px}.targets h2{margin-bottom:4px}.target-values{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0 0 4px}.target-values strong{color:#caefcf;font-variant-numeric:tabular-nums}
 </style>
 <main><header><span class="team">TEAM 05</span><h1>G1 미션 컨트롤</h1></header>
-<section class="panel"><label for="instruction">미션 명령</label><form id="form"><textarea id="instruction" required maxlength="500" rows="2" placeholder="영문 명령을 입력하세요." aria-describedby="targets"></textarea><button id="send" disabled>명령 제출</button></form><span id="err" role="alert"></span></section>
+<section class="panel">
+<div class="targets" id="targets"><h2>이 맵의 명령 입력값</h2>
+<p class="target-values"><span>M1 목표 좌표 <strong id="goal">—</strong></span><span>M2 목표 색 <strong id="color">—</strong></span></p>
+<small>새 랜덤 맵을 만들면 두 목표를 다시 뽑습니다. 연습 명령에 다른 좌표나 색을 지정하면 그 값으로 채점합니다.</small></div>
+<label for="instruction">미션 명령</label><form id="form"><textarea id="instruction" required maxlength="500" rows="2" placeholder="영문 명령을 입력하세요." aria-describedby="targets"></textarea><button id="send" disabled>명령 제출</button></form><span id="err" role="alert"></span></section>
 <div class="top controls"><button type="button" id="reset" disabled>초기 위치로 복귀</button><button type="button" id="randomize" class="secondary" disabled>새 랜덤 맵</button><button type="button" id="baseMap" class="secondary" hidden>검증 배치로 복귀</button><small id="notice" role="status"></small></div>
 <div class="grid"><section class="video"><div class="top"><h2>G1 전방 카메라</h2><small id="feed">연결 중</small></div><img id="cam" alt="G1 머리 카메라 실시간 영상"></section>
 <aside class="panel"><h2>실행 상태</h2><b id="status">연결 중</b><h2>총 경과 시간</h2><div class="time" id="clock">00:00</div><h2>미션별 판정</h2><div id="missions"></div><h2>현재 명령</h2><p class="sub" id="last">—</p></aside></div>
 <section class="video overview"><div class="top"><h2>전체 시험장 · Top view</h2><small id="topStatus">상공 뷰 준비 중</small></div>
 <img id="overhead" alt="시험장 전체를 위에서 본 모습과 G1의 현재 추정 위치"><div class="top sub"><span id="layout"></span> · 초록 원은 G1의 실시간 추정 위치</div></section>
-<footer class="panel guide" id="targets"><h2>연습 채점 목표</h2><p>현재 M1 좌표 <strong id="goal">—</strong> · 현재 M2 색 <strong id="color">—</strong></p>
-<p class="sub">명령에 다른 좌표나 색을 쓰면 같은 배치의 출발점에서 그 목표로 연습하고 채점합니다. M2 색은 <code>green</code> (초록), <code>blue</code> (파랑), <code>orange</code> (주황) 중에서 고르세요.</p>
+<footer class="panel guide"><h2>M1~M4 영문 명령 예시</h2>
+<p class="sub">M2 색은 <code>green</code> (초록), <code>blue</code> (파랑), <code>orange</code> (주황) 중에서 고르세요.</p>
 <p><code id="example"></code></p></footer></main>
 <script>
 const el=id=>document.getElementById(id), names=['좌표 이동','콘 찾기','절벽 통과','방 탐색','연필 꽂기','골 득점'];

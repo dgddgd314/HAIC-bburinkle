@@ -65,7 +65,7 @@ def recover(action):
         reset_session(SCENARIO if action == "/base-map" else start_map())
         if action == "/randomize":
             draw_map()
-            reset_notice = "새 랜덤 맵을 준비했습니다. 하단에서 M1 좌표와 M2 색을 확인하세요."
+            reset_notice = "새 랜덤 맵을 준비했습니다. 명령 입력칸 위에서 새 목표를 확인하세요."
         else:
             if action == "/base-map":
                 SELECTED_MAP.unlink(missing_ok=True)
