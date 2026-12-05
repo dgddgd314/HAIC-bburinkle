@@ -24,5 +24,6 @@
 ## 서버 운영과 폴더
 
 - 운영 수정은 대표 저장소의 `main`에 커밋해 `origin/main`으로 올린다. 서버 반영 시 `git status -sb`와 `git rev-parse HEAD`로 양쪽을 확인하고 fast-forward로 갱신한다. 이미 떠 있는 연습기는 다음 세션 시작 때 새 코드를 읽는다.
+- 같은 팀 GitHub를 이 PC는 `origin`, GPU는 `team`으로 부른다. GPU의 기존 `origin`은 M5 로컬 저장소다. 운영 소스 갱신 명령은 GPU의 `~/m1-m4/repo`에서 `git fetch team main` 후 `git merge --ff-only team/main`이다. 먼저 `git branch --show-current`가 `main`인지 확인한다.
 - GPU 공식 연습은 `~/m1-m4/repo/run_team_web.sh`에서 시작한다. 결과는 `~/m1-m4/repo/src/results/`에 있다. 로봇 뷰·상태·Top View를 제공하는 [대시보드 소스](../team5-live/)는 별도 폴더이며 서버 실행 사본은 `~/team5-live/`다. 대시보드 수정 시 해당 소스도 동기화한다. 연습 중 초기화 버튼은 세션을 새로 시작한다.
 - 이 PC의 저장소 상위 `archive/`에는 기존 M1–M4 통합·M2→M3 검증·M6 실험 worktree와 GPU 접속 키트가 있다. M6 Linux 연습은 상위 폴더에서 `bash archive/HAIC-M6/run_m6_linux.sh`로 시작한다. Git worktree를 다시 옮길 때는 대표 저장소에서 `git worktree move`를 사용한다.
