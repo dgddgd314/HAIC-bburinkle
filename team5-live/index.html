@@ -11,7 +11,7 @@
 <div class="grid"><section class="video"><div class="top"><h2>G1 전방 카메라</h2><small id="feed">연결 중</small></div><img id="cam" alt="G1 머리 카메라 실시간 영상"></section>
 <aside class="panel"><h2>실행 상태</h2><b id="status">연결 중</b><h2>총 경과 시간</h2><div class="time" id="clock">00:00</div><h2>미션별 판정</h2><div id="missions"></div><h2>현재 명령</h2><p class="sub" id="last">—</p></aside></div>
 <section class="video overview"><div class="top"><h2>전체 시험장 · Top view</h2><small id="topStatus">상공 뷰 준비 중</small></div>
-<img id="overhead" alt="시험장 전체를 위에서 본 모습과 G1의 현재 추정 위치"><div class="top sub">기본 시험장 배치 · 초록 원은 G1의 실시간 추정 위치</div></section></main>
+<img id="overhead" alt="시험장 전체를 위에서 본 모습과 G1의 현재 추정 위치"><div class="top sub"><span id="layout"></span> · 초록 원은 G1의 실시간 추정 위치</div></section></main>
 <script>
 const el=id=>document.getElementById(id), names=['좌표 이동','콘 찾기','절벽 통과','방 탐색','연필 꽂기','골 득점'];
 // 서버 시각으로 받은 경과 시간을 분·초로 표시한다.
@@ -21,6 +21,7 @@ function render(s){
   el('status').textContent=s.label+(s.current?' · M'+s.current.split(' ')[1]:'');
   el('clock').textContent=duration(s.total?.seconds??s.elapsed);
   el('last').textContent=s.instruction||'—';el('feed').textContent=s.live?'● LIVE':'카메라 대기';
+  el('layout').textContent=s.practice||'기본 시험장 배치';
   el('reset').disabled=el('send').disabled=['queued','running','planning','resetting'].includes(s.phase);
   el('notice').textContent=s.phase==='resetting'?'새 연습 세션을 준비하고 있습니다.':s.reset_notice;
   const plan=s.plan.length?s.plan:['mission 1','mission 2','mission 3','mission 4'];

@@ -1,5 +1,6 @@
 """공식 연습 세션만 새 출발 위치에서 다시 띄운다."""
 import fcntl
+import json
 import os
 import signal
 import subprocess
@@ -7,7 +8,11 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
-ROOT = Path.home() / "m1-m4/repo"
+profile_file = Path(__file__).with_name("practice.json")
+profile = json.loads(profile_file.read_text()) if profile_file.exists() else {}
+ROOT = Path(profile.get("checkout", Path.home() / "m1-m4/repo")).resolve()
+SCENARIO = ROOT / profile["scenario"] if profile.get("scenario") else None
+PRACTICE_LABEL = profile.get("label", "")
 
 
 def practice_pid():
@@ -25,7 +30,7 @@ def practice_pid():
 
 
 def reset_session():
-    """현재 공식 실행기를 정상 종료하고 새 실행기의 센서·웹 준비를 기다린다."""
+    """선택된 체크아웃과 시나리오에서 연습기를 다시 시작하고 웹 준비를 기다린다."""
     old = practice_pid()
     if old:
         # main.py는 백그라운드에서도 SIGTERM을 정상 정리 경로로 처리한다.
@@ -41,8 +46,11 @@ def reset_session():
         else:
             raise RuntimeError("기존 연습 세션이 종료되지 않았습니다.")
     log = Path(__file__).with_name(f"practice-{time.time_ns()}.log")
+    command = ["bash", str(ROOT / "run_team_web.sh")]
+    if SCENARIO is not None:
+        command.extend(["--scenario", str(SCENARIO)])
     with log.open("wb") as out:
-        child = subprocess.Popen(["bash", str(ROOT/"run_team_web.sh")], stdout=out,
+        child = subprocess.Popen(command, stdout=out,
                                  stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                  start_new_session=True)
     for _ in range(90):

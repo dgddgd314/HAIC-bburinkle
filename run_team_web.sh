@@ -25,4 +25,4 @@ config["simulator"]["view"] = False
 config["instruction"]["open_browser"] = False
 Path(sys.argv[1]).write_text(yaml.safe_dump(config))
 PY
-python -u main.py --config "$config" --llm-web
+python -u main.py --config "$config" --llm-web "$@"

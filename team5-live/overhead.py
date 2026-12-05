@@ -10,8 +10,11 @@ from geometry_msgs.msg import PoseWithCovarianceStamped
 from PIL import Image, ImageDraw
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import JointState
+from practice import SCENARIO
 
 from ros2_bridge.tools import val861_scene as scene
+from ros2_bridge.tools.cliff_course import GapOrderRuntime
+from ros2_bridge.tools.scenario import Scenario
 from ros2_bridge.run_g1_ros import set_black_skybox, soften_classic_visuals
 
 
@@ -41,12 +44,14 @@ def mark_robot(image, gl, xyz):
 
 
 def main():
-    """요청이 있을 때만 상공 영상을 생성하며 시뮬레이터에는 입력을 보내지 않는다."""
+    """실행기와 같은 절벽 배치를 사용해 관전용 상공 화면을 그린다."""
     cache = Path(os.environ["TEAM5_VIEW_CACHE"])
     parent = os.getppid()
     args = scene.parse_args()
     args.no_task_randomization = True
     model, data, _, _ = scene.build_combined_model(args)
+    if SCENARIO is not None:
+        GapOrderRuntime(model, data).apply(Scenario.load(SCENARIO).gap_order)
     soften_classic_visuals(model)
     set_black_skybox(model)
     model.vis.quality.shadowsize = 512

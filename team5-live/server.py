@@ -18,9 +18,10 @@ from PIL import Image
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import Image as RosImage
-from practice import ROOT, reset_session
+from practice import PRACTICE_LABEL, ROOT, reset_session
 
-STATE = Path(os.environ.get("HAIC_WEB_STATE", Path.home() / "m1-m4/repo/src/web/state"))
+STATE = Path(os.environ.get("HAIC_WEB_STATE", ROOT / "src/web/state"))
+STATE.mkdir(parents=True, exist_ok=True)
 PAGE = Path(__file__).with_name("index.html").read_bytes()
 lock = threading.Lock()
 frame = (0., b"")
@@ -92,7 +93,7 @@ def read(name):
 
 
 def state():
-    """명령 ID로 최신 계획과 판정만 연결한다."""
+    """선택된 연습 배치와 현재 명령의 진행 상황을 반환한다."""
     req, p = read("request.json"), read("progress.json")
     if req.get("id") != p.get("id"):
         p = {}
@@ -108,7 +109,7 @@ def state():
             label = "보행 명령 실행 중"
     if resetting.is_set():
         phase, label, current = "resetting", "초기 위치로 복귀 중", ""
-    return dict(id=req.get("id"), instruction=req.get("instruction",""), phase=phase, label=label, reset_notice=reset_notice,
+    return dict(id=req.get("id"), instruction=req.get("instruction",""), phase=phase, label=label, practice=PRACTICE_LABEL, reset_notice=reset_notice,
                 plan=plan, records=records, total=p.get("total"), elapsed=round(max(0,time.time()-int(req["id"])/1e9),1) if req else 0,
                 live=time.monotonic()-frame[0]<4, current=current)
 

@@ -8,6 +8,8 @@
 
 같은 배치를 재현하려면 이 브랜치의 ROS·모델 환경에서 `src/`로 이동해 `python main.py --llm-web --scenario ../docs/verification/shuffled_m3_20261206.yaml`을 실행한다. 공식 화면에 `Do missions 1, 2, 3, 4 in this order. Mission 1 goal is (15.5, 18.0). Mission 2 color is green.`을 한 번 입력한다. 당시 실행은 전용 ROS 도메인에서 MuJoCo 창을 끄고 진행했다. [재현 시나리오](verification/shuffled_m3_20261206.yaml)
 
+팀 GPU 공개 대시보드는 `~/team5-live/practice.json`에서 연습 코드 경로(`checkout`), 그 경로를 기준으로 한 시나리오 파일(`scenario`), 화면에 표시할 이름(`label`)을 읽는다. 점프 연습은 `~/m1-m4/jump-practice`를 사용한다. 화면에서 **초기 위치로 복귀**를 누르면 같은 코드와 배치로 새 세션이 시작된다.
+
 팀 운영 브랜치는 `origin/main`이다. GPU 연습 체크아웃은 `ssh gpu-team5`의 `~/m1-m4/repo`이며, 다음 연습을 시작할 때 여기 있는 코드를 읽는다. 팀 GPU에서의 연습과 조교 노트북에서의 제출 검증을 구분해 기록한다.
 
 ## 먼저 열 문서
