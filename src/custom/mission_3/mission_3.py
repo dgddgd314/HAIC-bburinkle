@@ -26,7 +26,8 @@ from sensor_msgs.msg import CameraInfo, Image
 from std_msgs.msg import Empty
 from tf2_ros import TransformException
 
-from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
+from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
+from custom.perception.cones import CONE_SLOTS, goal_for
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd  # noqa: E402
 
@@ -41,6 +42,15 @@ MAX_ATTEMPTS = 3
 V_CORRIDOR = 1.8
 V_DRIVE, VY_DRIVE, W_DRIVE = 0.55, 0.4, 1.0
 VX_BACK = 0.25
+
+
+def cone_departure(x, y):
+    """M2 판정 상자에서 출발하면 콘 반대쪽으로 직진할 짧은 이탈점을 반환한다."""
+    for slot in CONE_SLOTS:
+        gx, gy = goal_for(slot)
+        if abs(x - gx) <= 0.25 and abs(y - gy) <= 0.25:
+            return x, gy - 0.40
+    return None
 
 
 def course_route():
@@ -231,6 +241,14 @@ class Mission3(Mission):
             return "respawned" if fell() else "failed"
         if self.route_step == 0:
             pose = self.nav.pose()
+            departure = cone_departure(*pose[:2]) if pose is not None else None
+            if departure is not None:
+                # Hold the measured heading until clear of the cone; turn on the normal grid route.
+                self.log(f"[mission 3] leaving cone box from {pose[:2]} towards {departure}")
+                if not self.drive(*departure, pose[2], timeout=12.0) or fell():
+                    return "respawned" if fell() else "failed"
+                self.nav.settle(0.5)
+                pose = self.nav.pose()
             at_door = pose and 12.0 < pose[0] < ENTRY_PRE[0] + 0.3 and abs(pose[1] - ENTRY_PRE[1]) < 0.35
             if not at_door and not self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=150.0, abort=fell):
                 return "respawned" if fell() else "failed"
@@ -278,7 +296,8 @@ class Mission3(Mission):
             r = self.walk_course(self.respawns)
             self.log(f"[mission 3] attempt {k + 1}: {r} ({time.monotonic() - t0:.0f} s)")
             if r == "ok":
-                break
+                self.stop()
+                return self.result()
             if r == "failed":                         # retry the unfinished leg after localization settles
                 self.stop()
                 self.nav.settle(1.0)
@@ -293,7 +312,8 @@ class Mission3(Mission):
                     break
                 time.sleep(0.2)
         self.stop()
-        return self.result()
+        return MissionResult(self.MISSION, status=FAIL,
+                             detail=f"Could not reach walkway {self.route_step + 1} after {MAX_ATTEMPTS} attempts")
 
 
 if __name__ == "__main__":
