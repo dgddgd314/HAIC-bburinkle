@@ -1,0 +1,64 @@
+{
+  "run": "run_20261206-000240.json",
+  "commit": "18015c9d61ee877decf4d36e64effb823127e8eb",
+  "sources": [
+    "jumps.jsonl",
+    "mission.log"
+  ],
+  "jumps": [
+    {
+      "gap": 1,
+      "command_m": 1.576,
+      "result": "recovered",
+      "phase_sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        0
+      ],
+      "longest_both_feet_off_estimate_sim_s": 0.46,
+      "localized_landing_xy_m": [
+        12.234,
+        18.568
+      ]
+    },
+    {
+      "gap": 3,
+      "command_m": 1.592,
+      "result": "recovered",
+      "phase_sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        0
+      ],
+      "longest_both_feet_off_estimate_sim_s": 0.48,
+      "localized_landing_xy_m": [
+        12.079,
+        14.776
+      ]
+    },
+    {
+      "gap": 5,
+      "command_m": 1.719,
+      "result": "recovered",
+      "phase_sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        0
+      ],
+      "longest_both_feet_off_estimate_sim_s": 0.482,
+      "localized_landing_xy_m": [
+        11.883,
+        11.38
+      ]
+    }
+  ]
+}
