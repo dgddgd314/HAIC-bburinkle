@@ -245,21 +245,26 @@ class IcpLocalizer(Node):
             prior.pitch = float(math.asin(max(-1.0, min(1.0, -up[0]))))
             tilt_err = 8.0 if search else 4.0
 
+        ref = None                                         # IMU tilt: gates the wide floor search
+        if up is not None:
+            un = up / np.linalg.norm(up)
+            ref = (float(math.atan2(un[1], un[2])), float(math.asin(max(-1.0, min(1.0, -un[0])))))
         if search:
             # start / respawn / /initialpose: guess is good -> +-1 m, +-45 deg;
             # lost while tracking -> full yaw circle around the last pose, then the known spots
             lost = self.bad > 0 and not seeded
             if lost:
-                res = self.loc.relocalize(pts, prior, radius=1.0, step=0.25, yaw_range_deg=180.0)
+                res = self.loc.relocalize(pts, prior, radius=1.0, step=0.25, yaw_range_deg=180.0, ref=ref)
             else:                                          # seed is close: small, fast window
                 res = self.loc.relocalize(pts, prior, radius=0.5, step=0.25, yaw_range_deg=20.0,
-                                          yaw_step_deg=5.0)
+                                          yaw_step_deg=5.0, ref=ref)
                 if not res.ok:
-                    res = self.loc.relocalize(pts, prior, radius=1.0, step=0.25, yaw_range_deg=45.0)
+                    res = self.loc.relocalize(pts, prior, radius=1.0, step=0.25, yaw_range_deg=45.0, ref=ref)
             if lost and not res.ok:
                 for sx, sy, syaw in KNOWN_SPOTS:
                     r2 = self.loc.relocalize(pts, Pose(sx, sy, math.radians(syaw), prior.z, prior.roll,
-                                                       prior.pitch), radius=1.0, step=0.25, yaw_range_deg=60.0)
+                                                       prior.pitch), radius=1.0, step=0.25, yaw_range_deg=60.0,
+                                                   ref=ref)
                     if r2.ok and (not res.ok or r2.inlier_ratio > res.inlier_ratio):
                         res = r2
             min_r = float(self.get_parameter("search_min_ratio").value)
@@ -272,7 +277,7 @@ class IcpLocalizer(Node):
                 f"rmse={res.rmse * 100:.1f}cm leveled={res.leveled} pitch={math.degrees(res.pose.pitch):.1f} "
                 f"z={res.pose.z:.2f} n={res.n_points}")
         else:
-            res = self.loc.localize(pts, prior, tilt_err_deg=tilt_err)
+            res = self.loc.localize(pts, prior, tilt_err_deg=tilt_err, ref=ref)
 
         with self.lock:
             if gen != self.gen:                            # re-seeded while we worked: drop it

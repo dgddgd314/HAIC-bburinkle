@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Mission 3: cliff course. Walk in through the entrance door, go south (-y) along the east
-column (x 11.85-13), jump only gaps 1, 3 and 5, walk out through the exit door.
+column (x 11.85-13), jump only the gaps at positions 1, 3 and 5, walk out through the exit door.
 
-Gaps 2 and 4 only span x 5.5-11.85 (README), so the east column has floor beside them: walking
-south there (WALK_X) passes them without a jump.
+The gaps at positions 2 and 4 only span x 5.5-11.85 (README), so the east column has floor beside
+them: walking south there (WALK_X) passes them without a jump.
+
+12/4 hidden rule: the gap ORDER is random (widths fixed). The y band of every gap follows from the
+order, which gap_finder.py fits to head-LiDAR points once G1 stands inside the entrance (re-fitted
+after every landing with the new view). The stock numbers below are only the fallback.
 
 Geometry (README, world m): gaps span y [lo, hi]; gaps 1, 3, 5 cover x 6.65-13 and gaps 2, 4
 cover x 5.5-11.85. Between gaps there is a 1.15 m strip of floor. For each gap: stand with the
@@ -31,29 +35,32 @@ if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
 import math  # noqa: E402
+import os  # noqa: E402
+import numpy as np  # noqa: E402
 import time  # noqa: E402
 
 from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd  # noqa: E402
 from custom.jump.jump_runner import JumpRunner  # noqa: E402
+from custom.mission_3.gap_finder import (GapFinder, cloud_to_map, cloud_xyz, describe,  # noqa: E402
+                                         gap_bands, jump_bias, GAP_WIDTHS)
 
 ENTRY_OUT = (13.75, 20.125)       # in front of the entrance door (corridor side; door y 19.53-20.73)
 ENTRY_PRE = (14.6, 20.13)         # 0.85 m before the door on its centre line: the last leg is straight west
                                   # (a 75 deg turn at the door carried G1 into the north door post, sim NaN)
 ENTRY_IN = (12.3, 20.2)           # just inside the door (strip y 19.60-20.75): turn south here, then walk
                                   # 0.3 m to gap 1 (heading is corrected while walking)
-GAPS = ((19.25, 19.60), (15.80, 16.45), (11.90, 12.75))   # gaps 1, 3, 5 (y lo, y hi)
-GAP_IDS = (1, 3, 5)
+GAP_IDS = (1, 3, 5)                # positions jumped in the east column
+SCAN_S = 1.2                      # s of LiDAR clouds for the gap-order fit at the entrance
 JUMP_XS = (12.25, 12.25, 12.25)  # take-off x per gap, east column (gap 3 was 12.05 for a collision seam: the
                                   # walk there veered west towards gap 2, 12/4 trying 12.25)
 WALK_X = 12.4                     # walk south here between jumps: >= 0.5 m east of gaps 2 / 4 (x <= 11.85)
 BEFORE = 0.30                     # pelvis behind the near edge at take-off (toe ~0.15 m behind)
 PAST = 0.45                       # planned pelvis landing beyond the far edge
 MAX_TARGET = 1.75                 # trained up to 2.0 m; a 1.89 m jump landed too hard and tumbled (real sim)
-JUMP_BIAS = (0.40, 0.17, 0.10)   # per gap (1, 3, 5), with the IMU-synced runner (lands ~at the target):
-                                  # gap 3: 0.40 landed 0.8 past, on the seam at y ~14.85 (2 falls / 11; offline 5/6),
-                                  #   0.17 -> ~0.5 past (offline 16/16); gap 5: 1.15 m strip, south wall behind
+# extra jump length per gap WIDTH: gap_finder.jump_bias (stock course: 0.35 m -> 0.40, 0.65 -> 0.17,
+# 0.85 -> 0.10 with the IMU-synced runner)
 ROOM_X_MAX = 13.0                 # cliff room interior x < 13.0 (east wall with both doors)
 ROOM_Y = (10.775, 20.75)          # south / north walls
 EXIT_OUT = (13.6, 11.375)         # success box x 13.0-14.2, y 10.775-11.975 (strafe there facing south)
@@ -89,8 +96,67 @@ class Mission3(Mission):
         self.jr = JumpRunner(self, bundle)
         self.respawns = 0
         from std_msgs.msg import Empty
+        from sensor_msgs.msg import PointCloud2
         from rclpy.qos import qos_profile_sensor_data
         self.create_subscription(Empty, "/g1/respawned", self._on_respawned, qos_profile_sensor_data)
+        self._cloud = None                          # (monotonic, PointCloud2), latest head LiDAR scan
+        self.create_subscription(PointCloud2, "/lidar/points", self._on_cloud, qos_profile_sensor_data)
+        self.finder = GapFinder()                   # the gap order does not change on a respawn
+        self.order = None                           # fitted gap order (entrance -> exit)
+
+    def _on_cloud(self, msg):
+        self._cloud = (time.monotonic(), msg)
+
+    # ------------------------------------------------------------------ gap order
+    def scan_gaps(self, seconds=SCAN_S) -> None:
+        """Add the LiDAR clouds of the next `seconds` (G1 standing, localized) and refit the order."""
+        from rclpy.time import Time
+        from rclpy.duration import Duration
+        end = time.monotonic() + seconds
+        last = None
+        while time.monotonic() < end:
+            c = self._cloud
+            if c is None or c is last or not self.localized():
+                time.sleep(0.03)
+                continue
+            last = c
+            msg = c[1]
+            try:                                     # the pose when the cloud was taken
+                tf = self._tf().lookup_transform("map", msg.header.frame_id,
+                                                 Time.from_msg(msg.header.stamp),
+                                                 timeout=Duration(seconds=0.2)).transform
+            except Exception:                        # noqa: BLE001 - tf2 lookup errors
+                self._tf_late = getattr(self, "_tf_late", 0) + 1
+                try:
+                    tf = self._tf().lookup_transform("map", msg.header.frame_id, Time(),
+                                                     timeout=Duration(seconds=0.2)).transform
+                except Exception:                    # noqa: BLE001
+                    continue
+            pts = cloud_to_map(cloud_xyz(msg), tf)
+            origin = (tf.translation.x, tf.translation.y, tf.translation.z)
+            self.finder.add(pts, origin=origin)
+            dump = os.environ.get("GAP_DUMP")             # debug: save the clouds for offline fits
+            if dump:
+                self._dump_k = getattr(self, "_dump_k", 0) + 1
+                np.savez_compressed(f"{dump}_{self._dump_k:03d}.npz", pts=pts.astype(np.float32),
+                                    origin=np.array(origin))
+        if self.finder.n_clouds == 0:
+            self.log("[mission 3] gap scan: no clouds, keeping " +
+                     ("the stock order" if self.order is None else "the last fit"))
+            return
+        order, c0, c1, n = self.finder.fit()
+        if self.order is not None and tuple(order) != tuple(self.order):
+            self.log(f"[mission 3] gap order changed: {describe(self.order)} -> {describe(order)}")
+        self.order = tuple(order)
+        self.log(f"[mission 3] gap order {describe(order)} (cost {c0:.0f}, next {c1:.0f}, "
+                 f"{n:.0f} pts, {self.finder.n_clouds} clouds, {self.finder.n_dropped} dropped, "
+                 f"{getattr(self, '_tf_late', 0)} latest-tf) floor/pit N->S: {self.finder.coverage()}")
+
+    def course(self):
+        """[(y lo, y hi, width)] of the gaps at positions 1, 3, 5 for the current order."""
+        order = self.order or GAP_WIDTHS
+        bands = gap_bands(order)
+        return [(bands[i - 1][0], bands[i - 1][1], order[i - 1]) for i in GAP_IDS]
 
     def _on_respawned(self, _msg):
         self.respawns += 1
@@ -214,9 +280,11 @@ class Mission3(Mission):
             # still inside (no respawn): never plan back to the entrance -- that path crosses the
             # gaps. Gaps are bands in y, so a move east at the same y stays on this strip; then
             # carry on with the gaps still south of G1.
-            first = sum(1 for lo, hi in GAPS if p[1] < 0.5 * (lo + hi))
+            if self.order is None:
+                self.scan_gaps()
+            first = sum(1 for lo, hi, _w in self.course() if p[1] < 0.5 * (lo + hi))
             self.log(f"[mission 3] still inside at ({p[0]:.2f}, {p[1]:.2f}): "
-                     f"carrying on from gap {GAP_IDS[first] if first < len(GAPS) else 'exit'}")
+                     f"carrying on from gap {GAP_IDS[first] if first < len(GAP_IDS) else 'exit'}")
             if not self.drive(WALK_X, p[1], SOUTH, tol=0.15):
                 return "respawned" if fell() else "failed"
         else:
@@ -231,9 +299,12 @@ class Mission3(Mission):
             base[0] = self.respawns
             self.log("[mission 3] inside")
             self.nav.turn_to(SOUTH, tol_deg=8.0)
-        for k, ((lo, hi), jx, bias) in enumerate(zip(GAPS, JUMP_XS, JUMP_BIAS)):
+            self.scan_gaps()                          # standing on the first walkway, the room ahead
+        for k, jx in enumerate(JUMP_XS):
             if k < first:
                 continue
+            lo, hi, width = self.course()[k]
+            bias = jump_bias(width)
             i = GAP_IDS[k]
             ty = hi + BEFORE
             p = self.nav.pose()
@@ -289,6 +360,8 @@ class Mission3(Mission):
             if not self.nav.wait_localized(timeout=20.0):
                 return "respawned" if fell() else "failed"
             self.log(f"[mission 3] gap {i}: localized again")
+            if k + 1 < len(JUMP_XS):
+                self.scan_gaps(0.6)                   # closer view of the gaps still ahead
             p = self.nav.pose()
             if p is not None:
                 self.log(f"[mission 3] gap {i}: landed at ({p[0]:.2f}, {p[1]:.2f}), "
