@@ -51,11 +51,11 @@ class ScanOdometry:
         return self.reg.prepare(pts_pelvis, lev)               # leveled, height band, voxel
 
     def update(self, pts_pelvis: np.ndarray, dyaw_pred: float = 0.0,
-               dxy_pred: tuple[float, float] = (0.0, 0.0)) -> tuple[Pose, bool]:
+               dxy_pred: tuple[float, float] = (0.0, 0.0), tilt_ref=None) -> tuple[Pose, bool]:
         """dyaw_pred / dxy_pred: motion since the last scan (gyro, velocity) in odom frame."""
         prior = Pose(self.pose.x + dxy_pred[0], self.pose.y + dxy_pred[1],
                      wrap(self.pose.yaw + dyaw_pred), self.pose.z, self.pose.roll, self.pose.pitch)
-        lev, _ = self.reg.level(pts_pelvis, prior, tilt_err_deg=5.0)
+        lev, _ = self.reg.level(pts_pelvis, prior, tilt_err_deg=5.0, ref=tilt_ref)
         q = self._local_cloud(pts_pelvis, lev)
         if len(q) < 80:
             self.pose, self.n_fail = lev, self.n_fail + 1

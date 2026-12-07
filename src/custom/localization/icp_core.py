@@ -162,7 +162,8 @@ class Localizer:
     # -- 1. leveling ------------------------------------------------------------
     def level(self, pts: np.ndarray, prior: Pose, tilt_err_deg: float = 5.0,
               iters: int = 200, seed: int = 0,
-              height_range: tuple[float, float] = (0.6, 1.0)) -> tuple[Pose, bool]:
+              height_range: tuple[float, float] = (0.6, 1.0), ref=None,
+              ref_tol_deg: float = 10.0) -> tuple[Pose, bool]:
         """RANSAC floor fit -> roll, pitch, pelvis height.
 
         The head LiDAR (lowest beam -22.5 deg) only sees floor from ~2 m out, so the
@@ -173,7 +174,17 @@ class Localizer:
         for err in dict.fromkeys((tilt_err_deg, 20.0)):
             got = self._level_once(pts, prior, err, iters, seed, height_range)
             if got is not None:
+                # ref = (roll, pitch) from the IMU gravity direction. A wide search far from the
+                # prior can lock onto a wrong plane (12/7: 21 deg pitch on the strip after gap 3
+                # -- the tracked tilt then stuck there and ICP never re-localized): accept a wide
+                # result only when it agrees with the IMU, else keep the prior tilt.
+                if ref is not None and err > 10.0 and max(
+                        abs(wrap(got.roll - ref[0])), abs(wrap(got.pitch - ref[1]))) > np.radians(ref_tol_deg):
+                    continue
                 return got, True
+        if ref is not None and max(abs(wrap(prior.roll - ref[0])),
+                                   abs(wrap(prior.pitch - ref[1]))) > np.radians(ref_tol_deg):
+            return Pose(prior.x, prior.y, prior.yaw, prior.z, float(ref[0]), float(ref[1])), False
         return prior, False
 
     def _level_once(self, pts, prior, max_tilt_err_deg, iters, seed, height_range):
@@ -281,8 +292,8 @@ class Localizer:
 
     # -- full step ------------------------------------------------------------------
     def localize(self, pts_pelvis: np.ndarray, prior: Pose, tilt_err_deg: float = 5.0,
-                 restarts: bool = True) -> MatchResult:
-        lev, leveled = self.level(pts_pelvis, prior, tilt_err_deg)
+                 restarts: bool = True, ref=None) -> MatchResult:
+        lev, leveled = self.level(pts_pelvis, prior, tilt_err_deg, ref=ref)
         q = self.prepare(pts_pelvis, lev)
         if len(q) < self.min_points:
             return MatchResult(lev, False, 0.0, 1.0, len(q), leveled)
@@ -305,12 +316,12 @@ class Localizer:
 
     def relocalize(self, pts_pelvis: np.ndarray, guess: Pose, radius: float = 1.0,
                    step: float = 0.25, yaw_range_deg: float = 180.0, yaw_step_deg: float = 10.0,
-                   top_k: int = 6) -> MatchResult:
+                   top_k: int = 6, ref=None) -> MatchResult:
         """Search around a rough guess (start, respawn, or lost tracking).
 
         Cheap scoring of every (x, y, yaw) candidate on a sparse cloud, then full ICP
         from the best top_k candidates."""
-        lev, _ = self.level(pts_pelvis, guess, tilt_err_deg=20.0)
+        lev, _ = self.level(pts_pelvis, guess, tilt_err_deg=20.0, ref=ref)
         q = self.prepare(pts_pelvis, lev)
         if len(q) < self.min_points:
             return MatchResult(lev, False, 0.0, 1.0, len(q), False)

@@ -1,9 +1,28 @@
 #!/usr/bin/env python3
-"""Cross the shuffled cliff course using the team walking and jumping policies.
+"""Mission 3: cliff course. Walk in through the entrance door, go south (-y) along the east
+column (x 11.85-13), jump only the gaps at positions 1, 3 and 5, walk out through the exit door.
 
-The first northern lip and last southern lip never move. For those jumps, use the
-widest possible opening and land on the shared floor. The east lane bypasses gaps 2
-and 4 in every layout. Measure gap 3 from the head camera before jumping it.
+The gaps at positions 2 and 4 only span x 5.5-11.85 (README), so the east column has floor beside
+them: walking south there (WALK_X) passes them without a jump.
+
+12/4 hidden rule: the gap ORDER is random (widths fixed). The y band of every gap follows from the
+order, which gap_finder.py fits to head-LiDAR points once G1 stands inside the entrance (re-fitted
+after every landing with the new view). The stock numbers below are only the fallback.
+
+Geometry (README, world m): gaps span y [lo, hi]; gaps 1, 3, 5 cover x 6.65-13 and gaps 2, 4
+cover x 5.5-11.85. Between gaps there is a 1.15 m strip of floor. For each gap: stand with the
+pelvis BEFORE m behind the near edge, facing -y, jump gap + BEFORE + PAST so the pelvis lands
+PAST m beyond the far edge.
+
+Each floor strip is built from two triangular collision prisms whose diagonal seam crosses
+the strip; standing or landing on the seam makes a foot catch the edge (offline: gap 2 at
+x = 11.0 failed 2/6 even without latency, 6/6 at x = 7.15). JUMP_XS puts every take-off and
+landing >= 0.25 m away from a seam; between jumps G1 walks south at WALK_X.
+
+A fall into a gap respawns G1 at (16, 11) (+30 s); we then start over from the entrance,
+at most MAX_ATTEMPTS times in total (the whole run only allows 2 respawns). If a retry starts
+with G1 still inside the room (no respawn), it carries on from there instead: a planned path back
+to the entrance would cut across the gaps.
 """
 
 from __future__ import annotations
@@ -16,34 +35,32 @@ if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
 import math  # noqa: E402
+import os  # noqa: E402
+import numpy as np  # noqa: E402
 import time  # noqa: E402
-import numpy as np
-from rclpy.qos import qos_profile_sensor_data
-from rclpy.time import Time
-from scipy.spatial.transform import Rotation
-from sensor_msgs.msg import CameraInfo, Image
-from tf2_ros import TransformException
-
-from custom.mission_3.gap_vision import measure_middle_gap
 
 from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
 from custom.perception.cones import CONE_SLOTS, goal_for
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd  # noqa: E402
 from custom.jump.jump_runner import JumpRunner  # noqa: E402
+from custom.mission_3.gap_finder import (GapFinder, cloud_to_map, cloud_xyz, describe,  # noqa: E402
+                                         gap_bands, jump_bias, GAP_WIDTHS)
 
 ENTRY_PRE = (14.6, 20.13)         # 0.85 m before the door on its centre line: the last leg is straight west
                                   # (a 75 deg turn at the door carried G1 into the north door post, sim NaN)
 ENTRY_IN = (12.3, 20.2)           # just inside the door (strip y 19.60-20.75): turn south here, then walk
                                   # 0.3 m to gap 1 (heading is corrected while walking)
-JUMP_X = 12.25
-# (gap, northernmost lip, southernmost lip, landing margin, policy distance correction)
-OUTER_JUMPS = ((1, 19.60, 18.75, 0.30, 0.08), (5, 12.75, 11.90, 0.45, 0.10))
-# The scan point stays on the east bypass or its adjoining floor for every gap order.
-EAST_LANE = 12.40
-SCAN_Y = (18.15, 17.85)
-BEFORE = 0.30
-MAX_TARGET = 1.75
+GAP_IDS = (1, 3, 5)                # positions jumped in the east column
+SCAN_S = 1.2                      # s of LiDAR clouds for the gap-order fit at the entrance
+JUMP_XS = (12.25, 12.25, 12.25)  # take-off x per gap, east column (gap 3 was 12.05 for a collision seam: the
+                                  # walk there veered west towards gap 2, 12/4 trying 12.25)
+WALK_X = 12.4                     # walk south here between jumps: >= 0.5 m east of gaps 2 / 4 (x <= 11.85)
+BEFORE = 0.30                     # pelvis behind the near edge at take-off (toe ~0.15 m behind)
+PAST = 0.45                       # planned pelvis landing beyond the far edge
+MAX_TARGET = 1.75                 # trained up to 2.0 m; a 1.89 m jump landed too hard and tumbled (real sim)
+# extra jump length per gap WIDTH: gap_finder.jump_bias (stock course: 0.35 m -> 0.40, 0.65 -> 0.17,
+# 0.85 -> 0.10 with the IMU-synced runner)
 ROOM_X_MAX = 13.0                 # cliff room interior x < 13.0 (east wall with both doors)
 ROOM_Y = (10.775, 20.75)          # south / north walls
 EXIT_OUT = (13.6, 11.375)         # success box x 13.0-14.2, y 10.775-11.975 (strafe there facing south)
@@ -81,59 +98,76 @@ class Mission3(Mission):
     MISSION = 3
 
     def __init__(self) -> None:
-        """보행·점프 정책과 리스폰 후 재시작할 경로 상태를 준비한다."""
+        """점프 정책과 절벽 배치를 관측할 LiDAR 구독을 준비한다."""
         super().__init__()
         self.nav = Navigator(self, v_max=V_CORRIDOR, w_max=1.6)
         bundle = self.policies.get("jump")
         bundle = Path(bundle).parent if bundle is not None else BUNDLE
         self.jr = JumpRunner(self, bundle)
-        self.depth_frame = self.intrinsics = self.middle_jump = None
-        self.create_subscription(CameraInfo, "/camera/camera_info", self.on_info, qos_profile_sensor_data)
-        self.create_subscription(Image, "/camera/depth/image_raw", self.on_depth, qos_profile_sensor_data)
         self.respawns = 0
-        self.route_step = 0
-        self.route_respawns = 0
         from std_msgs.msg import Empty
+        from sensor_msgs.msg import PointCloud2
+        from rclpy.qos import qos_profile_sensor_data
         self.create_subscription(Empty, "/g1/respawned", self._on_respawned, qos_profile_sensor_data)
+        self._cloud = None                          # (monotonic, PointCloud2), latest head LiDAR scan
+        self.create_subscription(PointCloud2, "/lidar/points", self._on_cloud, qos_profile_sensor_data)
+        self.finder = GapFinder()                   # the gap order does not change on a respawn
+        self.order = None                           # fitted gap order (entrance -> exit)
 
-    def on_info(self, message):
-        """G1 깊이 영상과 정합된 카메라 내부 파라미터를 보관한다."""
-        self.intrinsics = message.k
+    def _on_cloud(self, msg):
+        """배치 추정에 사용할 최신 LiDAR 관측을 저장한다."""
+        self._cloud = (time.monotonic(), msg)
 
-    def on_depth(self, message):
-        """도약 구간 관측에 사용할 최신 깊이 프레임을 보관한다."""
-        if message.encoding == "32FC1":
-            self.depth_frame = message
-
-    def observe_middle(self, start_respawns):
-        """정지 상태에서 서로 다른 두 깊이 프레임의 틈 경계가 일치하는지 확인한다."""
-        previous = self.depth_frame
-        candidate = None
-        deadline = time.monotonic() + 4
-        while time.monotonic() < deadline and self.respawns == start_respawns:
-            msg = self.depth_frame
-            if msg is previous or msg is None or self.intrinsics is None or not self.localized():
-                time.sleep(0.05)
+    # ------------------------------------------------------------------ gap order
+    def scan_gaps(self, seconds=SCAN_S) -> None:
+        """Add the LiDAR clouds of the next `seconds` (G1 standing, localized) and refit the order."""
+        from rclpy.time import Time
+        from rclpy.duration import Duration
+        end = time.monotonic() + seconds
+        last = None
+        while time.monotonic() < end:
+            c = self._cloud
+            if c is None or c is last or not self.localized():
+                time.sleep(0.03)
                 continue
-            previous = msg
-            try:
-                transform = self._tf().lookup_transform("map", msg.header.frame_id, Time()).transform
-            except TransformException:
-                continue
-            q, t = transform.rotation, transform.translation
-            rotation = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_matrix()
-            dtype = ">f4" if msg.is_bigendian else "<f4"
-            depth = np.ndarray((msg.height, msg.width), dtype=dtype, buffer=bytes(msg.data),
-                               strides=(msg.step, 4))
-            edges = measure_middle_gap(depth, self.intrinsics, rotation, [t.x, t.y, t.z])
-            if edges is not None and edges == candidate:
-                south, north = edges
-                self.middle_jump = (3, north, south, 0.45, 0.17)
-                self.log(f"[mission 3] depth observed gap 3: y={south:.2f}..{north:.2f}")
-                return True
-            candidate = edges
-        self.log("[mission 3] middle gap not resolved from depth")
-        return False
+            last = c
+            msg = c[1]
+            try:                                     # the pose when the cloud was taken
+                tf = self._tf().lookup_transform("map", msg.header.frame_id,
+                                                 Time.from_msg(msg.header.stamp),
+                                                 timeout=Duration(seconds=0.2)).transform
+            except Exception:                        # noqa: BLE001 - tf2 lookup errors
+                self._tf_late = getattr(self, "_tf_late", 0) + 1
+                try:
+                    tf = self._tf().lookup_transform("map", msg.header.frame_id, Time(),
+                                                     timeout=Duration(seconds=0.2)).transform
+                except Exception:                    # noqa: BLE001
+                    continue
+            pts = cloud_to_map(cloud_xyz(msg), tf)
+            origin = (tf.translation.x, tf.translation.y, tf.translation.z)
+            self.finder.add(pts, origin=origin)
+            dump = os.environ.get("GAP_DUMP")             # debug: save the clouds for offline fits
+            if dump:
+                self._dump_k = getattr(self, "_dump_k", 0) + 1
+                np.savez_compressed(f"{dump}_{self._dump_k:03d}.npz", pts=pts.astype(np.float32),
+                                    origin=np.array(origin))
+        if self.finder.n_clouds == 0:
+            self.log("[mission 3] gap scan: no clouds, keeping " +
+                     ("the stock order" if self.order is None else "the last fit"))
+            return
+        order, c0, c1, n = self.finder.fit()
+        if self.order is not None and tuple(order) != tuple(self.order):
+            self.log(f"[mission 3] gap order changed: {describe(self.order)} -> {describe(order)}")
+        self.order = tuple(order)
+        self.log(f"[mission 3] gap order {describe(order)} (cost {c0:.0f}, next {c1:.0f}, "
+                 f"{n:.0f} pts, {self.finder.n_clouds} clouds, {self.finder.n_dropped} dropped, "
+                 f"{getattr(self, '_tf_late', 0)} latest-tf) floor/pit N->S: {self.finder.coverage()}")
+
+    def course(self):
+        """[(y lo, y hi, width)] of the gaps at positions 1, 3, 5 for the current order."""
+        order = self.order or GAP_WIDTHS
+        bands = gap_bands(order)
+        return [(bands[i - 1][0], bands[i - 1][1], order[i - 1]) for i in GAP_IDS]
 
     def _on_respawned(self, _msg):
         self.respawns += 1
@@ -242,105 +276,129 @@ class Mission3(Mission):
         return p
 
     # ------------------------------------------------------------------ course
-    def jump_gap(self, gap, north, south, margin, bias, start_respawns):
-        """추정한 도약 위치에 정렬한 뒤 팀 점프 정책으로 건너간다."""
-        takeoff = north + BEFORE
-        # Landings can drift west of the east bypass. Move sideways on the
-        # landing strip before walking south over the next even-numbered gap.
-        pose = self.nav.pose()
-        if pose is None:
-            return False
-        if pose[0] < JUMP_X - TOL_SIDE and not self.drive(EAST_LANE, pose[1], SOUTH, tol=0.08):
-            return False
-        if not self.drive(JUMP_X, takeoff + 0.05, SOUTH, tol=0.08, vmax=V_COLUMN, yaw_tol=YAW_TOL):
-            return False
-        self.nav.settle(0.8)
-        # For the widest observed gap trim the learned overshoot correction to stay in range.
-        bias = min(bias, MAX_TARGET - (takeoff - south + margin) - 0.05)
-        far = min(POS_TOL, MAX_TARGET - (takeoff - south + margin + bias))
-
-        def ready(pose):
-            """위치 추정과 점프 거리로 도약 가능한 자세인지 확인한다."""
-            return (pose is not None and self.localized() and self.respawns == start_respawns
-                    and -TOL_CLOSE <= pose[1] - takeoff <= far
-                    and abs(pose[0] - JUMP_X) <= TOL_SIDE
-                    and abs(wrap(SOUTH - pose[2])) <= YAW_TOL + math.radians(1))
-        pose = self.nav.pose()
-        if not ready(pose):
-            if self.respawns != start_respawns:
-                return False
-            self.place(JUMP_X, takeoff, SOUTH, tol=far, timeout=6.0)
-            self.nav.settle(0.8)
-            pose = self.nav.pose()
-            if not ready(pose):
-                self.log(f"[mission 3] gap {gap}: takeoff alignment failed at {pose}")
-                return False
-        distance = pose[1] - south + margin + bias
-        self.log(f"[mission 3] gap {gap}: jump {distance:.2f} m")
-        result = self.jr.jump(distance)
-        self.nav.settle(1.0)
-        if not self.nav.wait_localized(timeout=20.0) or self.respawns != start_respawns:
-            return False
-        pose = self.nav.pose()
-        self.log(f"[mission 3] gap {gap}: {result.reason}, localized landing {pose}")
-        return result.ok and pose is not None and pose[1] < south - 0.05 and self.respawns == start_respawns
-
     def attempt(self, start_respawns) -> str:
-        """공식 입구부터 출구까지 진행하고, 중단 시 마지막으로 완료한 구간을 기억한다."""
+        """One try from wherever G1 is. Returns 'ok', 'respawned' or 'failed'."""
         def fell():
             """이번 시도 이후의 공개 리스폰 이벤트를 확인한다."""
             return self.respawns != start_respawns
 
-        if self.route_respawns != start_respawns:
-            self.route_step = 0
-            self.route_respawns = start_respawns
-            self.middle_jump = None
+        # decide inside / outside on a locked pose: before the lock pose() is None or stale, and
+        # the fallback (plan to the entrance) is exactly the path across the gaps
         if not self.nav.wait_localized(timeout=20.0):
             return "respawned" if fell() else "failed"
-        exit_step = 5
-        while self.route_step <= exit_step and not fell():
-            step = self.route_step
-            if step == 0:
-                pose = self.nav.pose()
-                departure = cone_departure(*pose[:2]) if pose is not None else None
-                if departure is not None:
-                    self.log(f"[mission 3] leaving cone box from {pose[:2]} towards {departure}")
-                    if not self.drive(*departure, pose[2], tol=0.07, timeout=12.0) or fell():
-                        return "respawned" if fell() else "failed"
-                    self.nav.settle(0.5)
-                    pose = self.nav.pose()
-                at_door = (pose is not None and 12.0 < pose[0] < ENTRY_PRE[0] + 0.3
-                           and abs(pose[1] - ENTRY_PRE[1]) < 0.35)
-                ok = at_door or self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=150.0,
-                                                final_yaw=math.pi, abort=fell)
-                if ok and not fell():
-                    ok = self.drive(*ENTRY_IN, math.pi, tol=0.10, vmax=0.45)
-            elif step in (1, 3, 4):
-                jump = {1: OUTER_JUMPS[0], 3: self.middle_jump, 4: OUTER_JUMPS[1]}[step]
-                pose = self.nav.pose()
-                # A delayed localization update after a landing can arrive on the next attempt.
-                ok = (pose is not None and pose[0] < ROOM_X_MAX and ROOM_Y[0] < pose[1] < jump[2] - 0.05)
-                if not ok:
-                    ok = self.jump_gap(*jump, start_respawns)
-            elif step == exit_step:
-                ok = self.drive(*EXIT_OUT, SOUTH, tol=0.22, vy_max=0.45)
-            else:
-                ok = False
-                pose = self.nav.pose()
-                if pose is None or not self.drive(EAST_LANE, pose[1], SOUTH, tol=0.10):
-                    return "respawned" if fell() else "failed"
-                for y in SCAN_Y:
-                    if not self.drive(EAST_LANE, y, SOUTH, tol=0.10, vmax=0.5) or fell():
-                        break
-                    self.nav.settle(0.7)
-                    ok = self.observe_middle(start_respawns)
-                    if ok:
-                        break
-            if not ok or fell():
+        p = self.nav.pose()
+        if p is not None and p[0] < ROOM_X_MAX and ROOM_Y[0] < p[1] < ROOM_Y[1]:
+            # still inside (no respawn): never plan back to the entrance -- that path crosses the
+            # gaps. Gaps are bands in y, so a move east at the same y stays on this strip; then
+            # carry on with the gaps still south of G1.
+            if self.order is None:
+                self.scan_gaps()
+            first = sum(1 for lo, hi, _w in self.course() if p[1] < 0.5 * (lo + hi))
+            self.log(f"[mission 3] still inside at ({p[0]:.2f}, {p[1]:.2f}): "
+                     f"carrying on from gap {GAP_IDS[first] if first < len(GAP_IDS) else 'exit'}")
+            if not self.drive(WALK_X, p[1], SOUTH, tol=0.15):
                 return "respawned" if fell() else "failed"
-            self.route_step += 1
-        self.nav.settle(0.4)
-        return "respawned" if fell() else "ok"
+        else:
+            first = 0
+            departure = cone_departure(*p[:2]) if p is not None else None
+            if departure is not None:
+                self.log(f"[mission 3] leaving cone box from {p[:2]} towards {departure}")
+                if not self.drive(*departure, p[2], tol=0.07, timeout=12.0) or fell():
+                    return "respawned" if fell() else "failed"
+                self.nav.settle(0.5)
+                p = self.nav.pose()
+            at_door = (p is not None and 12.0 < p[0] < ENTRY_PRE[0] + 0.3
+                       and abs(p[1] - ENTRY_PRE[1]) < 0.35)
+            if not at_door and not self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=150.0,
+                                                  final_yaw=math.pi, abort=fell):
+                return "respawned" if fell() else "failed"
+            if fell() or not self.drive(*ENTRY_IN, math.pi, tol=0.10, vmax=0.45) or fell():
+                return "respawned" if fell() else "failed"
+            self.log("[mission 3] inside")
+            self.nav.turn_to(SOUTH, tol_deg=8.0)
+            self.scan_gaps()                          # standing on the first walkway, the room ahead
+        for k, jx in enumerate(JUMP_XS):
+            if k < first:
+                continue
+            lo, hi, width = self.course()[k]
+            bias = jump_bias(width)
+            i = GAP_IDS[k]
+            ty = hi + BEFORE
+            p = self.nav.pose()
+            if p is None:
+                return "respawned" if fell() else "failed"
+            if p[0] < WALK_X - 0.25:                   # keep clear of gaps 2 / 4 (x <= 11.85) going south
+                # step east and on without stopping (a waypoint 0.3 m south, same strip)
+                if not self.drive(WALK_X, p[1] - 0.3, SOUTH, tol=0.15, vmax=0.5, through=True):
+                    return "respawned" if fell() else "failed"
+            # one walk to the take-off point, facing south. The policy ignores small turns while
+            # STANDING (< 0.8 rad/s) but follows them while walking, so the heading is set on the
+            # way and not adjusted after the stop (that overshot back and forth and left G1 still
+            # turning at take-off). Aim 5 cm behind: G1 drifts on a little after the stop.
+            if not self.drive(jx, ty + 0.05, SOUTH, tol=0.08, vmax=V_COLUMN, yaw_tol=YAW_TOL):
+                return "respawned" if fell() else "failed"
+            self.nav.settle(0.8)                     # fully at rest: no turn left in the body
+            # the jump makes up a far stand only up to MAX_TARGET (gap 5 stood 0.45 m back, jumped
+            # the capped 1.75 m and landed 0.14 m past the edge)
+            tol_far = max(0.04, min(POS_TOL, MAX_TARGET - (BEFORE + (hi - lo) + PAST + bias) - 0.02)) + 0.05
+
+            def safe(q):
+                return (q is not None and -TOL_CLOSE <= q[1] - ty <= tol_far and abs(q[0] - jx) <= TOL_SIDE
+                        and abs(wrap(SOUTH - q[2])) <= YAW_TOL + math.radians(1.0))
+
+            p = self.nav.pose()
+            if not safe(p):
+                self.log(f"[mission 3] gap {i}: stopped at {p}, correcting once")
+                self.place(jx, ty, SOUTH, tol=tol_far, timeout=6.0)
+                self.nav.settle(0.8)
+                p = self.nav.pose()
+                if not safe(p):
+                    self.log(f"[mission 3] gap {i}: still off ({p}), not jumping")
+                    return "respawned" if fell() else "failed"
+            p = self.nav.pose()
+            before = p[1] - hi                       # measured distance behind the edge
+            target = min(before + (hi - lo) + PAST + bias, MAX_TARGET)
+            self.log(f"[mission 3] gap {i} ({hi - lo:.2f} m): at ({p[0]:.2f}, {p[1]:.2f}, "
+                     f"{math.degrees(p[2]):.0f} deg), {before:.2f} m before edge -> jump {target:.2f} m")
+            r = self.jr.jump(target)
+            self.log(f"[mission 3] gap {i}: {r.reason}, max tilt {r.max_tilt_deg:.0f} deg")
+            if fell() or not r.ok:
+                # a fall respawns G1 after 5 s (sim) below 0.3 m, ~15 s wall at the sim's real-time
+                # factor: wait for it rather than walk blind
+                end = time.monotonic() + 30.0
+                while not fell() and time.monotonic() < end:
+                    self.stop()
+                    time.sleep(0.1)
+                if fell():
+                    return "respawned"
+            # the landing tilts the lidar (pitch ~20 deg): let the localizer re-lock, and the walking
+            # policy settle after the jump policy hands back, before moving
+            self.nav.settle(1.0)
+            if not self.nav.wait_localized(timeout=20.0):
+                return "respawned" if fell() else "failed"
+            self.log(f"[mission 3] gap {i}: localized again")
+            if k + 1 < len(JUMP_XS):
+                self.scan_gaps(0.6)                   # closer view of the gaps still ahead
+            p = self.nav.pose()
+            if p is not None:
+                self.log(f"[mission 3] gap {i}: landed at ({p[0]:.2f}, {p[1]:.2f}), "
+                         f"{lo - p[1]:.2f} m past the edge (planned {PAST:.2f})")
+                if lo - p[1] < 0.30:
+                    # short landing, heels near the edge: first step straight south onto the strip
+                    # (a 1.15 m strip; straight south keeps clear of gaps 2 / 4 beside it)
+                    self.log(f"[mission 3] gap {i}: close to the edge, stepping south first")
+                    if not self.drive(p[0], lo - PAST, SOUTH, tol=0.10):
+                        return "respawned" if fell() else "failed"
+            if fell():
+                return "respawned"
+        self.log("[mission 3] last jump done, to the exit")
+        # last strip -> exit door
+        # strafe east through the exit door at the policy's full sideways speed; the exit box is
+        # 1.2 m wide in x, so stop on entering it
+        if not self.drive(*EXIT_OUT, SOUTH, tol=0.22, vy_max=0.45):
+            return "respawned" if fell() else "failed"
+        self.nav.settle(0.3)
+        return "ok"
 
     def run(self) -> MissionResult:
         """중단된 구간을 재시도하고 경로를 완료했을 때 공식 판정을 요청한다."""
@@ -367,7 +425,7 @@ class Mission3(Mission):
                 time.sleep(0.2)
         self.stop()
         return MissionResult(self.MISSION, status=FAIL,
-                             detail=f"Jump course stopped at step {self.route_step} after {MAX_ATTEMPTS} attempts")
+                             detail=f"Jump course stopped after {MAX_ATTEMPTS} attempts")
 
 
 if __name__ == "__main__":
