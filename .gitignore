@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 /m4-work/
+/m6-runs/
 /src/results/
 /src/web/state/
 /src/haic_rsp_*.yaml

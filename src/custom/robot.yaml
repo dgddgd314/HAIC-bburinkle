@@ -37,4 +37,5 @@ walking:
 # Example:
 #   kick: models/my_kick.onnx
 policies:
+  kick: models/inside_pass_actor.npz
   jump: jump/models/haic_jump/policy.onnx   # mission 3 (Lab 6 jump, HAIC-matched training)
