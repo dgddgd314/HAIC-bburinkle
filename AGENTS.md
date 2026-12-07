@@ -1,6 +1,6 @@
 # 팀 저장소 인수인계
 
-이 M6 실험 worktree에서 Linux 검증을 요청받으면 `docs/M6_LINUX.md`를 읽고 `bash run_m6_linux.sh`로 v3 학습 킥을 실행한다. 이번 실행의 공식 판정과 로그까지 확인한다.
+이 M6 실험 worktree에서 Linux 검증을 요청받으면 `docs/M6_LINUX.md`를 읽고 `bash run_m6_linux.sh`로 v3 짧은 보행 밀기를 실행한다. 이번 실행의 공식 판정과 로그까지 확인한다.
 
 먼저 [팀 작업 현황](docs/README.md)과 [대회 v3 규칙](docs/대회규칙_v3.md)을 읽는다. 운영 코드와 인수인계는 팀 원격 `origin/main` 기준으로 관리한다. 조교 원본은 `upstream/main`이다.
 

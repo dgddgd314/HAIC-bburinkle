@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Prepare the practice PC and run the official M6 referee once.
 set -eo pipefail
+export M6_FINISHER=${M6_FINISHER:-push}
+case "$M6_FINISHER" in push|kick) ;; *) echo "M6_FINISHER must be push or kick" >&2; exit 2 ;; esac
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$root"
 if ! mkdir -p m6-runs || [[ ! -w m6-runs || ! -w src ]]; then
@@ -55,22 +57,24 @@ cd src
 args=(--missions 6 --no-wait --no-step)
 if (( $# > 1 )); then echo "사용법: bash run_m6_linux.sh [scenario.yaml]" >&2; exit 2; fi
 if (( $# == 1 )); then args+=(--scenario "$1"); fi
-echo "M6 v3 checkout=$root scenario=${1:-scenarios/default.yaml}"
+echo "M6 v3 checkout=$root scenario=${1:-scenarios/default.yaml} advance=push finisher=$M6_FINISHER"
 if revision=$(git -C "$root" rev-parse HEAD 2>/dev/null); then
     echo "revision=$revision"
     git -C "$root" status --short --untracked-files=normal
 fi
 python - <<'PY'
 from pathlib import Path
-from mission_api import load_policies
-from custom.mission_6.kick_policy import KickPolicy
+import os
 from hidden import goalkeeper
 
 src = Path.cwd()
-actor = load_policies()['kick']
-assert actor == src / 'custom/models/inside_pass_actor.npz'
 assert Path(goalkeeper.__file__).resolve() == src / 'hidden/goalkeeper.py'
-print('M6 actor:', actor, 'reference frames:', KickPolicy(actor).frames)
+if os.environ['M6_FINISHER'] == 'kick':
+    from mission_api import load_policies
+    from custom.mission_6.kick_policy import KickPolicy
+    actor = load_policies()['kick']
+    assert actor == src / 'custom/models/inside_pass_actor.npz'
+    print('M6 finishing actor:', actor, 'reference frames:', KickPolicy(actor).frames)
 PY
 if [[ -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} ]]; then
     export MUJOCO_GL=${MUJOCO_GL:-egl}

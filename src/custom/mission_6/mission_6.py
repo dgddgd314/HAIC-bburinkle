@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import math
+import os
 import sys
 import threading
 import time
@@ -24,17 +25,23 @@ from std_msgs.msg import Empty
 from tf2_ros import TransformException
 
 from custom.mission_6.learned_kick import LearnedKick
+from custom.mission_6.ball_action import WalkingPush
 from custom.mission_6.ball_vision import locate_ball
 from custom.navigation.nav import Navigator
 from mission_api import FAIL, Mission, MissionResult, run_standalone
 
 GOAL = (9.25, 1.4)
+FINISH_RADIUS = 2.0
 
 
-def toward_goal(ball):
-    """Return the unit contact direction for an observed ball outside the goal."""
-    distance = math.dist(GOAL, ball)
-    return tuple((g - b) / distance for g, b in zip(GOAL, ball))
+def contact_plan(ball, push, finisher):
+    """Choose a short advance, or finish when a fresh ball lies near the goal centre."""
+    near = math.dist(ball, GOAL) <= FINISH_RADIUS
+    # Recover a wide ball toward the middle of the pitch before aiming through a post.
+    target = GOAL if 6.82 < ball[0] < 11.68 else (GOAL[0], max(ball[1], 3.6))
+    distance = math.dist(target, ball)
+    direction = tuple((g - b) / distance for g, b in zip(target, ball))
+    return (finisher if near else push), direction
 
 
 def inside_goal(ball):
@@ -74,7 +81,12 @@ class Mission6(Mission):
     def __init__(self, action=None) -> None:
         """Select the contact strategy and subscribe to synchronized depth and intrinsics."""
         super().__init__()
-        self.action = LearnedKick(self) if action is None else action
+        self.push = WalkingPush()
+        mode = os.environ.get("M6_FINISHER", "push")
+        if mode not in ("push", "kick"):
+            raise ValueError("M6_FINISHER must be push or kick")
+        self.finisher = action if action is not None else (
+            LearnedKick(self) if mode == "kick" else self.push)
         self.ready = threading.Condition()
         self.frame = None
         self.reset = threading.Event()
@@ -169,7 +181,7 @@ class Mission6(Mission):
     def play(self, nav):
         """Reobserve the ball after each contact and verify entry before returning."""
         ball = self.search(nav)
-        for attempt in range(17):
+        for attempt in range(33):
             if ball is None or self.reset.is_set():
                 return MissionResult(6, status=FAIL, detail="Ball not observed")
             if inside_goal(ball):
@@ -180,11 +192,11 @@ class Mission6(Mission):
                 if ball is None:
                     ball = self.search(nav)
                 continue
-            if attempt == 16:
+            if attempt == 32:
                 break
             self.log(f"[M6] Approach {attempt + 1}: ball ({ball[0]:.2f}, {ball[1]:.2f})")
-            direction = toward_goal(ball)
-            stance = approach(nav, ball, direction, self.action.stance_distance)
+            action, direction = contact_plan(ball, self.push, self.finisher)
+            stance = approach(nav, ball, direction, action.stance_distance)
             if stance is None:
                 return MissionResult(6, status=FAIL, detail="Cannot reach a clear contact stance")
             nav.settle(0.3)
@@ -198,9 +210,15 @@ class Mission6(Mission):
             if inside_goal(updated) or math.dist(ball, updated) > 0.15:
                 ball = updated
                 continue
+            next_action, next_direction = contact_plan(updated, self.push, self.finisher)
+            if next_action is not action or np.dot(direction, next_direction) < math.cos(math.radians(10)):
+                ball = updated
+                continue
             ball = updated
-            direction = toward_goal(ball)
-            if self.reset.is_set() or not self.action.execute(nav, ball, direction):
+            direction = next_direction
+            before = ball
+            self.log(f"[M6] Contact {type(action).__name__}: ball={ball}, direction={direction}")
+            if self.reset.is_set() or not action.execute(nav, ball, direction):
                 return MissionResult(6, status=FAIL, detail="Contact action interrupted or obstructed")
             nav.settle(0.5)
             ball = self.observe()
@@ -214,6 +232,9 @@ class Mission6(Mission):
                 ball = self.observe()
             if ball is None:
                 ball = self.search(nav)
+            if ball is not None:
+                self.log(f"[M6] Reobserved ({ball[0]:.2f}, {ball[1]:.2f}), "
+                         f"goal distance {math.dist(before, GOAL):.2f} -> {math.dist(ball, GOAL):.2f} m")
         return MissionResult(6, status=FAIL, detail="Contact limit reached without confirmed goal")
 
 
