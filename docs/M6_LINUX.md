@@ -1,5 +1,7 @@
 # M6 v3 공식 판정 실행
 
+2026-12-09 팀 GPU 반복 개선은 [개선 결과와 현재 동작](M6_20261209_개선결과.md)에 기록한다. 현재 M6 브랜치는 카메라 하향 35°와 제공 URDF 대비 관측 보정을 함께 사용한다. 실제 영상 회귀를 포함한 자동 검사 30개를 통과했다. 회전 정지 복구, 목표 부근 펄스 회전, 정지 후 방향 확인과 직선 후퇴를 적용했다.
+
 이 작업 폴더는 팀 main `4795446d`에서 분기한 `feat/m6-v3`이다. 기본 모드는 짧은 보행 밀기다. 공개 RGB-D로 공을 관측하고, 골대 안쪽 좌우 목표 중 한쪽으로 먼저 정렬한 뒤 밀기·후퇴·재관측을 반복한다. 골키퍼 앞에서는 공식 3초 주기와 깊이 영상으로 구한 위상으로 접촉 시점을 조절한다. 이번 왼쪽 초기 배치 전체 실행과 발사 위치 집중 시험은 PASS다. 벽에 붙은 공도 별도 진단 배치에서 두 번 회수한 뒤 공식 PASS를 확인했다. 이전 기본 배치 PASS와 이번 변경의 검증 범위를 구분해서 읽는다.
 
 
@@ -20,7 +22,7 @@
 
 [조교 토픽 사용 제한](../README.md#6-규칙--위반-시-탈락) · [실제 평가 조건](대회규칙_v3.md#실제-평가에서-지킬-조건).
 
-자동 검사는 주행·영상·접근·접촉 회귀 총 **23개 PASS**다. worktree 루트의 준비된 ROS/Conda 환경에서 `PYTHONPATH=src python -m unittest custom.navigation.test_nav custom.mission_6.test_ball_vision custom.mission_6.test_approach custom.mission_6.test_ball_action`으로 실행한다. `git diff --check`와 실행 스크립트 구문 검사도 통과했다.
+자동 검사는 주행·영상·접근·접촉 회귀 총 **30개 PASS**다. worktree 루트의 준비된 ROS/Conda 환경에서 `PYTHONPATH=src python -m unittest custom.navigation.test_nav custom.mission_6.test_ball_vision custom.mission_6.test_approach custom.mission_6.test_ball_action`으로 실행한다. `git diff --check`와 실행 스크립트 구문 검사도 통과했다.
 
 ## 최신 벽 회수 공식 판정 · 2026-12-08 14:43–14:50 KST
 

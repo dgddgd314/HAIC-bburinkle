@@ -98,7 +98,8 @@ def recover_wall(nav, ball):
             break
     if line_x is None:
         return False
-    line_x += inward * fine.cell
+    # 실제 벽 회수에서 7.4 cm의 벽 쪽 편차가 발생했다. 안전 경계 앞에 여유를 둔다.
+    line_x += inward * 0.10
     # 방향을 고정한 몸통의 뒤쪽 폭(약 7 cm)까지 추종 편차를 허용하고 능동적으로 복귀한다.
     fine.blocked &= fine.clear < 0.08
     walker = copy.copy(nav)

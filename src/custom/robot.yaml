@@ -3,7 +3,7 @@
 sensors:
   g1:
     camera:                 # Intel RealSense D435i (colour + depth) on the head's camera mount
-      pitch_deg: 15.0       # downward tilt: 0 = level, 36.8 = the mount's own slot (mostly floor)
+      pitch_deg: 35.0       # downward tilt: 0 = level, 36.8 = the mount's own slot (mostly floor)
       forward_m: 0.0        # moved forward (+) / back (-) from the mount's slot
       up_m: 0.0
     lidar:                  # Ouster on top of the head: OS0-32 (wide 90 deg FOV), OS1-32 (45 deg),

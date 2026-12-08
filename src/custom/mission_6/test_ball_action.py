@@ -4,11 +4,21 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from custom.mission_6.ball_action import WalkingPush, drive_line
-from custom.navigation.nav import GridMap
+from custom.mission_6.ball_action import WalkingPush, drive_line, recover_wall
+from custom.navigation.nav import GridMap, Navigator
 
 
 class ContactTests(unittest.TestCase):
+    def test_wall_route_keeps_clearance_for_observed_lateral_drift(self):
+        """벽 쪽 7.4cm 편차가 있어도 회수 구간의 안전 경계를 넘지 않아야 한다."""
+        nav = Navigator(Mock())
+        with patch.object(nav, "go_to", return_value=True), \
+             patch.object(nav, "turn_to", return_value=True), \
+             patch("custom.mission_6.ball_action.drive_line", return_value=True) as drive:
+            self.assertTrue(recover_wall(nav, (5.722, 4.732)))
+        walker, stance = drive.call_args_list[0].args[:2]
+        self.assertTrue(walker.grid.free(*walker.grid.to_cell(stance[0] - 0.074, stance[1])))
+
     def test_wall_tracking_corrects_both_sides_of_the_fixed_line(self):
         """접근 오차가 있어도 비스듬한 새 선을 만들지 않고 벽 평행선으로 복귀한다."""
         grid = GridMap(cell=0.02)

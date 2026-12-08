@@ -8,6 +8,7 @@ import os
 import sys
 import threading
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SRC_ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +29,8 @@ from custom.mission_6.learned_kick import LearnedKick
 from custom.mission_6.ball_action import WalkingPush, recover_wall
 from custom.mission_6.ball_vision import locate_ball, locate_keeper
 from custom.navigation.nav import Navigator
+from custom.navigation.walk_cmd import LIMITS, MIN_MOVE, send
+from ros2_bridge.tools.sensors import load_sensors
 from mission_api import FAIL, Mission, MissionResult, run_standalone
 
 GOAL = (9.25, 1.4)
@@ -35,6 +38,68 @@ FINISH_RADIUS = 2.0
 KEEPER_PERIOD = 3.0  # 공개된 v3 규칙의 왕복 주기. 위상은 센서로만 구한다.
 # Keep over a metre of goal-mouth margin for measured lateral walking-contact scatter.
 GOAL_LANES = (8.0, 10.5)
+
+
+def camera_pitch_correction():
+    """센서 설정과 제공 URDF의 고정 카메라 각도 차이를 광학 좌표계에서 보정한다."""
+    urdf = SRC_ROOT / "environment/robots/description/g1_description/g1_sensors.urdf"
+    origin = ET.parse(urdf).find("./joint[@name='camera_link_joint']/origin")
+    nominal = float(origin.attrib["rpy"].split()[1])
+    configured = load_sensors(SRC_ROOT / "custom/robot.yaml")["g1"]["camera"]["pitch_deg"]
+    return Rotation.from_euler("x", nominal - math.radians(configured)).as_matrix()
+
+
+class BallNavigator(Navigator):
+    """공 접근 후 발 자세에 따라 멎는 회전을 센서 피드백으로 복구한다."""
+
+    def turn_to(self, yaw_goal, tol_deg=5.0, timeout=15.0):
+        """방향 변화가 4초간 없으면 이번 회전의 최소 입력을 제한적으로 높인다."""
+        deadline = time.monotonic() + timeout
+        progress_yaw = None
+        progress_at = time.monotonic()
+        turn_floor = MIN_MOVE[2]
+        try:
+            while time.monotonic() < deadline:
+                if self.interrupted is not None and self.interrupted.is_set():
+                    return False
+                pose = self.m.pose(timeout=0.2)
+                if pose is None:
+                    self.m.stop()
+                    continue
+                yaw = pose[2]
+                error = math.atan2(math.sin(yaw_goal - yaw), math.cos(yaw_goal - yaw))
+                if abs(math.degrees(error)) < tol_deg:
+                    self.settle(0.5)
+                    stopped = self.m.pose(timeout=0.2)
+                    if stopped is not None:
+                        remaining = math.atan2(math.sin(yaw_goal - stopped[2]),
+                                               math.cos(yaw_goal - stopped[2]))
+                        if abs(math.degrees(remaining)) < tol_deg:
+                            return True
+                        self.log(f"[M6] Turn coast: target={math.degrees(yaw_goal):.1f}, "
+                                 f"stopped={math.degrees(stopped[2]):.1f}")
+                    continue
+                now = time.monotonic()
+                progress = (None if progress_yaw is None else
+                            math.atan2(math.sin(yaw - progress_yaw), math.cos(yaw - progress_yaw)))
+                if progress is None or abs(progress) > math.radians(3):
+                    progress_yaw, progress_at = yaw, now
+                elif now - progress_at > 4:
+                    turn_floor = min(MIN_MOVE[2] + 0.4, LIMITS[2][1], turn_floor + 0.2)
+                    progress_at = now
+                    self.log(f"[M6] Turn recovery: yaw={math.degrees(yaw):.1f}, "
+                             f"target={math.degrees(yaw_goal):.1f}, minimum={turn_floor:.2f}")
+                speed = max(turn_floor, min(self.w_max, self.W_ICP, 1.5 * abs(error)))
+                send(self.m, 0.0, 0.0, math.copysign(speed, error))
+                if abs(error) < math.radians(25):
+                    time.sleep(0.12)
+                    self.settle(0.45)
+                else:
+                    time.sleep(0.05)
+            self.log(f"[M6] Turn timeout: target={math.degrees(yaw_goal):.1f}, pose={self.pose()}")
+            return False
+        finally:
+            self.m.stop()
 
 
 def contact_plan(ball, push, finisher, lane):
@@ -111,11 +176,14 @@ def retreat(nav, stance):
         return False
     # Use the navigator's bounded body-frame motion along the just-walked straight segment.
     original_near = nav.NEAR
+    original_look = nav.look
     nav.NEAR = math.dist(pose[:2], stance) + 0.5
+    nav.look = max(nav.look, nav.NEAR)
     try:
         return nav.follow([pose[:2], stance], tol=0.12, timeout=120)
     finally:
         nav.NEAR = original_near
+        nav.look = original_look
 
 
 class Mission6(Mission):
@@ -131,6 +199,7 @@ class Mission6(Mission):
         self.finisher = action if action is not None else (
             LearnedKick(self) if mode == "kick" else self.push)
         self.ready = threading.Condition()
+        self.camera_correction = camera_pitch_correction()
         self.frame = None
         self.reset = threading.Event()
         streams = [Subscriber(self, kind, topic, qos_profile=qos_profile_sensor_data)
@@ -184,7 +253,7 @@ class Mission6(Mission):
                 continue
             transformed += 1
             q, t = tf.rotation, tf.translation
-            rotation = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_matrix()
+            rotation = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_matrix() @ self.camera_correction
             depth = np.ndarray((msg.height, msg.width), ">f4" if msg.is_bigendian else "<f4",
                                buffer=msg.data, strides=(msg.step, 4))
             rgb = np.ndarray((colour.height, colour.width, 3), np.uint8,
@@ -285,7 +354,7 @@ class Mission6(Mission):
     def run(self) -> MissionResult:
         """Run a fresh search and scoring loop for each placement."""
         self.begin_mission(6)
-        nav = Navigator(self, interrupted=self.reset)
+        nav = BallNavigator(self, interrupted=self.reset)
         while True:
             self.reset.clear()
             try:
@@ -337,7 +406,7 @@ class Mission6(Mission):
                         continue
                 return MissionResult(6, status=FAIL, detail="Cannot recover a clear contact stance")
             nav.settle(0.3)
-            if math.dist(stance, ball) < 1.5 and ball[1] > 3.1:
+            if math.dist(stance, ball) < self.push.stance_distance - 0.05 and ball[1] > 3.1:
                 self.log("[M6] Close stance: retaining the ball observation from the clear approach")
                 updated = ball
             else:

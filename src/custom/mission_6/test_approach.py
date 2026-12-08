@@ -1,20 +1,68 @@
 """Regression for an observation stance whose stop tolerance crossed the wall margin."""
 import math
+import itertools
+import threading
+from pathlib import Path
 import numpy as np
 import unittest
 from unittest.mock import Mock, patch
 
-from custom.mission_6.mission_6 import Mission6, approach, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
+from custom.mission_6.mission_6 import BallNavigator, Mission6, approach, camera_pitch_correction, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
+from custom.mission_6.ball_vision import locate_ball
 from custom.navigation.nav import GridMap, Navigator
 
 
 class ApproachTests(unittest.TestCase):
+    def test_configured_camera_pitch_matches_real_rgbd(self):
+        """35도 센서 영상은 기본 고정 TF를 보정해야 알려진 초기 공을 복원한다."""
+        with np.load(Path(__file__).with_name("testdata") / "ball_camera35.npz") as frame:
+            args = (frame["depth"], frame["intrinsics"])
+            self.assertIsNone(locate_ball(*args, frame["rotation"], frame["translation"], frame["rgb"]))
+            with patch("custom.mission_6.mission_6.load_sensors",
+                       return_value={"g1": {"camera": {"pitch_deg": 35.0}}}):
+                rotation = frame["rotation"] @ camera_pitch_correction()
+            ball = locate_ball(*args, rotation, frame["translation"], frame["rgb"])
+            np.testing.assert_allclose(ball, (8.401, 7.805), atol=0.03)
+
+    def test_stalled_turn_increases_input_and_stops_at_goal(self):
+        """정상 위치 피드백 속 회전이 멎으면 입력을 올리고 목표에서 정지한다."""
+        mission = Mock()
+        mission.pose.side_effect = [(8.3, 8.5, 0.0)] * 24 + [(8.3, 8.5, -0.5)] * 2
+        nav = BallNavigator(mission)
+        with patch("custom.mission_6.mission_6.time.monotonic", side_effect=itertools.count(0, 0.5)), \
+             patch("custom.mission_6.mission_6.time.sleep"):
+            self.assertTrue(nav.turn_to(-0.5, timeout=60))
+        commands = [abs(call.args[2]) for call in mission.cmd_vel.call_args_list]
+        self.assertGreater(max(commands), commands[0])
+        self.assertLessEqual(max(commands), 0.75 + 1e-9)
+        mission.stop.assert_called_once()
+
+    def test_turn_rechecks_heading_after_stopping(self):
+        """목표를 통과한 뒤 관성으로 더 돌면 정렬 성공으로 보고하지 않는다."""
+        mission = Mock()
+        mission.pose.side_effect = [(8, 5, 0.5), (8, 5, 0.8),
+                                    (8, 5, 0.8), (8, 5, 0.5), (8, 5, 0.5)]
+        nav = BallNavigator(mission)
+        with patch.object(nav, "settle") as settle, patch("custom.mission_6.mission_6.time.sleep"):
+            self.assertTrue(nav.turn_to(0.5))
+        self.assertLess(mission.cmd_vel.call_args.args[2], 0)
+        self.assertGreaterEqual(settle.call_count, 2)
+
+    def test_turn_recovery_respects_placement_interrupt(self):
+        """배치가 초기화되면 추가 회전 없이 정지한다."""
+        reset = threading.Event()
+        reset.set()
+        mission = Mock()
+        self.assertFalse(BallNavigator(mission, interrupted=reset).turn_to(1.0))
+        mission.cmd_vel.assert_not_called()
+        mission.stop.assert_called_once()
+
     def test_approach_and_retreat_receive_live_status(self):
         """접근·후퇴 중에도 구독 콜백이 갱신한 위치 상태를 즉시 읽어야 한다."""
         mission = Mock()
         mission.pose.return_value = (12.1, 9.1, 0.0)
         nav = Navigator(mission)
-        grid, near = nav.grid, nav.NEAR
+        grid, near, look = nav.grid, nav.NEAR, nav.look
 
         def receives_update(walker, *args, **kwargs):
             """주행 중 원본 구독에 도착한 메시지가 주행 객체에도 반영되는지 확인한다."""
@@ -27,6 +75,23 @@ class ApproachTests(unittest.TestCase):
             self.assertIs(nav.grid, grid)
             self.assertTrue(retreat(nav, (12.1, 9.0)))
             self.assertEqual(nav.NEAR, near)
+            self.assertEqual(nav.look, look)
+
+    def test_retreat_keeps_endpoint_visible_after_contact_drift(self):
+        """접촉 후 옆으로 밀린 자세에서도 확인된 직선 후퇴의 끝점을 유지한다."""
+        mission = Mock()
+        mission.pose.return_value = (10.5, 3.4, -math.pi / 2)
+        nav = Navigator(mission)
+        stance = (10.5, 5.1)
+
+        def follows_clear_segment(walker, path, **kwargs):
+            """짧은 기본 전방주시 반경 밖으로 벗어난 자세에서도 후퇴 목표를 확인한다."""
+            self.assertEqual(walker._lookahead(path, 0, 11.2, 3.4), stance)
+            return True
+
+        with patch.object(Navigator, "follow", autospec=True, side_effect=follows_clear_segment):
+            self.assertTrue(retreat(nav, stance))
+        self.assertEqual(nav.look, 0.6)
 
     def test_keeper_phase_with_partial_visibility(self):
         """왕복 끝이 시야 밖이어도 가시 구간 길이를 주기로 오인하지 않는다."""
