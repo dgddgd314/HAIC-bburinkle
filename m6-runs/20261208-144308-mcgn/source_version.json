@@ -1,0 +1,13 @@
+{
+  "base_commit": "5744b401cc0192cfe4ad7678b05446593f02d41d",
+  "uncommitted_source_changes": true,
+  "sha256": {
+    "run_m6_linux.sh": "4752ec87694a646f70ea05472bd7e4c78f2bb9f2bbea547209b958841f8fb0cb",
+    "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+    "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+    "src/custom/mission_6/mission_6.py": "3c6104b3e7dd79b87ed15ed0e8de89b647150245e51bc1dcd5a43c940095b8ab",
+    "src/custom/mission_6/ball_action.py": "ddf23f6364af446cd138651f6bdfca80b515263d930f8dacfee093ebe948433e"
+  },
+  "finisher": "push",
+  "diagnostic": "No diagnostic hook; final fixed wall-line feedback and side observation; direct wall recovery validation."
+}

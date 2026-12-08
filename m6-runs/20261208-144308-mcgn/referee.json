@@ -1,0 +1,84 @@
+{
+  "run": {
+    "started_at": "2026-12-08T14:43:19+09:00",
+    "package": "HAIC-M6-v3",
+    "mode": "auto",
+    "config": "/media/kwon/BE4CDC5E4CDC134F/Users/82103/Desktop/SNU_2026-2/로봇인공지능만들기/final_project/HAIC-M6-v3/m6-runs/20261208-144308-mcgn/headless.yaml",
+    "scenario": "/tmp/haic-m6-left-fix/wall.yaml",
+    "referee": {
+      "goal_radius_m": 0.5,
+      "cone_box_m": 0.5,
+      "cone_box_offset_m": 0.75,
+      "m4_room": "classroom",
+      "m1_goal": [
+        15.5,
+        18.0,
+        90.0
+      ],
+      "m2_color": "green"
+    },
+    "plans": [],
+    "ended_at": "2026-12-08T14:50:08+09:00"
+  },
+  "missions": [
+    {
+      "mission": 6,
+      "label": "Soccer goal scoring",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 407.31,
+      "started_at": "2026-12-08T14:43:19+09:00",
+      "ended_at": "2026-12-08T14:50:06+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (7.73, 1.76) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 6,
+        "pelvis": [
+          7.423,
+          5.522,
+          0.775
+        ],
+        "success": true,
+        "summary": "ball (7.73, 1.76) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+        "ball": [
+          7.729,
+          1.762,
+          0.11
+        ],
+        "goal_box": [
+          6.82,
+          11.68,
+          0.66,
+          1.96,
+          1.93
+        ]
+      },
+      "data": {}
+    }
+  ],
+  "total": {
+    "missions": 1,
+    "passed": 1,
+    "failed": 0,
+    "not_judged": 0,
+    "mission_seconds": 407.31,
+    "respawns": 0,
+    "penalty_seconds": 0.0,
+    "total_seconds": 407.31,
+    "run_seconds": 409.32,
+    "by_mission": [
+      "6 PASS 407.3s"
+    ],
+    "complete": true,
+    "updated_at": "2026-12-08T14:50:08+09:00"
+  }
+}

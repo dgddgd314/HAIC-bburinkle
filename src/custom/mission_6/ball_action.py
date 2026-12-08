@@ -1,5 +1,51 @@
 """Contact strategy for M6. Positions and distances use map-frame metres."""
 
+import copy
+import math
+import time
+
+from custom.navigation.nav import GridMap
+from custom.navigation.walk_cmd import send
+
+
+def drive_line(nav, end, heading, speed, timeout=30, stop_distance=0.02, min_correction=0.0, origin=None):
+    """센서 자세로 직선과 방향을 유지하며 접촉 구간에서는 일정한 보행 속도를 낸다."""
+    pose = nav.pose()
+    if pose is None or not nav.grid.segment_free(*pose[:2], *end):
+        nav.log(f"[M6] Contact segment blocked: pose={pose}, end={end}")
+        return False
+    start = pose[:2] if origin is None else origin
+    length = math.dist(start, end)
+    if length < 0.02:
+        return True
+    dx, dy = ((end[i] - start[i]) / length for i in range(2))
+    deadline = time.monotonic() + timeout
+    try:
+        while time.monotonic() < deadline:
+            if nav.interrupted is not None and nav.interrupted.is_set():
+                return False
+            pose = nav.pose()
+            if pose is None or not nav.grid.free(*nav.grid.to_cell(*pose[:2])):
+                nav.log(f"[M6] Contact left safe map: pose={pose}, end={end}")
+                return False
+            x, y, yaw = pose
+            if (end[0] - x) * dx + (end[1] - y) * dy < stop_distance:
+                return True
+            cross = -(x - start[0]) * dy + (y - start[1]) * dx
+            correction = max(-0.3, min(0.3, 1.5 * cross))
+            if abs(cross) > 0.025 and abs(correction) < min_correction:
+                correction = math.copysign(min_correction, cross)
+            vx, vy = speed * dx + correction * dy, speed * dy - correction * dx
+            c, s = math.cos(yaw), math.sin(yaw)
+            error = math.atan2(math.sin(heading - yaw), math.cos(heading - yaw))
+            send(nav.m, c * vx + s * vy, -s * vx + c * vy,
+                 max(-0.7, min(0.7, 1.5 * error)))
+            time.sleep(0.05)
+        nav.log(f"[M6] Contact timeout: pose={nav.pose()}, end={end}")
+        return False
+    finally:
+        nav.m.stop()
+
 
 class WalkingPush:
     """Walk straight through the observed ball for one short contact."""
@@ -17,3 +63,66 @@ class WalkingPush:
         if nav.interrupted is not None and nav.interrupted.is_set():
             return False
         return nav.follow([start, end], tol=0.08, timeout=120)
+
+    def setup(self, nav, ball, direction):
+        """골키퍼 통로 앞에서는 작은 접촉으로 발사 위치까지 공을 옮긴다."""
+        # 통로 앞 여유가 있을 때 두 발의 접촉을 허용하고, 가까워지면 한 번만 짧게 친다.
+        overrun = 0.2 if ball[1] > 4.1 else -0.2
+        end = tuple(b + overrun * d for b, d in zip(ball, direction))
+        return drive_line(nav, end, math.atan2(direction[1], direction[0]), 0.4)
+
+    def cross(self, nav, ball, direction):
+        """발 앞에서 감속하지 않고 골키퍼 통로를 통과할 접촉 속도를 유지한다."""
+        # 공은 보내되 로봇 발이 골키퍼 왕복 구역에 남지 않도록 접촉 끝점을 제한한다.
+        gap = max(0.0, (3.35 - ball[1] - 0.04 * direction[0]) / -direction[1]) if ball[1] >= 2.9 else 0.0
+        end = (ball[0] - gap * direction[0] - 0.04 * direction[1],
+               ball[1] - gap * direction[1] + 0.04 * direction[0])
+        return drive_line(nav, end, math.atan2(direction[1], direction[0]), 0.8)
+
+
+def recover_wall(nav, ball):
+    """경기장 안쪽을 바라본 채 벽을 따라 옆걸음한 뒤 앞으로 걸어 공을 꺼낸다."""
+    fine = GridMap(cell=0.02)
+    # 안쪽을 바라본 자세의 등·뒤꿈치 여유. 이 자세를 유지하는 회수 구간에서만 사용한다.
+    fine.blocked &= fine.clear < 0.12
+    row, col = fine.to_cell(*ball)
+    if not fine.inside(row, col) or fine.clear[row, col] > 1.1:
+        return False
+    inward = 1 if ball[0] < 9.25 else -1
+    line_x = None
+    for offset in range(40, -26, -1):
+        x = fine.to_world(row, col + inward * offset)[0]
+        if fine.segment_free(x, ball[1] - 0.8, x, ball[1] + 0.9):
+            line_x = x
+        elif line_x is not None:
+            break
+    if line_x is None:
+        return False
+    line_x += inward * fine.cell
+    # 방향을 고정한 몸통의 뒤쪽 폭(약 7 cm)까지 추종 편차를 허용하고 능동적으로 복귀한다.
+    fine.blocked &= fine.clear < 0.08
+    walker = copy.copy(nav)
+    walker.grid = fine
+    heading = 0 if inward > 0 else math.pi
+    stance = (line_x, ball[1] - 0.7)
+    # 벽에서 한 발 떨어진 공은 그 뒤에 설 수 있으므로 더 훑지 않고 정면으로 민다.
+    clear_of_wall = inward * (ball[0] - line_x) > 0.12
+    end = (line_x, ball[1] if clear_of_wall else ball[1] + 0.7)
+    staging = (line_x + inward * 0.8, stance[1])
+    nav.log(f"[M6] Wall recovery: ball={ball}, stance={stance}, end={end}")
+    # 벽에서 떨어진 곳에서 먼저 방향을 맞추고, 벽 옆에서는 회전하지 않는다.
+    if not nav.go_to(*staging, tol=0.08, timeout=90) or not nav.turn_to(heading, timeout=60):
+        return False
+    if not drive_line(walker, stance, heading, 0.4, stop_distance=0.18):
+        return False
+    if not drive_line(walker, end, heading, 0.35, min_correction=0.3, origin=stance):
+        return False
+    exit_point = (ball[0] + inward * 1.0, end[1])
+    if not drive_line(walker, exit_point, heading, 0.5):
+        return False
+    # 공이 굴러간 방향을 따라가지 않고 옆으로 떨어져 재관측한다.
+    views = [(ball[0] + inward * 1.3, end[1] + dy) for dy in (2.0, -2.0)]
+    view = next((point for point in views if nav.grid.free(*nav.grid.to_cell(*point))), None)
+    if view is None or not nav.go_to(*view, tol=0.12, timeout=90):
+        return False
+    return nav.turn_to(math.atan2(end[1] - view[1], ball[0] - view[0]), timeout=60)

@@ -78,7 +78,19 @@ if os.environ['M6_FINISHER'] == 'kick':
 PY
 if [[ -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} ]]; then
     export MUJOCO_GL=${MUJOCO_GL:-egl}
-    python -c 'import sys,yaml; c=yaml.safe_load(open("main_config.yaml")); c["simulator"]["view"]=False; yaml.safe_dump(c,sys.stdout)' > "$run/headless.yaml"
+    # 기본 16384 그림자 맵은 이 PC의 2 GB GPU에서 센서 프레임을 지연시킨다.
+    # 공식 설정으로 그림자 해상도만 낮추며 센서 해상도·물리·심판 설정은 유지한다.
+    python - <<'PYCONFIG' > "$run/headless.yaml"
+import sys
+import yaml
+
+with open("main_config.yaml") as stream:
+    config = yaml.safe_load(stream)
+config["simulator"]["view"] = False
+if not config["simulator"].get("shadow_size"):
+    config["simulator"]["shadow_size"] = 2048
+yaml.safe_dump(config, sys.stdout)
+PYCONFIG
     args+=(--config "$run/headless.yaml")
 fi
 mission_status=0

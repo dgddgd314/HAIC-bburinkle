@@ -1,0 +1,102 @@
+[main] starting the simulator: -m ros2_bridge.run_g1_ros --no-view --spawn 16 11 0 --m4-room classroom --judge-goal-radius 0.5 --judge-cone-box 0.5 --judge-cone-offset 0.75 --ball-friction 0.62 0.02 0.01 --goalkeeper-period 3.0 --m1-goal-region 14.0 17.0 1.0 20.0 --m1-goal-yaw 90 --ball-region 7.25 11.25 5.5 8.5 --scenario /tmp/haic-m6-left-fix/wall.yaml --sensors /media/kwon/BE4CDC5E4CDC134F/Users/82103/Desktop/SNU_2026-2/로봇인공지능만들기/final_project/HAIC-M6-v3/src/custom/robot.yaml --policy /media/kwon/BE4CDC5E4CDC134F/Users/82103/Desktop/SNU_2026-2/로봇인공지능만들기/final_project/HAIC-M6-v3/src/custom/models/walk_fast.onnx --max-vel 1.0 0.5 1.0 --shadow-size 2048
+[main] starting robot_state_publisher (G1 URDF -> /tf)
+[mission] waiting for the simulator on /g1/mission_status ...
+[INFO] [1796708599.240047086] [mujoco_sim]: /clock 100 Hz | joint_states 50 Hz (29 joints) | G1 RGB-D 20 Hz | extra RGB 10 Hz | lidar 10 Hz (OS1-32 32x512, 1 worker(s)) | IMU 100 Hz | odom 0 Hz
+[INFO] [1796708599.240474686] [mujoco_sim]: listening on /cmd_vel; timeout 0.5s; limits vx/vy/wz=(1.0, 0.5, 1.0)
+[INFO] [1796708599.241453586] [mujoco_sim]: G1 rescue: keys 1-6 in viewer or publish std_msgs/Empty to /g1/respawn
+[INFO] [1796708599.242118057] [mujoco_sim]: G1 joint control: sensor_msgs/JointState on /g1/joint_command suspends the walking policy; it resumes 0.2 s (sim) after the last command; gains on /g1/joint_gains
+[INFO] [1796708599.243086161] [mujoco_sim]: referee: std_msgs/Int32 /g1/mission_end judges mission N on ground truth; mission 4 room classroom; scenario /tmp/haic-m6-left-fix/wall.yaml
+[INFO] [1796708599.244313929] [mujoco_sim]: Mission API: std_msgs/Int32 /g1/mission_begin (1-6, G1 not moved), std_msgs/Empty /g1/randomize; status on /g1/mission_status
+[INFO] [1796708599.244591686] [mujoco_sim]: ground truth: NOT published (no /odom, no odom TF; add --ground-truth to enable); initial pose: manual (RViz 2D Pose Estimate)
+[INFO] [1796708599.248059039] [mujoco_sim]: Panda task (startup): arm home, pencil (20.991, 19.715), holder (21.378, 19.706)
+[INFO] [1796708599.248776934] [mujoco_sim]: Scenario (/tmp/haic-m6-left-fix/wall.yaml): m1 goal (15.50, 18.00), m2 green, cones blue | green | orange, rooms classroom | medical | cafeteria, ball (5.72, 4.73), gaps 0.35 | 0.50 | 0.65 | 0.75 | 0.85
+[INFO] [1796708599.249159067] [mujoco_sim]: scene=layout.json robot='g1/' spawn=(16.00, 11.00, floor 0.00); official Unitree 29-DoF ONNX READY; standing until /cmd_vel arrives
+[mission] simulator up (mission point 1: launch point)
+[main] launching custom/bringup.launch.py (your nodes)
+[referee] results file: /media/kwon/BE4CDC5E4CDC134F/Users/82103/Desktop/SNU_2026-2/로봇인공지능만들기/final_project/HAIC-M6-v3/src/results/run_20261208-144319.json
+
+[main] ===== mission 6: Soccer goal scoring =====
+[INFO] [1796708599.389269881] [mujoco_sim]: mission 6 (soccer-room door) selected from ROS begin 6; G1 not moved; soccer ball restored
+[INFO] [launch]: All log files can be found below /tmp/haic-m6-v3-ros-log/2026-12-08-14-43-19-443228-kwon-950QDA-264651
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lidar_odom-1]: process started with pid [264654]
+[INFO] [icp_localizer-2]: process started with pid [264656]
+[lidar_odom-1] [INFO] [1796708599.837039667] [lidar_odom]: LiDAR odometry: TF odom -> pelvis
+[icp_localizer-2] [INFO] [1796708600.008904409] [icp_localizer]: wall map ready (319882 pts, 0.2s)
+[icp_localizer-2] [INFO] [1796708600.624925043] [icp_localizer]: search around (16.00, 11.00, -0 deg) lost=False -> ok=True (16.00, 11.00, -0 deg) ratio=0.85 rmse=2.5cm leveled=True pitch=-0.4 z=0.78 n=5313
+[nav] path 3 pts: (16.1,11.0) -> (12.9,9.2) -> (12.1,9.1)
+[M6] Search heading -145 deg at (12.1, 9.1)
+[M6] Goal-side lane x=8.00
+[M6] Approach 1: ball (5.68, 4.78)
+[nav] path 2 pts: (12.2,9.2) -> (7.8,4.8)
+[M6] Wall recovery: ball=(5.7241814178083565, 4.713468392956916), stance=(5.6899999999999995, 4.0134683929569155), end=(5.6899999999999995, 5.413468392956916)
+[nav] path 2 pts: (7.8,4.8) -> (6.5,4.0)
+[nav] path 2 pts: (6.8,5.5) -> (7.0,7.4)
+[nav] path 1 pts: (7.0,7.4)
+[M6] Search heading -119.59292733029224 deg at (6.980158133448226, 7.4051116129003525)
+[M6] Approach 2: ball (6.08, 5.95)
+[nav] path 2 pts: (7.0,7.4) -> (8.2,6.0)
+[M6] Wall recovery: ball=(6.075947337026391, 5.936048933451932), stance=(5.6899999999999995, 5.236048933451932), end=(5.6899999999999995, 5.936048933451932)
+[nav] path 2 pts: (8.2,6.0) -> (6.5,5.2)
+[nav] path 2 pts: (7.1,6.0) -> (7.4,7.9)
+[nav] path 1 pts: (7.3,7.9)
+[M6] Search heading -120.19736224477536 deg at (7.320323277614751, 7.937490969065957)
+[WARN] [1796708758.570363172] [mujoco_sim]: cmd_vel timed out; commanding a stop
+[M6] Observation empty: frames=30, transformed=30, reset=False, tf_error=None
+[M6] Search heading -75.19736224477536 deg at (7.320323277614751, 7.937490969065957)
+[M6] Approach 3: ball (7.86, 5.97)
+[M6] Contact WalkingPush: ball=(7.870565674765419, 5.965820999157491), direction=(0.028337148418620103, -0.999598422377457)
+[M6] Contact mode: advance
+[M6] Reobserved (7.74, 5.31), goal distance 4.77 -> 4.19 m
+[M6] Approach 4: ball (7.74, 5.31)
+[M6] Contact WalkingPush: ball=(7.737374738562172, 5.318314537441882), direction=(0.06687501364569334, -0.997761360521587)
+[M6] Contact mode: advance
+[M6] Reobserved (7.64, 4.41), goal distance 4.20 -> 3.41 m
+[M6] Approach 5: ball (7.64, 4.41)
+[M6] Contact WalkingPush: ball=(7.635777908085126, 4.408277904554892), direction=(0.1201955336757739, -0.9927502373126867)
+[M6] Contact mode: setup
+[M6] Reobserved (7.85, 3.80), goal distance 3.41 -> 2.78 m
+[M6] Approach 6: ball (7.85, 3.80)
+[M6] Contact WalkingPush: ball=(7.845016904735836, 3.8040915159526816), direction=(0.0643328451865321, -0.9979284969526653)
+[M6] Contact mode: setup
+[M6] Reobserved (7.78, 3.61), goal distance 2.78 -> 2.66 m
+[M6] Approach 7: ball (7.78, 3.61)
+[M6] Contact WalkingPush: ball=(7.764199350028782, 3.612975401071878), direction=(0.1059538838678368, -0.9943710446776499)
+[M6] Contact mode: setup
+[M6] Reobserved (7.75, 3.54), goal distance 2.67 -> 2.62 m
+[M6] Approach 8: ball (7.75, 3.54)
+[M6] Contact WalkingPush: ball=(7.745032366963428, 3.541778412837413), direction=(0.11821015258584626, -0.9929886000481734)
+[M6] Contact mode: setup
+[M6] Reobserved (7.71, 3.47), goal distance 2.62 -> 2.58 m
+[M6] Approach 9: ball (7.71, 3.47)
+[WARN] [1796708958.916026830] [mujoco_sim]: cmd_vel timed out; commanding a stop
+[M6] Contact WalkingPush: ball=(7.71053124055799, 3.4733121285562514), direction=(0.13827540274947464, -0.9903938171224974)
+[M6] Contact mode: cross
+[nav] path 2 pts: (7.6,5.6) -> (7.7,4.0)
+[M6] Waiting for keeper from (7.680549197676179, 3.999642006550255, -1.4889502704134163)
+[WARN] [1796708967.059738417] [mujoco_sim]: cmd_vel timed out; commanding a stop
+[M6] Keeper period=3.00s, arrival delay=1.88s, launch=187.87
+[M6] Keeper timed start: t=187.90
+[M6] Reobserved (7.73, 1.76), goal distance 2.58 -> 1.56 m
+[WARN] [1796709007.134120398] [mujoco_sim]: cmd_vel timed out; commanding a stop
+[INFO] [1796709007.566269868] [mujoco_sim]: referee: mission 6 PASS -- ball (7.73, 1.76) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)
+[referee] ===== mission 6 Soccer goal scoring: PASS in 407.3 s =====
+[referee]   check     ball (7.73, 1.76) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[main] stopping the simulator
+[main] stopping the robot_state_publisher
+[main] stopping the custom/bringup.launch.py
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [icp_localizer-2]: sending signal 'SIGINT' to process[icp_localizer-2]
+[INFO] [lidar_odom-1]: sending signal 'SIGINT' to process[lidar_odom-1]
+[INFO] [1796709007.979603920] [mujoco_sim]: stopped at sim=197.55s wall=408.73s RTF=0.48
+[INFO] [lidar_odom-1]: process has finished cleanly [pid 264654]
+[INFO] [icp_localizer-2]: process has finished cleanly [pid 264656]
+
+============================== Mission results (referee, ground truth) ==============================
+  step  #  mission                        result     time  check
+  -     6  Soccer goal scoring            PASS     407.3s  check: ball (7.73, 1.76) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)
+  1/1 passed, missions 407.3 s, run 409.3 s
+  respawns 0 x 30 s = +0 s penalty -> total time 407.3 s (missions + penalty)
+  results file: /media/kwon/BE4CDC5E4CDC134F/Users/82103/Desktop/SNU_2026-2/로봇인공지능만들기/final_project/HAIC-M6-v3/src/results/run_20261208-144319.json
+======================================================================================================

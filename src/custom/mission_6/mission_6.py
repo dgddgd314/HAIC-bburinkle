@@ -25,23 +25,43 @@ from std_msgs.msg import Empty
 from tf2_ros import TransformException
 
 from custom.mission_6.learned_kick import LearnedKick
-from custom.mission_6.ball_action import WalkingPush
-from custom.mission_6.ball_vision import locate_ball
+from custom.mission_6.ball_action import WalkingPush, recover_wall
+from custom.mission_6.ball_vision import locate_ball, locate_keeper
 from custom.navigation.nav import Navigator
 from mission_api import FAIL, Mission, MissionResult, run_standalone
 
 GOAL = (9.25, 1.4)
 FINISH_RADIUS = 2.0
+KEEPER_PERIOD = 3.0  # 공개된 v3 규칙의 왕복 주기. 위상은 센서로만 구한다.
+# Keep over a metre of goal-mouth margin for measured lateral walking-contact scatter.
+GOAL_LANES = (8.0, 10.5)
 
 
-def contact_plan(ball, push, finisher):
-    """Choose a short advance, or finish when a fresh ball lies near the goal centre."""
-    near = math.dist(ball, GOAL) <= FINISH_RADIUS
-    # Recover a wide ball toward the middle of the pitch before aiming through a post.
-    target = GOAL if 6.82 < ball[0] < 11.68 else (GOAL[0], max(ball[1], 3.6))
+def contact_plan(ball, push, finisher, lane):
+    """Align with a goal-side lane before advancing past the moving goalkeeper."""
+    goal = (lane, GOAL[1])
+    near = math.dist(ball, goal) <= FINISH_RADIUS
+    # A short push moves the ball about 0.7–0.9 m; smaller side corrections overshoot.
+    if abs(ball[0] - lane) > 0.5:
+        # 골키퍼 앞쪽에서 가로 정렬을 끝낸다. 가까워진 뒤 중앙으로 꺾어 들어가지 않는다.
+        target = (lane, max(4.5, ball[1] - 1.0) if ball[1] > 4.5 else ball[1])
+    else:
+        target = goal
     distance = math.dist(target, ball)
     direction = tuple((g - b) / distance for g, b in zip(target, ball))
-    return (finisher if near else push), direction
+    return (finisher if near and target == goal else push), direction
+
+
+def keeper_peak(samples, side):
+    """부분적으로 보이는 골키퍼 궤적에 공식 주기의 사인파를 맞춰 같은 쪽 끝 시각을 구한다."""
+    values = np.asarray(samples)
+    t = values[:, 0] - values[0, 0]
+    omega = 2 * math.pi / KEEPER_PERIOD
+    design = np.column_stack((np.ones_like(t), np.cos(omega * t), np.sin(omega * t)))
+    _, a, b = np.linalg.lstsq(design, values[:, 1], rcond=None)[0]
+    if math.hypot(a, b) < 0.15:
+        return None
+    return values[0, 0] + math.atan2(side * b, side * a) / omega
 
 
 def inside_goal(ball):
@@ -50,7 +70,7 @@ def inside_goal(ball):
 
 
 def approach(nav, ball, direction, distance):
-    """Reach a stance behind the ball while keeping the approach route off the ball."""
+    """Reach a ball-free approach stance with room for the stopping tolerance."""
     grid = copy.copy(nav.grid)
     grid.blocked = grid.blocked.copy()
     row, col = grid.to_cell(*ball)
@@ -62,7 +82,12 @@ def approach(nav, ball, direction, distance):
     yaw = math.atan2(direction[1], direction[0])
     for gap in np.arange(distance, 0.55, -0.15):
         stance = (ball[0] - gap * direction[0], ball[1] - gap * direction[1])
-        if not grid.free(*grid.to_cell(*stance)) or not nav.grid.segment_free(*stance, *ball):
+        # 정지 오차 0.12m 안의 위치도 안전해야 다음 접근에서 막힌 셀에 갇히지 않는다.
+        lo = grid.to_cell(stance[0] - 0.12, stance[1] - 0.12)
+        hi = grid.to_cell(stance[0] + 0.12, stance[1] + 0.12)
+        if (not grid.inside(*lo) or not grid.inside(*hi)
+                or grid.blocked[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1].any()
+                or not nav.grid.segment_free(*stance, *ball)):
             continue
         path = grid.plan(pose[:2], stance)
         if path and all(grid.segment_free(*a, *b) for a, b in zip(path, path[1:])):
@@ -75,11 +100,22 @@ def approach(nav, ball, direction, distance):
     return None
 
 
+def retreat(nav, stance):
+    """Backtrack the clear contact segment while keeping the camera pointed at the ball."""
+    pose = nav.pose()
+    if pose is None or not nav.grid.segment_free(*pose[:2], *stance):
+        return False
+    walker = copy.copy(nav)
+    # Use the navigator's bounded body-frame motion along the just-walked straight segment.
+    walker.NEAR = math.dist(pose[:2], stance) + 0.5
+    return walker.follow([pose[:2], stance], tol=0.12, timeout=120)
+
+
 class Mission6(Mission):
     MISSION = 6
 
     def __init__(self, action=None) -> None:
-        """Select the contact strategy and subscribe to synchronized depth and intrinsics."""
+        """Select the contact strategy and subscribe to synchronized RGB-D observations."""
         super().__init__()
         self.push = WalkingPush()
         mode = os.environ.get("M6_FINISHER", "push")
@@ -92,15 +128,16 @@ class Mission6(Mission):
         self.reset = threading.Event()
         streams = [Subscriber(self, kind, topic, qos_profile=qos_profile_sensor_data)
                    for kind, topic in ((Image, "/camera/depth/image_raw"),
-                                       (CameraInfo, "/camera/camera_info"))]
+                                       (CameraInfo, "/camera/camera_info"),
+                                       (Image, "/camera/color/image_raw"))]
         self.sync = TimeSynchronizer(streams, 5)
         self.sync.registerCallback(self.on_frame)
         self.create_subscription(Empty, "/g1/respawned", self.on_reset, 10)
 
-    def on_frame(self, depth, info):
-        """Wake the observer with a matching pair."""
+    def on_frame(self, depth, info, colour):
+        """Wake the observer with depth, calibration and colour from the same frame."""
         with self.ready:
-            self.frame = (depth, info)
+            self.frame = (depth, info, colour)
             self.ready.notify_all()
 
     def on_reset(self, _message):
@@ -110,8 +147,8 @@ class Mission6(Mission):
             self.frame = None
             self.ready.notify_all()
 
-    def observe(self):
-        """Transform fresh depth samples at capture time and locate the ball."""
+    def observe(self, keeper=False):
+        """Locate the ball or keeper in RGB-D transformed at its public sensor timestamp."""
         deadline = time.monotonic() + 6.0
         frames = transformed = 0
         last_error = None
@@ -124,10 +161,13 @@ class Mission6(Mission):
                 if not fresh or self.reset.is_set():
                     break
                 previous = self.frame
-                msg, info = previous
+                msg, info, colour = previous
             frames += 1
-            if (msg.encoding != "32FC1" or info.header.frame_id != msg.header.frame_id
-                    or (msg.width, msg.height) != (info.width, info.height)):
+            if (msg.encoding != "32FC1" or colour.encoding != "rgb8"
+                    or info.header.frame_id != msg.header.frame_id
+                    or colour.header.frame_id != msg.header.frame_id
+                    or (msg.width, msg.height) != (info.width, info.height)
+                    or (msg.width, msg.height) != (colour.width, colour.height)):
                 continue
             try:
                 tf = self._tf().lookup_transform("map", msg.header.frame_id,
@@ -140,17 +180,87 @@ class Mission6(Mission):
             rotation = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_matrix()
             depth = np.ndarray((msg.height, msg.width), ">f4" if msg.is_bigendian else "<f4",
                                buffer=msg.data, strides=(msg.step, 4))
-            ball = locate_ball(depth, info.k, rotation, [t.x, t.y, t.z])
-            if ball is not None:
-                return ball
+            rgb = np.ndarray((colour.height, colour.width, 3), np.uint8,
+                             buffer=colour.data, strides=(colour.step, 3, 1))
+            if keeper:
+                x = locate_keeper(depth, info.k, rotation, [t.x, t.y, t.z])
+                if x is not None:
+                    stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+                    return stamp, x
+            else:
+                ball = locate_ball(depth, info.k, rotation, [t.x, t.y, t.z], rgb)
+                if ball is not None:
+                    return ball
         self.log(f"[M6] Observation empty: frames={frames}, transformed={transformed}, "
                  f"reset={self.reset.is_set()}, tf_error={last_error}")
         return None
 
-    def search(self, nav):
-        """Sweep the pitch from opposite sides to cover the near-camera blind area."""
-        for x, y, headings in ((12.1, 9.1, (-145, -105, -175, -75)),
-                               (6.6, 9.1, (-45, -85, -5, -115))):
+    def wait_for_keeper(self, nav, ball, direction):
+        """공식 주기와 센서에서 구한 위상으로 공 또는 로봇의 골키퍼 통과 시각을 맞춘다."""
+        gap = max(0.5, (3.2 - ball[1] - 0.04 * direction[0]) / -direction[1])
+        stage = (ball[0] - gap * direction[0] - 0.04 * direction[1],
+                 ball[1] - gap * direction[1] + 0.04 * direction[0])
+        if not nav.go_to(*stage, tol=0.08, timeout=90):
+            return False
+        if not nav.turn_to(math.atan2(direction[1], direction[0]), timeout=60):
+            return False
+        nav.settle(0.3)
+        self.log(f"[M6] Waiting for keeper from {nav.pose()}")
+        side = 1 if ball[0] > GOAL[0] else -1
+        samples = []
+        deadline = time.monotonic() + 90
+        while time.monotonic() < deadline and not self.reset.is_set():
+            sample = self.observe(keeper=True)
+            if sample is None:
+                continue
+            samples.append(sample)
+            if len(samples) >= 20 and samples[-1][0] - samples[0][0] >= 2 * KEEPER_PERIOD:
+                break
+        if len(samples) < 20 or samples[-1][0] - samples[0][0] < 2 * KEEPER_PERIOD:
+            self.log("[M6] Keeper motion not observed")
+            return False
+        peak = keeper_peak(samples, side)
+        if peak is None:
+            self.log("[M6] Keeper motion amplitude too small")
+            return False
+        period = KEEPER_PERIOD
+        # Measured staged contact latency and rolling speed; distance changes arrival time.
+        crossing_distance = max(0.0, (ball[1] - 2.4) / -direction[1])
+        delay = 0.9 + (1.3 - math.sqrt(max(0.0, 1.3 ** 2 - 0.8 * crossing_distance))) / 0.4
+        if ball[1] < 2.9:
+            # 공이 이미 골키퍼 뒤라면 로봇이 통로를 지나는 시각을 맞춘다.
+            delay = 0.4 + max(0.0, (stage[1] - 2.4) / -direction[1]) / 0.8
+        launch = peak + period / 2 - delay
+        while launch <= sample[0] + 0.1:
+            launch += period
+        self.log(f"[M6] Keeper period={period:.2f}s, arrival delay={delay:.2f}s, launch={launch:.2f}")
+        with self.ready:
+            previous_frame = self.frame
+        while time.monotonic() < deadline and not self.reset.is_set():
+            with self.ready:
+                self.ready.wait_for(lambda: self.reset.is_set() or self.frame is not previous_frame,
+                                    timeout=0.2)
+                if self.reset.is_set():
+                    return False
+                previous_frame = self.frame
+                msg = previous_frame[0]
+                stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+            if stamp >= launch:
+                self.log(f"[M6] Keeper timed start: t={stamp:.2f}")
+                return True
+        return False
+
+    def search(self, nav, scan_here=False):
+        """Rescan locally after losing the ball, then sweep from opposite pitch sides."""
+        locations = []
+        pose = nav.pose() if scan_here else None
+        if pose is not None:
+            heading = math.degrees(pose[2])
+            locations.append((pose[0], pose[1],
+                              tuple(heading + offset for offset in (0, 45, -45, 90, -90, 180))))
+        locations.extend(((12.1, 9.1, (-145, -105, -175, -75)),
+                          (6.6, 9.1, (-45, -85, -5, -115))))
+        for x, y, headings in locations:
             if not nav.go_to(x, y):
                 self.log(f"[M6] Search navigation failed: target=({x}, {y})")
                 return None
@@ -179,8 +289,14 @@ class Mission6(Mission):
                 return result
 
     def play(self, nav):
-        """Reobserve the ball after each contact and verify entry before returning."""
+        """Retreat after short pushes, reobserve the ball, and verify goal entry."""
         ball = self.search(nav)
+        if ball is None:
+            return MissionResult(6, status=FAIL, detail="Ball not observed")
+        # 한 번 선택한 쪽을 유지해 작은 관측 오차 때문에 좌우 목표가 바뀌지 않게 한다.
+        lane = min(GOAL_LANES, key=lambda x: abs(x - ball[0]))
+        self.log(f"[M6] Goal-side lane x={lane:.2f}")
+        recovery_attempts = 0
         for attempt in range(33):
             if ball is None or self.reset.is_set():
                 return MissionResult(6, status=FAIL, detail="Ball not observed")
@@ -190,27 +306,45 @@ class Mission6(Mission):
                 if ball is not None and inside_goal(ball):
                     return self.result()
                 if ball is None:
-                    ball = self.search(nav)
+                    ball = self.search(nav, scan_here=True)
                 continue
             if attempt == 32:
                 break
             self.log(f"[M6] Approach {attempt + 1}: ball ({ball[0]:.2f}, {ball[1]:.2f})")
-            action, direction = contact_plan(ball, self.push, self.finisher)
+            action, direction = contact_plan(ball, self.push, self.finisher, lane)
             stance = approach(nav, ball, direction, action.stance_distance)
             if stance is None:
-                return MissionResult(6, status=FAIL, detail="Cannot reach a clear contact stance")
+                if recovery_attempts < 3 and ball[1] > 3.2:
+                    recovery_attempts += 1
+                    inward = 1 if ball[0] < GOAL[0] else -1
+                    view = (ball[0] + 2.1 * inward, ball[1])
+                    if (nav.go_to(*view, tol=0.12)
+                            and nav.turn_to(math.pi if inward > 0 else 0, timeout=60)):
+                        nav.settle(0.3)
+                        updated = self.observe()
+                        if updated is not None:
+                            ball = updated
+                    if recover_wall(nav, ball):
+                        nav.settle(0.3)
+                        ball = self.search(nav, scan_here=True)
+                        continue
+                return MissionResult(6, status=FAIL, detail="Cannot recover a clear contact stance")
             nav.settle(0.3)
-            updated = self.observe()
+            if math.dist(stance, ball) < 1.5 and ball[1] > 3.1:
+                self.log("[M6] Close stance: retaining the ball observation from the clear approach")
+                updated = ball
+            else:
+                updated = self.observe()
             if updated is None:
                 if self.reset.is_set():
                     return MissionResult(6, status=FAIL, detail="Placement reset during approach")
                 self.log("[M6] Ball out of view at contact stance; searching again")
-                ball = self.search(nav)
+                ball = self.search(nav, scan_here=True)
                 continue
             if inside_goal(updated) or math.dist(ball, updated) > 0.15:
                 ball = updated
                 continue
-            next_action, next_direction = contact_plan(updated, self.push, self.finisher)
+            next_action, next_direction = contact_plan(updated, self.push, self.finisher, lane)
             if next_action is not action or np.dot(direction, next_direction) < math.cos(math.radians(10)):
                 ball = updated
                 continue
@@ -218,20 +352,44 @@ class Mission6(Mission):
             direction = next_direction
             before = ball
             self.log(f"[M6] Contact {type(action).__name__}: ball={ball}, direction={direction}")
-            if self.reset.is_set() or not action.execute(nav, ball, direction):
+            crossing = action is self.push and ball[1] <= 3.5 and direction[1] < -0.5
+            setup = action is self.push and 3.5 < ball[1] < 5.0 and direction[1] < -0.5
+            self.log(f"[M6] Contact mode: {'cross' if crossing else 'setup' if setup else 'advance'}")
+            if crossing:
+                if not self.wait_for_keeper(nav, ball, direction):
+                    return MissionResult(6, status=FAIL, detail="No safe keeper opening observed")
+
+            if self.reset.is_set():
+                return MissionResult(6, status=FAIL, detail="Placement reset before contact")
+            if crossing:
+                completed = self.push.cross(nav, ball, direction)
+            elif setup:
+                completed = self.push.setup(nav, ball, direction)
+            else:
+                completed = action.execute(nav, ball, direction)
+            if not completed:
                 return MissionResult(6, status=FAIL, detail="Contact action interrupted or obstructed")
             nav.settle(0.5)
+            # 짧은 밀기 직후 공이 카메라 아래에 가려지므로 먼저 관측 거리를 확보한다.
+            # 이때 멀리 있는 골대 조각을 공으로 오인해 후퇴를 건너뛰지 않게 한다.
+            if action is self.push:
+                if (not retreat(nav, stance)
+                        or not nav.turn_to(math.atan2(direction[1], direction[0]), timeout=60)):
+                    return MissionResult(6, status=FAIL, detail="Cannot regain observation stance")
+                nav.settle(0.3)
             ball = self.observe()
             pose = nav.pose()
-            if ball is None or (pose is not None and not inside_goal(ball)
-                                and math.dist(pose[:2], ball) < 0.65):
-                # A short push often leaves the ball below the camera.
-                if not nav.go_to(*stance, tol=0.12, final_yaw=math.atan2(direction[1], direction[0])):
+            if action is not self.push and (ball is None or (
+                    pose is not None and not inside_goal(ball)
+                    and math.dist(pose[:2], ball) < 0.65)):
+                # A kick can also leave the ball below the camera.
+                if (not nav.go_to(*stance, tol=0.12)
+                        or not nav.turn_to(math.atan2(direction[1], direction[0]), timeout=60)):
                     return MissionResult(6, status=FAIL, detail="Cannot regain observation stance")
                 nav.settle(0.3)
                 ball = self.observe()
             if ball is None:
-                ball = self.search(nav)
+                ball = self.search(nav, scan_here=True)
             if ball is not None:
                 self.log(f"[M6] Reobserved ({ball[0]:.2f}, {ball[1]:.2f}), "
                          f"goal distance {math.dist(before, GOAL):.2f} -> {math.dist(ball, GOAL):.2f} m")
