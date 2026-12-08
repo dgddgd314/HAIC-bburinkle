@@ -92,9 +92,13 @@ def approach(nav, ball, direction, distance):
         path = grid.plan(pose[:2], stance)
         if path and all(grid.segment_free(*a, *b) for a, b in zip(path, path[1:])):
             # Use the same masked map for lookahead shortcuts while walking.
-            walker = copy.copy(nav)
-            walker.grid = grid
-            if walker.follow(path, tol=0.12, timeout=180) and nav.turn_to(yaw, timeout=60):
+            original_grid = nav.grid
+            nav.grid = grid
+            try:
+                reached = nav.follow(path, tol=0.12, timeout=180)
+            finally:
+                nav.grid = original_grid
+            if reached and nav.turn_to(yaw, timeout=60):
                 return stance
             break
     return None
@@ -105,10 +109,13 @@ def retreat(nav, stance):
     pose = nav.pose()
     if pose is None or not nav.grid.segment_free(*pose[:2], *stance):
         return False
-    walker = copy.copy(nav)
     # Use the navigator's bounded body-frame motion along the just-walked straight segment.
-    walker.NEAR = math.dist(pose[:2], stance) + 0.5
-    return walker.follow([pose[:2], stance], tol=0.12, timeout=120)
+    original_near = nav.NEAR
+    nav.NEAR = math.dist(pose[:2], stance) + 0.5
+    try:
+        return nav.follow([pose[:2], stance], tol=0.12, timeout=120)
+    finally:
+        nav.NEAR = original_near
 
 
 class Mission6(Mission):
@@ -261,8 +268,8 @@ class Mission6(Mission):
         locations.extend(((12.1, 9.1, (-145, -105, -175, -75)),
                           (6.6, 9.1, (-45, -85, -5, -115))))
         for x, y, headings in locations:
-            if not nav.go_to(x, y):
-                self.log(f"[M6] Search navigation failed: target=({x}, {y})")
+            if not nav.go_to(x, y, log_every=5.0):
+                self.log(f"[M6] Search navigation failed: target=({x}, {y}), pose={nav.pose()}")
                 return None
             for angle in headings:
                 self.log(f"[M6] Search heading {angle} deg at ({x}, {y})")

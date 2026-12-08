@@ -2,13 +2,32 @@
 import math
 import numpy as np
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from custom.mission_6.mission_6 import Mission6, approach, contact_plan, keeper_peak, KEEPER_PERIOD
-from custom.navigation.nav import GridMap
+from custom.mission_6.mission_6 import Mission6, approach, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
+from custom.navigation.nav import GridMap, Navigator
 
 
 class ApproachTests(unittest.TestCase):
+    def test_approach_and_retreat_receive_live_status(self):
+        """접근·후퇴 중에도 구독 콜백이 갱신한 위치 상태를 즉시 읽어야 한다."""
+        mission = Mock()
+        mission.pose.return_value = (12.1, 9.1, 0.0)
+        nav = Navigator(mission)
+        grid, near = nav.grid, nav.NEAR
+
+        def receives_update(walker, *args, **kwargs):
+            """주행 중 원본 구독에 도착한 메시지가 주행 객체에도 반영되는지 확인한다."""
+            nav._on_status(Mock(data='{"ok": true}'))
+            return walker._status is nav._status
+
+        with patch.object(Navigator, "follow", autospec=True, side_effect=receives_update), \
+             patch.object(Navigator, "turn_to", return_value=True):
+            self.assertIsNotNone(approach(nav, (9.25, 8.15), (0.0, -1.0), 2.1))
+            self.assertIs(nav.grid, grid)
+            self.assertTrue(retreat(nav, (12.1, 9.0)))
+            self.assertEqual(nav.NEAR, near)
+
     def test_keeper_phase_with_partial_visibility(self):
         """왕복 끝이 시야 밖이어도 가시 구간 길이를 주기로 오인하지 않는다."""
         times = np.arange(100.0, 109.0, 0.05)
