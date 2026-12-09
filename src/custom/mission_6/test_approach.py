@@ -15,6 +15,38 @@ from custom.navigation.nav import GridMap, Navigator
 
 
 class ApproachTests(unittest.TestCase):
+    def test_keeper_does_not_launch_in_a_missed_window(self):
+        """영상보다 현재 시계가 앞서거나 시작 시점을 놓치면 다음 왕복까지 기다린다."""
+        mission, nav = Mock(), Mock()
+        mission.reset.is_set.return_value = False
+        mission.observe.side_effect = [(90 + i * 0.4, 9.25) for i in range(20)]
+        mission.get_clock().now.side_effect = [Mock(nanoseconds=int(t * 1e9))
+                                               for t in (100, 103.77, 106.02)]
+        delay = 1.7 + (3.35 - 2.4) / 1.1
+        with patch('custom.mission_6.mission_6.keeper_peak', return_value=91 + delay - 1.5):
+            self.assertTrue(Mission6.wait_for_keeper(mission, nav, (8.0, 3.35), (0.0, -1.0)))
+        messages = [call.args[0] for call in mission.log.call_args_list]
+        self.assertTrue(any('window missed' in s for s in messages))
+        self.assertEqual(messages[-1], '[M6] Keeper timed start: t=106.02')
+
+    def test_interior_stance_does_not_accept_unresolved_stopping_drift(self):
+        """벽에서 먼 준비점도 정지 후 공 관측 거리를 벗어나면 접촉을 시작하지 않는다."""
+        nav = Mock(grid=GridMap())
+        nav.pose.return_value = (10.0, 6.5, math.pi)
+        nav.follow.return_value = nav.turn_to.return_value = True
+        nav.stop_at.return_value = 0.30
+        ball, direction = (8.22, 3.88), (0.0, -1.0)
+        self.assertIsNone(approach(nav, ball, direction, 2.1))
+        nav.stop_at.return_value = 0.05
+        self.assertIsNotNone(approach(nav, ball, direction, 2.1))
+
+    def test_sub_step_side_errors_keep_advancing_toward_the_goal(self):
+        """한 번 밀기보다 작은 가로 오차에서는 좌우 왕복 대신 골대로 계속 전진한다."""
+        push = object()
+        for ball, lane in (((9.98, 3.95), 10.5), ((8.6, 4.0), 8.0), ((7.3, 5.9), 8.0)):
+            _, direction = contact_plan(ball, push, push, lane)
+            self.assertLess(direction[1], -0.9)
+
     def test_near_wall_approach_checks_stopped_pose_after_turning(self):
         """준비점에 들어온 뒤 벽 쪽 밀림을 보정하지 못하면 접촉을 시작하지 않는다."""
         nav = Mock(grid=GridMap())

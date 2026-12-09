@@ -18,6 +18,7 @@ if str(SRC_ROOT) not in sys.path:
 import numpy as np
 from message_filters import Subscriber, TimeSynchronizer
 from rclpy.duration import Duration
+from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
 from scipy.spatial.transform import Rotation
@@ -109,7 +110,7 @@ def contact_plan(ball, push, finisher, lane):
     goal = (lane, GOAL[1])
     near = math.dist(ball, goal) <= FINISH_RADIUS
     # A short push moves the ball about 0.7–0.9 m; smaller side corrections overshoot.
-    if abs(ball[0] - lane) > 0.5:
+    if abs(ball[0] - lane) > 1.0:
         # 골키퍼 앞쪽에서 가로 정렬을 끝낸다. 가까워진 뒤 중앙으로 꺾어 들어가지 않는다.
         target = (lane, max(4.5, ball[1] - 1.0) if ball[1] > 4.5 else ball[1])
     else:
@@ -168,8 +169,8 @@ def approach(nav, ball, direction, distance):
             finally:
                 nav.grid = original_grid
             if reached and nav.turn_to(yaw, timeout=60):
-                # 벽 가까운 준비점은 회전 후 관성 이동까지 보정해야 다음 직선이 막히지 않는다.
-                if original_grid.clear[sr, sc] < 0.8 and nav.stop_at(*stance, tol=0.12, rest=0.5) > 0.18:
+                # 실내에서도 회전 후 밀리면 공을 놓치므로 정지한 위치까지 보정한다.
+                if nav.stop_at(*stance, tol=0.12, rest=0.5) > 0.18:
                     return None
                 return stance
             break
@@ -207,8 +208,9 @@ class Mission6(Mission):
     MISSION = 6
 
     def __init__(self, action=None) -> None:
-        """Select the contact strategy and subscribe to synchronized RGB-D observations."""
+        """접촉 전략을 고르고 공개 시뮬레이션 시계와 동기화된 RGB-D를 사용한다."""
         super().__init__()
+        self.set_parameters([Parameter('use_sim_time', value=True)])
         self.push = WalkingPush()
         self.wall_kick = None
         self.wall_mode = os.environ.get("M6_WALL_ACTION", "walk")
@@ -293,7 +295,7 @@ class Mission6(Mission):
         return None
 
     def wait_for_keeper(self, nav, ball, direction):
-        """보행 여유를 확보하고 센서 위상으로 공 또는 로봇의 골키퍼 통과 시각을 맞춘다."""
+        """영상에서 위상을 구하고 공개 시뮬레이션 시계로 골키퍼 접촉 시작을 맞춘다."""
         # 정지 끝점이 앞당겨져도 한 발을 내디딜 거리를 남긴다.
         gap = max(1.2, (4.1 - ball[1] - PUSH_FOOT_OFFSET * direction[0]) / -direction[1])
         stage = (ball[0] - gap * direction[0] - PUSH_FOOT_OFFSET * direction[1],
@@ -329,23 +331,21 @@ class Mission6(Mission):
             # 공이 이미 골키퍼 뒤라면 로봇이 통로를 지나는 시각을 맞춘다.
             delay = 0.4 + max(0.0, (stage[1] - 2.4) / -direction[1]) / 0.8
         launch = peak + period / 2 - delay
-        while launch <= sample[0] + 0.1:
+        now = self.get_clock().now().nanoseconds / 1e9
+        while launch <= now + 0.1:
             launch += period
         self.log(f"[M6] Keeper period={period:.2f}s, arrival delay={delay:.2f}s, launch={launch:.2f}")
-        with self.ready:
-            previous_frame = self.frame
         while time.monotonic() < deadline and not self.reset.is_set():
-            with self.ready:
-                self.ready.wait_for(lambda: self.reset.is_set() or self.frame is not previous_frame,
-                                    timeout=0.2)
-                if self.reset.is_set():
-                    return False
-                previous_frame = self.frame
-                msg = previous_frame[0]
-                stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+            stamp = self.get_clock().now().nanoseconds / 1e9
+            # 프레임 갱신이나 CPU 지연으로 시점을 놓쳤다면 늦게 치지 않고 다음 왕복을 기다린다.
+            if stamp > launch + 0.15:
+                self.log(f"[M6] Keeper window missed by {stamp-launch:.2f}s; waiting for next period")
+                launch += period
+                continue
             if stamp >= launch:
                 self.log(f"[M6] Keeper timed start: t={stamp:.2f}")
                 return True
+            time.sleep(0.01)
         return False
 
     def search(self, nav, scan_here=False):
