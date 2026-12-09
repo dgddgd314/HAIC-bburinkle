@@ -9,6 +9,22 @@ from custom.navigation.nav import GridMap, Navigator
 
 
 class ContactTests(unittest.TestCase):
+    def test_north_corner_selects_the_side_with_preparation_room(self):
+        """북서 구석에서 옆 벽을 가로지르는 대칭 스캔이나 막힌 준비 방향을 피한다."""
+        grid = GridMap(cell=0.02)
+        for ball in ((6.37, 9.60), (6.25, 9.65)):
+            nav = Navigator(Mock())
+            with patch.object(nav, 'go_to', return_value=True) as go, \
+                 patch.object(nav, 'turn_to', return_value=True) as turn, \
+                 patch.object(nav, 'settle'), \
+                 patch('custom.mission_6.ball_action.drive_line', return_value=True) as drive:
+                self.assertTrue(recover_wall(nav, ball))
+            stage = go.call_args_list[0].args
+            self.assertGreater(stage[0], ball[0])
+            self.assertGreaterEqual(grid.clear[grid.to_cell(*stage)], 0.55)
+            self.assertEqual(turn.call_args_list[0].args[0], -math.pi / 2)
+            self.assertLess(drive.call_args_list[2].args[1][1], ball[1])
+
     def test_north_boundary_escape_moves_only_south_without_turning(self):
         """북쪽 경계 직후에는 벽 평행 보행을 반복하지 않고 남쪽 안쪽으로만 복귀한다."""
         grid = GridMap(cell=0.02)

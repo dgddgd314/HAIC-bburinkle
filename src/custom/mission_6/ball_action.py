@@ -140,7 +140,7 @@ def recover_north_wall(nav, ball, fine):
     line_y = None
     for offset in range(-40, 56):
         y = fine.to_world(row + offset, col)[1]
-        if fine.segment_free(ball[0] - 0.8, y, ball[0] + 0.8, y):
+        if fine.free(row + offset, col):
             line_y = y
         elif line_y is not None:
             break
@@ -148,21 +148,25 @@ def recover_north_wall(nav, ball, fine):
         return False
     # 정지·옆걸음 뒤 밀림을 고려해 벽 여유를 두고, 공 뒤 30 cm보다 멀리 들어가지 않는다.
     line_y = min(line_y - 0.12, ball[1] + 0.30)
-    sweep = 1 if ball[0] < 9.25 else -1
     stance = None
-    for gap in (0.7, 0.5, 0.35):
-        candidate = (ball[0] - sweep * gap, line_y)
-        staging = (candidate[0], line_y - 0.8)
-        r, c = fine.to_cell(*staging)
-        if fine.inside(r, c) and fine.clear[r, c] >= STANCE_WALL_CLEARANCE:
-            stance = candidate
+    preferred = 1 if ball[0] < 9.25 else -1
+    for sweep in (preferred, -preferred):
+        for gap in (0.7, 0.5, 0.35):
+            candidate = (ball[0] - sweep * gap, line_y)
+            staging = (candidate[0], line_y - 0.8)
+            end = (ball[0] if line_y - ball[1] > 0.12 else ball[0] + sweep * 0.7, line_y)
+            r, c = fine.to_cell(*staging)
+            if (fine.inside(r, c) and fine.clear[r, c] >= STANCE_WALL_CLEARANCE
+                    and fine.segment_free(*candidate, *end)):
+                stance = candidate
+                break
+        if stance is not None:
             break
     if stance is None:
         return False
     walker = copy.copy(nav)
     walker.grid = fine
     heading = -math.pi / 2
-    end = (ball[0] if line_y - ball[1] > 0.12 else ball[0] + sweep * 0.7, line_y)
     nav.log(f"[M6] North wall recovery: ball={ball}, stance={stance}, end={end}")
     if not nav.go_to(*staging, tol=0.08, timeout=90) or not nav.turn_to(heading, timeout=60):
         return False
@@ -213,6 +217,8 @@ def recover_wall(nav, ball):
         elif line_x is not None:
             break
     if line_x is None:
+        if north * fine.cell <= 1.1:
+            return recover_north_wall(nav, ball, fine)
         return False
     # 실제 벽 회수에서 7.4 cm의 벽 쪽 편차가 발생했다. 안전 경계 앞에 여유를 둔다.
     line_x += inward * 0.04
@@ -232,6 +238,8 @@ def recover_wall(nav, ball):
             break
     if stance is None:
         nav.log(f"[M6] Wall preparation has no corner clearance: ball={ball}")
+        if north * fine.cell <= 1.1:
+            return recover_north_wall(nav, ball, fine)
         return False
     # 벽에서 한 발 떨어진 공은 그 뒤에 설 수 있으므로 더 훑지 않고 정면으로 민다.
     clear_of_wall = inward * (ball[0] - line_x) > 0.12
