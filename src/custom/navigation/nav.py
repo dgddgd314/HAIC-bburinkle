@@ -197,6 +197,23 @@ class Navigator:
         self.log("[nav] localization interrupted or timed out")
         return False
 
+    def fresh(self, max_age: float = 1.0) -> bool:
+        """Return whether the localizer has published a recent status."""
+        return self._status is not None and time.monotonic() - self._status[0] < max_age
+
+    def _wait_fresh(self, what: str, deadline: float, abort=None) -> bool:
+        """Hold position until updates resume, the mission stops or the movement times out."""
+        t0 = time.monotonic()
+        self.log(f"[nav] {what}: pose not updating, stopped")
+        while not self.fresh():
+            self.m.stop()
+            if (time.monotonic() >= deadline or (abort and abort())
+                    or (self.interrupted and self.interrupted.is_set())):
+                return False
+            time.sleep(0.05)
+        self.log(f"[nav] {what}: pose updating again after {time.monotonic() - t0:.1f} s")
+        return True
+
     def pose(self, wait: float = 2.0):
         end = time.monotonic() + wait
         while time.monotonic() < end:
@@ -239,6 +256,10 @@ class Navigator:
             while time.monotonic() < deadline:
                 if (abort and abort()) or (self.interrupted and self.interrupted.is_set()):
                     return False
+                if self._status is not None and not self.fresh():
+                    if not self._wait_fresh("follow", deadline, abort):
+                        return False
+                    continue
                 p = self.m.pose(timeout=0.2)
                 if p is None:
                     self.m.stop()
@@ -351,6 +372,10 @@ class Navigator:
         deadline = time.monotonic() + timeout
         try:
             while time.monotonic() < deadline and not (self.interrupted and self.interrupted.is_set()):
+                if self._status is not None and not self.fresh():
+                    if not self._wait_fresh("turn", deadline):
+                        return False
+                    continue
                 p = self.m.pose(timeout=0.2)
                 if p is None:
                     continue
