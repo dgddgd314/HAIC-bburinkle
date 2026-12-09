@@ -7,7 +7,7 @@ import numpy as np
 import unittest
 from unittest.mock import Mock, patch
 
-from custom.mission_6.mission_6 import BallNavigator, Mission6, approach, camera_pitch_correction, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
+from custom.mission_6.mission_6 import BallNavigator, Mission6, approach, approach_goal_view, camera_pitch_correction, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
 from custom.mission_6.ball_vision import locate_ball
 from custom.mission_6.learned_kick import LearnedKick
 from custom.mission_6.ball_action import WalkingPush
@@ -15,6 +15,18 @@ from custom.navigation.nav import GridMap, Navigator
 
 
 class ApproachTests(unittest.TestCase):
+    def test_goal_confirmation_moves_closer_without_entering_the_keeper_corridor(self):
+        """골 뒤쪽 공도 가까운 공개 영상으로 확인하고 로봇은 골키퍼 통로 밖에 둔다."""
+        nav = Mock(grid=GridMap())
+        nav.go_to.return_value = nav.turn_to.return_value = True
+        for ball in ((10.46, 0.77), (7.0, 1.0), (11.5, 1.8)):
+            self.assertTrue(approach_goal_view(nav, ball))
+            view = nav.go_to.call_args.args
+            self.assertGreaterEqual(view[1], 4.0)
+            self.assertLess(math.dist(view, ball), 3.5)
+            self.assertGreaterEqual(nav.grid.clear[nav.grid.to_cell(*view)], 0.5)
+            self.assertAlmostEqual(nav.turn_to.call_args.args[0], -math.pi / 2)
+
     def test_keeper_stage_leaves_a_step_before_the_early_contact_stop(self):
         """조기 정지 끝점에 이미 도착한 채 시작하지 않도록 보행 준비 거리를 둔다."""
         for y in (2.9, 3.17, 3.37, 3.49):

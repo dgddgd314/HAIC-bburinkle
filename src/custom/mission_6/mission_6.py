@@ -173,6 +173,16 @@ def approach(nav, ball, direction, distance):
     return None
 
 
+def approach_goal_view(nav, ball):
+    """골 안의 공이 먼 영상에서 사라지면 골키퍼 통로 밖의 가까운 위치에서 재확인한다."""
+    view = (ball[0], 4.1)
+    if not nav.grid.free(*nav.grid.to_cell(*view)):
+        return False
+    nav.log(f"[M6] Goal confirmation view: ball={ball}, view={view}")
+    return (nav.go_to(*view, tol=0.12, timeout=90)
+            and nav.turn_to(math.atan2(ball[1] - view[1], ball[0] - view[0]), timeout=60))
+
+
 def retreat(nav, stance):
     """Backtrack the clear contact segment while keeping the camera pointed at the ball."""
     pose = nav.pose()
@@ -386,12 +396,17 @@ class Mission6(Mission):
             if ball is None or self.reset.is_set():
                 return MissionResult(6, status=FAIL, detail="Ball not observed")
             if inside_goal(ball):
+                goal_ball = ball
                 nav.settle(0.5)
                 ball = self.observe()
                 if ball is not None and inside_goal(ball):
                     return self.result()
                 if ball is None:
-                    ball = self.search(nav, scan_here=True)
+                    if approach_goal_view(nav, goal_ball):
+                        nav.settle(0.3)
+                        ball = self.observe()
+                    if ball is None:
+                        ball = self.search(nav, scan_here=True)
                 continue
             if attempt == 32:
                 break
