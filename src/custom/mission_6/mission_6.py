@@ -168,6 +168,9 @@ def approach(nav, ball, direction, distance):
             finally:
                 nav.grid = original_grid
             if reached and nav.turn_to(yaw, timeout=60):
+                # 벽 가까운 준비점은 회전 후 관성 이동까지 보정해야 다음 직선이 막히지 않는다.
+                if original_grid.clear[sr, sc] < 0.8 and nav.stop_at(*stance, tol=0.12, rest=0.5) > 0.18:
+                    return None
                 return stance
             break
     return None

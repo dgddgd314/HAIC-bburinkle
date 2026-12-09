@@ -71,13 +71,15 @@ class WalkingPush:
     stance_distance = 2.1  # 하향 카메라로 접촉 전에 공을 다시 볼 수 있는 준비 거리.
 
     def execute(self, nav, ball, direction):
-        """Follow a straight contact segment and stop for the next observation."""
-        pose = nav.pose()
+        """정지 관측으로 출발 위치를 확인한 뒤 짧게 밀고 다음 관측을 위해 멈춘다."""
+        pose = contact_pose(nav)
         if pose is None:
+            nav.log("[M6] Advance has no safe contact pose after recheck")
             return False
         start = pose[:2]
         end = (ball[0] + 0.30 * direction[0], ball[1] + 0.30 * direction[1])
         if not nav.grid.segment_free(*start, *end):
+            nav.log(f"[M6] Advance segment blocked: start={start}, end={end}")
             return False
         if nav.interrupted is not None and nav.interrupted.is_set():
             return False

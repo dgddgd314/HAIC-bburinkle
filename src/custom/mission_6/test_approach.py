@@ -15,6 +15,15 @@ from custom.navigation.nav import GridMap, Navigator
 
 
 class ApproachTests(unittest.TestCase):
+    def test_near_wall_approach_checks_stopped_pose_after_turning(self):
+        """준비점에 들어온 뒤 벽 쪽 밀림을 보정하지 못하면 접촉을 시작하지 않는다."""
+        nav = Mock(grid=GridMap())
+        nav.pose.return_value = (10.78, 8.5, math.pi)
+        nav.follow.return_value = nav.turn_to.return_value = True
+        nav.stop_at.return_value = 0.30
+        self.assertIsNone(approach(nav, (8.38, 8.58), (0.0, -1.0), 2.1))
+        nav.stop_at.assert_called_once()
+
     def test_goal_confirmation_moves_closer_without_entering_the_keeper_corridor(self):
         """골 뒤쪽 공도 가까운 공개 영상으로 확인하고 로봇은 골키퍼 통로 밖에 둔다."""
         nav = Mock(grid=GridMap())
@@ -45,6 +54,7 @@ class ApproachTests(unittest.TestCase):
         nav.pose.return_value = (7.38, 6.77, 0.0)
         nav.follow.return_value = True
         nav.turn_to.return_value = True
+        nav.stop_at.return_value = 0.0
         stance = approach(nav, (7.4423, 9.3093), (0.487077, -0.873359), 2.1)
         if stance is None:
             nav.follow.assert_not_called()
@@ -130,7 +140,8 @@ class ApproachTests(unittest.TestCase):
             return walker._status is nav._status
 
         with patch.object(Navigator, "follow", autospec=True, side_effect=receives_update), \
-             patch.object(Navigator, "turn_to", return_value=True):
+             patch.object(Navigator, "turn_to", return_value=True), \
+             patch.object(Navigator, "stop_at", return_value=0.0):
             self.assertIsNotNone(approach(nav, (9.25, 8.15), (0.0, -1.0), 2.1))
             self.assertIs(nav.grid, grid)
             self.assertTrue(retreat(nav, (12.1, 9.0)))
@@ -206,6 +217,7 @@ class ApproachTests(unittest.TestCase):
         nav.pose.return_value = (12.1, 9.1, 0.0)
         nav.follow.return_value = True
         nav.turn_to.return_value = True
+        nav.stop_at.return_value = 0.0
         stance = approach(nav, (9.25, 8.15), (0.0, -1.0), 2.1)
         self.assertIsNotNone(stance)
         for dx in (-0.12, 0.0, 0.12):
