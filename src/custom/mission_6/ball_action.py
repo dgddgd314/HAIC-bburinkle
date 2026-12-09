@@ -132,8 +132,56 @@ def escape_wall_boundary(nav, inward, heading):
     return pose is not None and nav.grid.free(*nav.grid.to_cell(*pose[:2]))
 
 
+def recover_north_wall(nav, ball, fine):
+    """북쪽 벽에서는 남쪽을 바라보고 벽을 따라 정렬한 뒤 공을 남쪽으로 꺼낸다."""
+    row, col = fine.to_cell(*ball)
+    line_y = None
+    for offset in range(-40, 56):
+        y = fine.to_world(row + offset, col)[1]
+        if fine.segment_free(ball[0] - 0.8, y, ball[0] + 0.8, y):
+            line_y = y
+        elif line_y is not None:
+            break
+    if line_y is None:
+        return False
+    line_y -= 0.04
+    sweep = 1 if ball[0] < 9.25 else -1
+    stance = None
+    for gap in (0.7, 0.5, 0.35):
+        candidate = (ball[0] - sweep * gap, line_y)
+        staging = (candidate[0], line_y - 0.8)
+        r, c = fine.to_cell(*staging)
+        if fine.inside(r, c) and fine.clear[r, c] >= STANCE_WALL_CLEARANCE:
+            stance = candidate
+            break
+    if stance is None:
+        return False
+    walker = copy.copy(nav)
+    walker.grid = fine
+    heading = -math.pi / 2
+    end = (ball[0] if line_y - ball[1] > 0.12 else ball[0] + sweep * 0.7, line_y)
+    nav.log(f"[M6] North wall recovery: ball={ball}, stance={stance}, end={end}")
+    if not nav.go_to(*staging, tol=0.08, timeout=90) or not nav.turn_to(heading, timeout=60):
+        return False
+    if not drive_line(walker, stance, heading, 0.25, stop_distance=0.08):
+        return False
+    nav.settle(0.5)
+    if not drive_line(walker, end, heading, 0.35, min_correction=0.25, origin=stance):
+        return False
+    nav.settle(0.3)
+    if not drive_line(walker, (end[0], ball[1] - 1.0), heading, 0.5):
+        return False
+    views = [(ball[0] + sign * 2.0, ball[1] - 1.3) for sign in (sweep, -sweep)]
+    view = next((p for p in views if nav.grid.free(*nav.grid.to_cell(*p))), None)
+    if view is None or not nav.go_to(*view, tol=0.12, timeout=90):
+        return False
+    if not nav.turn_to(math.atan2(ball[1] - view[1], end[0] - view[0]), tol_deg=15, timeout=30):
+        nav.log("[M6] North wall recovery complete; continuing visual search from current heading")
+    return nav.interrupted is None or not nav.interrupted.is_set()
+
+
 def recover_wall(nav, ball):
-    """경기장 안쪽을 바라본 채 벽을 따라 옆걸음한 뒤 앞으로 걸어 공을 꺼낸다."""
+    """가까운 벽의 안쪽을 바라본 채 벽을 따라 정렬하고 앞으로 걸어 공을 꺼낸다."""
     fine = GridMap(cell=0.02)
     # 안쪽을 바라본 자세의 등·뒤꿈치 여유. 이 자세를 유지하는 회수 구간에서만 사용한다.
     fine.blocked &= fine.clear < 0.12
@@ -141,6 +189,11 @@ def recover_wall(nav, ball):
     if not fine.inside(row, col) or fine.clear[row, col] > 1.1:
         return False
     inward = 1 if ball[0] < 9.25 else -1
+    # 구조 지도에서 북쪽 벽과 옆 벽까지 거리를 비교해 회수 방향을 선택한다.
+    north = next((n for n in range(1, 101) if not fine.free(row + n, col)), math.inf)
+    side = next((n for n in range(1, 101) if not fine.free(row, col - inward * n)), math.inf)
+    if ball[1] > 8.9 and north < side:
+        return recover_north_wall(nav, ball, fine)
     # 공이 접촉 후에도 굴러갈 여유를 확인해 북쪽 구석으로 계속 몰지 않는다.
     probe_x = ball[0] + inward * 0.8
     sweep = 1 if fine.segment_free(probe_x, ball[1], probe_x, ball[1] + 2.4) else -1

@@ -48,7 +48,7 @@ class ContactTests(unittest.TestCase):
     def test_north_corner_preparation_leaves_room_for_turning_and_walking(self):
         """구석에서 회수 준비 간격을 줄여 위 벽과 몸 사이에 여유를 남긴다."""
         fine = GridMap(cell=0.02)
-        for ball in ((5.84, 9.46), (7.456, 9.498)):
+        for ball in ((5.84, 9.46),):
             nav = Navigator(Mock())
             with patch.object(nav, "go_to", return_value=True) as go, \
                  patch.object(nav, "turn_to", return_value=True), \
@@ -61,6 +61,23 @@ class ContactTests(unittest.TestCase):
             stance = drive.call_args_list[0].args[1]
             self.assertGreater(stance[1], ball[1])
             self.assertLess(stance[1] - ball[1], 0.7)
+
+    def test_north_wall_recovery_faces_south_and_leaves_the_ball_toward_the_goal(self):
+        """북쪽 벽의 양쪽 공은 옆 벽 회수 대신 남향 정렬·탈출을 선택한다."""
+        grid = GridMap(cell=0.02)
+        for ball in ((7.456, 9.498), (8.63, 9.77), (10.0, 9.77)):
+            nav = Navigator(Mock())
+            with patch.object(nav, 'go_to', return_value=True) as go, \
+                 patch.object(nav, 'turn_to', return_value=True) as turn, \
+                 patch.object(nav, 'settle'), \
+                 patch('custom.mission_6.ball_action.drive_line', return_value=True) as drive:
+                self.assertTrue(recover_wall(nav, ball))
+            self.assertEqual(turn.call_args_list[0].args[0], -math.pi / 2)
+            stance = drive.call_args_list[0].args[1]
+            self.assertGreater(stance[1], ball[1])
+            self.assertGreaterEqual(grid.clear[grid.to_cell(*stance)], 0.12)
+            self.assertGreaterEqual(grid.clear[grid.to_cell(*go.call_args_list[0].args)], 0.55)
+            self.assertLess(drive.call_args_list[2].args[1][1], ball[1])
 
     def test_wall_recovery_reverses_before_the_north_corner(self):
         """북쪽에 공의 굴림 여유가 없으면 남쪽으로 훑어 구석에 몰지 않는다."""
