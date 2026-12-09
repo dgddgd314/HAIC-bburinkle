@@ -4,11 +4,87 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from custom.mission_6.ball_action import WalkingPush, drive_line, recover_wall
+from custom.mission_6.ball_action import WalkingPush, drive_line, recover_wall, recover_wall_kick
 from custom.navigation.nav import GridMap, Navigator
 
 
 class ContactTests(unittest.TestCase):
+    def test_wall_recovery_reverses_before_the_north_corner(self):
+        """북쪽에 공의 굴림 여유가 없으면 남쪽으로 훑어 구석에 몰지 않는다."""
+        nav = Navigator(Mock())
+        ball = (5.722, 9.46)
+        with patch.object(nav, "go_to", return_value=True), \
+             patch.object(nav, "turn_to", return_value=True), \
+             patch.object(nav, "settle"), \
+             patch("custom.mission_6.ball_action.drive_line", return_value=True) as drive:
+            self.assertTrue(recover_wall(nav, ball))
+        stance = drive.call_args_list[0].args[1]
+        end = drive.call_args_list[1].args[1]
+        self.assertGreater(stance[1], ball[1])
+        self.assertLess(end[1], ball[1])
+
+    def test_contact_rechecks_initial_wall_pose_before_rejecting_segment(self):
+        """접촉 시작 직전의 일시적 경계 이탈도 정지 관측으로 확인한다."""
+        grid = GridMap(cell=0.02)
+        grid.blocked &= grid.clear < 0.08
+        nav = Mock(grid=grid, interrupted=None)
+        nav.pose.side_effect = [(5.618, 4, 0), (5.71, 4, 0),
+                                (5.71, 4.2, 0), (5.71, 4.80, 0)]
+        with patch("custom.mission_6.ball_action.time.sleep"):
+            self.assertTrue(drive_line(nav, (5.71, 4.8), 0, 0.35))
+        nav.settle.assert_called_once_with(1.0)
+        self.assertEqual(nav.m.cmd_vel.call_count, 1)
+
+    def test_contact_rechecks_transient_wall_pose_without_moving_outside(self):
+        """벽 쪽 위치 추정이 순간적으로 벗어나면 먼저 정지하고 새 관측을 확인한다."""
+        grid = GridMap(cell=0.02)
+        grid.blocked &= grid.clear < 0.08
+        nav = Mock(grid=grid, interrupted=None)
+        nav.pose.side_effect = [(5.71, 4, 0), (5.618, 4.58, 0),
+                                (5.71, 4.58, 0), (5.71, 4.80, 0)]
+        with patch("custom.mission_6.ball_action.time.sleep"):
+            self.assertTrue(drive_line(nav, (5.71, 4.8), 0, 0.35))
+        nav.settle.assert_called_once_with(1.0)
+        self.assertEqual(nav.m.cmd_vel.call_count, 1)
+
+    def test_contact_does_not_continue_with_persistently_blocked_pose(self):
+        """정지 후에도 위치가 막힌 셀이면 추가 보행 없이 실패한다."""
+        grid = GridMap(cell=0.02)
+        grid.blocked &= grid.clear < 0.08
+        nav = Mock(grid=grid, interrupted=None)
+        nav.pose.side_effect = [(5.71, 4, 0), (5.618, 4.58, 0), (5.618, 4.58, 0)]
+        self.assertFalse(drive_line(nav, (5.71, 4.8), 0, 0.35))
+        nav.m.cmd_vel.assert_not_called()
+
+    def test_completed_wall_contact_allows_visual_search_after_view_turn_failure(self):
+        """회수와 탈출을 마쳤으면 관측 방향 회전 실패는 후속 탐색으로 넘긴다."""
+        nav = Navigator(Mock())
+        with patch.object(nav, "go_to", return_value=True), \
+             patch.object(nav, "turn_to", side_effect=[True, False]), \
+             patch.object(nav, "settle"), \
+             patch("custom.mission_6.ball_action.drive_line", return_value=True) as drive:
+            self.assertTrue(recover_wall(nav, (5.722, 4.732)))
+        self.assertEqual(drive.call_count, 3)
+
+    def test_learned_wall_contact_keeps_body_inside_and_wall_on_right(self):
+        """양쪽 벽에서 몸은 경기장 안쪽에 두고 벽 쪽 오른발로 접촉한다."""
+        for ball, inward in (((5.722, 4.732), 1), ((12.778, 4.732), -1)):
+            mission = Mock()
+            mission.pose.return_value = (ball[0] + inward * 0.18,
+                                         ball[1] + inward * 0.35, -inward * math.pi / 2)
+            nav = Navigator(mission)
+            kick = Mock()
+            kick.execute_aligned.return_value = True
+            with patch.object(nav, "go_to", return_value=True), \
+                 patch.object(nav, "turn_to", return_value=True), \
+                 patch.object(nav, "settle"), \
+                 patch("custom.mission_6.ball_action.drive_line", return_value=True) as drive:
+                self.assertTrue(recover_wall_kick(nav, ball, kick))
+            _, target, heading = drive.call_args_list[0].args[:3]
+            self.assertGreater(inward * (target[0] - ball[0]), 0.06)
+            self.assertAlmostEqual(heading, -inward * math.pi / 2)
+            kick.execute_aligned.assert_called_once_with(nav, ball)
+
     def test_wall_route_keeps_clearance_for_observed_lateral_drift(self):
         """벽 쪽 7.4cm 편차가 있어도 회수 구간의 안전 경계를 넘지 않아야 한다."""
         nav = Navigator(Mock())

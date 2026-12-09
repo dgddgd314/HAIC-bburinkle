@@ -9,10 +9,31 @@ from unittest.mock import Mock, patch
 
 from custom.mission_6.mission_6 import BallNavigator, Mission6, approach, camera_pitch_correction, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
 from custom.mission_6.ball_vision import locate_ball
+from custom.mission_6.learned_kick import LearnedKick
 from custom.navigation.nav import GridMap, Navigator
 
 
 class ApproachTests(unittest.TestCase):
+    def test_kick_alignment_measures_stopped_pose_before_accepting_target(self):
+        """이동 중 목표에 들어와도 실제 정지 후 밀린 위치를 다시 보정한다."""
+        kick = LearnedKick.__new__(LearnedKick)
+        kick.m = Mock()
+        nav = Mock(interrupted=threading.Event())
+        poses = [(0.0, 0.0, 0.0)]
+        nav.pose.side_effect = lambda: poses[0]
+        stopped = iter(((0.1, 0.0, 0.0), (0.0, 0.0, 0.0)))
+
+        def stop_and_measure(_nav):
+            """정지 대기 뒤 관측되는 자세를 재현한다."""
+            poses[0] = next(stopped)
+            return True
+
+        kick.wait_still = Mock(side_effect=stop_and_measure)
+        with patch("custom.mission_6.learned_kick.time.sleep"):
+            self.assertTrue(kick.align(nav, (0.0, 0.0), 0.0))
+        self.assertEqual(kick.wait_still.call_count, 2)
+        self.assertLess(kick.m.cmd_vel.call_args.args[0], 0)
+
     def test_configured_camera_pitch_matches_real_rgbd(self):
         """35도 센서 영상은 기본 고정 TF를 보정해야 알려진 초기 공을 복원한다."""
         with np.load(Path(__file__).with_name("testdata") / "ball_camera35.npz") as frame:
@@ -27,14 +48,15 @@ class ApproachTests(unittest.TestCase):
     def test_stalled_turn_increases_input_and_stops_at_goal(self):
         """정상 위치 피드백 속 회전이 멎으면 입력을 올리고 목표에서 정지한다."""
         mission = Mock()
-        mission.pose.side_effect = [(8.3, 8.5, 0.0)] * 24 + [(8.3, 8.5, -0.5)] * 2
+        mission.pose.side_effect = [(8.3, 8.5, 0.0)] * 24 + [(8.3, 8.5, -0.3)] * 2
         nav = BallNavigator(mission)
         with patch("custom.mission_6.mission_6.time.monotonic", side_effect=itertools.count(0, 0.5)), \
-             patch("custom.mission_6.mission_6.time.sleep"):
-            self.assertTrue(nav.turn_to(-0.5, timeout=60))
+             patch("custom.mission_6.mission_6.time.sleep") as pauses:
+            self.assertTrue(nav.turn_to(-0.3, timeout=60))
         commands = [abs(call.args[2]) for call in mission.cmd_vel.call_args_list]
         self.assertGreater(max(commands), commands[0])
         self.assertLessEqual(max(commands), 0.75 + 1e-9)
+        self.assertTrue(any(call.args[0] >= 0.25 for call in pauses.call_args_list))
         mission.stop.assert_called_once()
 
     def test_turn_rechecks_heading_after_stopping(self):

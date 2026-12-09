@@ -8,9 +8,23 @@ from custom.navigation.nav import GridMap
 from custom.navigation.walk_cmd import send
 
 
+def contact_pose(nav):
+    """벽 쪽 위치 추정이 경계를 벗어나면 정지 후 새 관측으로 재확인한다."""
+    pose = nav.pose()
+    if pose is not None and not nav.grid.free(*nav.grid.to_cell(*pose[:2])):
+        nav.m.stop()
+        nav.settle(1.0)
+        if nav.interrupted is not None and nav.interrupted.is_set():
+            return None
+        previous = pose
+        pose = nav.pose()
+        nav.log(f"[M6] Contact pose recheck after stop: {previous} -> {pose}")
+    return pose if pose is not None and nav.grid.free(*nav.grid.to_cell(*pose[:2])) else None
+
+
 def drive_line(nav, end, heading, speed, timeout=30, stop_distance=0.02, min_correction=0.0, origin=None):
     """센서 자세로 직선과 방향을 유지하며 접촉 구간에서는 일정한 보행 속도를 낸다."""
-    pose = nav.pose()
+    pose = contact_pose(nav)
     if pose is None or not nav.grid.segment_free(*pose[:2], *end):
         nav.log(f"[M6] Contact segment blocked: pose={pose}, end={end}")
         return False
@@ -24,8 +38,8 @@ def drive_line(nav, end, heading, speed, timeout=30, stop_distance=0.02, min_cor
         while time.monotonic() < deadline:
             if nav.interrupted is not None and nav.interrupted.is_set():
                 return False
-            pose = nav.pose()
-            if pose is None or not nav.grid.free(*nav.grid.to_cell(*pose[:2])):
+            pose = contact_pose(nav)
+            if pose is None:
                 nav.log(f"[M6] Contact left safe map: pose={pose}, end={end}")
                 return False
             x, y, yaw = pose
@@ -89,41 +103,89 @@ def recover_wall(nav, ball):
     if not fine.inside(row, col) or fine.clear[row, col] > 1.1:
         return False
     inward = 1 if ball[0] < 9.25 else -1
+    # 공이 접촉 후에도 굴러갈 여유를 확인해 북쪽 구석으로 계속 몰지 않는다.
+    probe_x = ball[0] + inward * 0.8
+    sweep = 1 if fine.segment_free(probe_x, ball[1], probe_x, ball[1] + 2.4) else -1
     line_x = None
     for offset in range(40, -26, -1):
         x = fine.to_world(row, col + inward * offset)[0]
-        if fine.segment_free(x, ball[1] - 0.8, x, ball[1] + 0.9):
+        if fine.segment_free(x, ball[1] - sweep * 0.8, x, ball[1] + sweep * 0.9):
             line_x = x
         elif line_x is not None:
             break
     if line_x is None:
         return False
     # 실제 벽 회수에서 7.4 cm의 벽 쪽 편차가 발생했다. 안전 경계 앞에 여유를 둔다.
-    line_x += inward * 0.10
+    line_x += inward * 0.04
     # 방향을 고정한 몸통의 뒤쪽 폭(약 7 cm)까지 추종 편차를 허용하고 능동적으로 복귀한다.
     fine.blocked &= fine.clear < 0.08
     walker = copy.copy(nav)
     walker.grid = fine
     heading = 0 if inward > 0 else math.pi
-    stance = (line_x, ball[1] - 0.7)
+    stance = (line_x, ball[1] - sweep * 0.7)
     # 벽에서 한 발 떨어진 공은 그 뒤에 설 수 있으므로 더 훑지 않고 정면으로 민다.
     clear_of_wall = inward * (ball[0] - line_x) > 0.12
-    end = (line_x, ball[1] if clear_of_wall else ball[1] + 0.7)
+    end = (line_x, ball[1] if clear_of_wall else ball[1] + sweep * 0.7)
     staging = (line_x + inward * 0.8, stance[1])
     nav.log(f"[M6] Wall recovery: ball={ball}, stance={stance}, end={end}")
     # 벽에서 떨어진 곳에서 먼저 방향을 맞추고, 벽 옆에서는 회전하지 않는다.
     if not nav.go_to(*staging, tol=0.08, timeout=90) or not nav.turn_to(heading, timeout=60):
         return False
-    if not drive_line(walker, stance, heading, 0.4, stop_distance=0.18):
+    if not drive_line(walker, stance, heading, 0.25, stop_distance=0.08):
         return False
-    if not drive_line(walker, end, heading, 0.35, min_correction=0.3, origin=stance):
+    nav.settle(0.5)
+    nav.log(f"[M6] Wall stance settled: {nav.pose()}")
+    if not drive_line(walker, end, heading, 0.35, min_correction=0.25, origin=stance):
         return False
+    nav.settle(0.3)
+    nav.log(f"[M6] Wall sweep settled: {nav.pose()}")
     exit_point = (ball[0] + inward * 1.0, end[1])
     if not drive_line(walker, exit_point, heading, 0.5):
         return False
     # 공이 굴러간 방향을 따라가지 않고 옆으로 떨어져 재관측한다.
-    views = [(ball[0] + inward * 1.3, end[1] + dy) for dy in (2.0, -2.0)]
+    views = [(ball[0] + inward * 1.3, end[1] + sweep * dy) for dy in (2.0, -2.0)]
     view = next((point for point in views if nav.grid.free(*nav.grid.to_cell(*point))), None)
     if view is None or not nav.go_to(*view, tol=0.12, timeout=90):
         return False
-    return nav.turn_to(math.atan2(end[1] - view[1], ball[0] - view[0]), timeout=60)
+    if not nav.turn_to(math.atan2(end[1] - view[1], ball[0] - view[0]), tol_deg=15, timeout=30):
+        nav.log("[M6] Wall recovery complete; continuing visual search from current heading")
+    return nav.interrupted is None or not nav.interrupted.is_set()
+
+
+def recover_wall_kick(nav, ball, kick):
+    """벽과 평행하게 정렬해 기존 학습 접촉을 실험하는 선택 모듈이다."""
+    fine = GridMap(cell=0.02)
+    row, col = fine.to_cell(*ball)
+    if not fine.inside(row, col) or fine.clear[row, col] > 1.1:
+        return False
+    fine.blocked &= fine.clear < 0.18
+    inward = 1 if ball[0] < 9.25 else -1
+    heading = -inward * math.pi / 2
+    # 자유 공간 actor를 시험할 때 벽과 몸 사이의 정지 여유를 확보한다.
+    target = (ball[0] + inward * 0.18, ball[1] + inward * 0.35)
+    staging = (target[0] + inward * 0.8, target[1])
+    if not nav.go_to(*staging, tol=0.08, timeout=90) or not nav.turn_to(heading, timeout=60):
+        return False
+    walker = copy.copy(nav)
+    walker.grid = fine
+    nav.log(f"[M6] Wall learned contact: ball={ball}, target={target}, heading={heading:.3f}")
+    if not drive_line(walker, target, heading, 0.3, stop_distance=0.12):
+        return False
+    nav.settle(0.5)
+    if (not nav.turn_to(heading, timeout=60)
+            or not kick.align(nav, target, heading, position_tolerance=0.03, yaw_tolerance_deg=5)
+            or not kick.execute_aligned(nav, ball)):
+        return False
+    pose = nav.pose()
+    if pose is None:
+        return False
+    exit_point = (ball[0] + inward * 0.9, pose[1])
+    if not drive_line(walker, exit_point, heading, 0.35):
+        return False
+    nav.settle(0.4)
+    views = [(ball[0] + inward * 2.0, ball[1] + dy) for dy in (1.8, -1.8)]
+    view = next((point for point in views if nav.grid.free(*nav.grid.to_cell(*point))), None)
+    if view is None or not nav.go_to(*view, tol=0.12, timeout=90):
+        return False
+    aim = (ball[0] + inward * 0.8, ball[1] - inward)
+    return nav.turn_to(math.atan2(aim[1] - view[1], aim[0] - view[0]), timeout=60)

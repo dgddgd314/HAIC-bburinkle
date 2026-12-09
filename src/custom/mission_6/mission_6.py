@@ -26,7 +26,7 @@ from std_msgs.msg import Empty
 from tf2_ros import TransformException
 
 from custom.mission_6.learned_kick import LearnedKick
-from custom.mission_6.ball_action import WalkingPush, recover_wall
+from custom.mission_6.ball_action import WalkingPush, recover_wall, recover_wall_kick
 from custom.mission_6.ball_vision import locate_ball, locate_keeper
 from custom.navigation.nav import Navigator
 from custom.navigation.walk_cmd import LIMITS, MIN_MOVE, send
@@ -80,6 +80,7 @@ class BallNavigator(Navigator):
                                  f"stopped={math.degrees(stopped[2]):.1f}")
                     continue
                 now = time.monotonic()
+                pulse_seconds = 0.12
                 progress = (None if progress_yaw is None else
                             math.atan2(math.sin(yaw - progress_yaw), math.cos(yaw - progress_yaw)))
                 if progress is None or abs(progress) > math.radians(3):
@@ -87,12 +88,13 @@ class BallNavigator(Navigator):
                 elif now - progress_at > 4:
                     turn_floor = min(MIN_MOVE[2] + 0.4, LIMITS[2][1], turn_floor + 0.2)
                     progress_at = now
+                    pulse_seconds = 0.30
                     self.log(f"[M6] Turn recovery: yaw={math.degrees(yaw):.1f}, "
                              f"target={math.degrees(yaw_goal):.1f}, minimum={turn_floor:.2f}")
                 speed = max(turn_floor, min(self.w_max, self.W_ICP, 1.5 * abs(error)))
                 send(self.m, 0.0, 0.0, math.copysign(speed, error))
                 if abs(error) < math.radians(25):
-                    time.sleep(0.12)
+                    time.sleep(pulse_seconds)
                     self.settle(0.45)
                 else:
                     time.sleep(0.05)
@@ -193,6 +195,10 @@ class Mission6(Mission):
         """Select the contact strategy and subscribe to synchronized RGB-D observations."""
         super().__init__()
         self.push = WalkingPush()
+        self.wall_kick = None
+        self.wall_mode = os.environ.get("M6_WALL_ACTION", "walk")
+        if self.wall_mode not in ("walk", "kick"):
+            raise ValueError("M6_WALL_ACTION must be walk or kick")
         mode = os.environ.get("M6_FINISHER", "push")
         if mode not in ("push", "kick"):
             raise ValueError("M6_FINISHER must be push or kick")
@@ -390,7 +396,8 @@ class Mission6(Mission):
             action, direction = contact_plan(ball, self.push, self.finisher, lane)
             stance = approach(nav, ball, direction, action.stance_distance)
             if stance is None:
-                if recovery_attempts < 3 and ball[1] > 3.2:
+                # 벽을 따라 굴러간 공도 반대 방향으로 다시 회수할 여유를 준다.
+                if recovery_attempts < 6 and ball[1] > 3.2:
                     recovery_attempts += 1
                     inward = 1 if ball[0] < GOAL[0] else -1
                     view = (ball[0] + 2.1 * inward, ball[1])
@@ -400,7 +407,13 @@ class Mission6(Mission):
                         updated = self.observe()
                         if updated is not None:
                             ball = updated
-                    if recover_wall(nav, ball):
+                    if self.wall_mode == "kick":
+                        if self.wall_kick is None:
+                            self.wall_kick = LearnedKick(self)
+                        recovered = recover_wall_kick(nav, ball, self.wall_kick)
+                    else:
+                        recovered = recover_wall(nav, ball)
+                    if recovered:
                         nav.settle(0.3)
                         ball = self.search(nav, scan_here=True)
                         continue

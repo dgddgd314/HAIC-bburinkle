@@ -70,8 +70,10 @@ class LearnedKick:
         msg.position = np.asarray(positions, dtype=float).tolist()
         self.command.publish(msg)
 
-    def align(self, nav, target, yaw):
-        """공에 가까워진 뒤 방향을 유지하며 발차기 위치 오차를 줄인다."""
+    def align(self, nav, target, yaw, position_tolerance=.025, yaw_tolerance_deg=2):
+        """짧은 보정 후 실제 정지 상태를 확인해 발차기 위치와 방향을 맞춘다."""
+        if not self.wait_still(nav):
+            return False
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline and not nav.interrupted.is_set():
             pose = nav.pose()
@@ -79,21 +81,26 @@ class LearnedKick:
                 return False
             dx, dy = target[0]-pose[0], target[1]-pose[1]
             angle = math.atan2(math.sin(yaw-pose[2]), math.cos(yaw-pose[2]))
-            if math.hypot(dx, dy) < .025 and abs(angle) < math.radians(2):
+            if math.hypot(dx, dy) < position_tolerance and abs(angle) < math.radians(yaw_tolerance_deg):
                 self.m.stop()
                 self.m.log(f'[M6] Kick aligned: error={math.hypot(dx,dy):.3f} m, yaw_error={math.degrees(angle):.2f} deg')
                 return True
-            c, s = math.cos(pose[2]), math.sin(pose[2])
-            errors = np.array([c*dx+s*dy, -s*dx+c*dy])
-            velocity = np.where(np.abs(errors) > .015,
-                                np.sign(errors)*np.clip(.8*np.abs(errors), .08, .12), 0)
-            # v3의 팀 보행 정책은 축마다 속도 단위와 최소 구동 속도가 다르다.
-            velocity = np.sign(velocity) * np.maximum(np.abs(velocity), MIN_MOVE[:2])
-            turn = 0.0
-            if abs(angle) >= math.radians(2):
-                turn = math.copysign(max(MIN_MOVE[2], min(1.5 * abs(angle), .3)), angle)
-            send(self.m, *velocity, turn)
-            time.sleep(.03)
+            if abs(angle) > math.radians(25):
+                if not nav.turn_to(yaw, tol_deg=yaw_tolerance_deg, timeout=20):
+                    return False
+            elif abs(angle) >= math.radians(yaw_tolerance_deg):
+                send(self.m, 0.0, 0.0, math.copysign(MIN_MOVE[2], angle))
+                time.sleep(.12)
+            else:
+                c, s = math.cos(pose[2]), math.sin(pose[2])
+                errors = np.array([c*dx+s*dy, -s*dx+c*dy])
+                velocity = np.where(np.abs(errors) > position_tolerance / 2,
+                                    np.sign(errors) * MIN_MOVE[:2], 0)
+                send(self.m, *velocity, 0.0)
+                time.sleep(.12)
+            self.m.stop()
+            if not self.wait_still(nav):
+                return False
         self.m.stop()
         self.m.log(f'[M6] Kick alignment timed out: target={target}, yaw={yaw:.3f}, pose={nav.pose()}')
         return False
@@ -132,7 +139,13 @@ class LearnedKick:
             return False
         if not nav.turn_to(yaw, tol_deg=3, timeout=60):
             return False
-        if not self.align(nav, target, yaw) or not self.wait_still(nav):
+        if not self.align(nav, target, yaw):
+            return False
+        return self.execute_aligned(nav, ball)
+
+    def execute_aligned(self, nav, ball):
+        """이미 준비된 발 위치에서 학습한 접촉 동작과 보행 복귀를 실행한다."""
+        if not self.wait_still(nav):
             return False
         try:
             pelvis = self.m._tf().lookup_transform('map', 'pelvis', Time()).transform.rotation
