@@ -282,7 +282,7 @@ class Mission6(Mission):
     def wait_for_keeper(self, nav, ball, direction):
         """보행 여유를 확보하고 센서 위상으로 공 또는 로봇의 골키퍼 통과 시각을 맞춘다."""
         # 정지 끝점이 앞당겨져도 한 발을 내디딜 거리를 남긴다.
-        gap = max(0.7, (3.2 - ball[1] - PUSH_FOOT_OFFSET * direction[0]) / -direction[1])
+        gap = max(1.2, (4.1 - ball[1] - PUSH_FOOT_OFFSET * direction[0]) / -direction[1])
         stage = (ball[0] - gap * direction[0] - PUSH_FOOT_OFFSET * direction[1],
                  ball[1] - gap * direction[1] + PUSH_FOOT_OFFSET * direction[0])
         if not nav.go_to(*stage, tol=0.08, timeout=90):
@@ -309,9 +309,9 @@ class Mission6(Mission):
             self.log("[M6] Keeper motion amplitude too small")
             return False
         period = KEEPER_PERIOD
-        # Measured staged contact latency and rolling speed; distance changes arrival time.
+        # 조기 제동한 보행의 접촉 지연과 공 전진 속도를 반영한다(별도 접촉 기록으로 진단).
         crossing_distance = max(0.0, (ball[1] - 2.4) / -direction[1])
-        delay = 0.9 + (1.3 - math.sqrt(max(0.0, 1.3 ** 2 - 0.8 * crossing_distance))) / 0.4
+        delay = 1.7 + crossing_distance / 1.1
         if ball[1] < 2.9:
             # 공이 이미 골키퍼 뒤라면 로봇이 통로를 지나는 시각을 맞춘다.
             delay = 0.4 + max(0.0, (stage[1] - 2.4) / -direction[1]) / 0.8

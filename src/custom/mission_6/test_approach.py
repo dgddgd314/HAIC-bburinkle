@@ -24,7 +24,7 @@ class ApproachTests(unittest.TestCase):
             stage = nav.go_to.call_args.args
             with patch("custom.mission_6.ball_action.drive_line", return_value=True) as drive:
                 WalkingPush().cross(nav, (8.0, y), (0.0, -1.0))
-            end = drive.call_args.args[1]
+            end = drive.call_args_list[0].args[1]
             self.assertGreaterEqual(stage[1] - end[1], 0.25 - 1e-9)
 
     def test_north_close_stance_keeps_posture_room_or_requests_recovery(self):

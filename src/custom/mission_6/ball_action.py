@@ -93,12 +93,12 @@ class WalkingPush:
 
     def cross(self, nav, ball, direction):
         """정지 관성 여유를 남기며 골키퍼 통로를 통과할 접촉 속도를 유지한다."""
-        # 정지 명령 뒤에도 몸이 전진하므로 공에 닿는 범위에서 최대 30 cm 먼저 멈춘다.
-        stop_y = max(3.35, min(3.65, ball[1] + 0.35))
+        # 보행 입력의 점진 감속과 정지 후 이동을 포함해 골키퍼보다 앞에서 제동한다.
+        stop_y = max(3.8, ball[1] + 0.3)
         gap = max(0.0, (stop_y - ball[1] - PUSH_FOOT_OFFSET * direction[0]) / -direction[1]) if ball[1] >= 2.9 else 0.0
         end = (ball[0] - gap * direction[0] - PUSH_FOOT_OFFSET * direction[1],
                ball[1] - gap * direction[1] + PUSH_FOOT_OFFSET * direction[0])
-        completed = drive_line(nav, end, math.atan2(direction[1], direction[0]), 0.8)
+        completed = drive_line(nav, end, math.atan2(direction[1], direction[0]), 1.0)
         nav.log(f"[M6] Keeper contact stopped: target={end}, pose={nav.pose()}, completed={completed}")
         return completed
 

@@ -166,13 +166,11 @@ class ContactTests(unittest.TestCase):
         for y in (3.0, 3.2, 3.37, 3.5):
             with patch('custom.mission_6.ball_action.drive_line', return_value=True) as drive:
                 WalkingPush().cross(Mock(), (8.0, y), (0.0, -1.0))
-                end = drive.call_args.args[1]
-                self.assertGreaterEqual(end[1], 3.35 - 1e-9)
-                self.assertLessEqual(end[1], y + 0.4)
+                end = drive.call_args_list[0].args[1]
+                self.assertGreaterEqual(end[1], 3.8 - 1e-9)
+                self.assertLessEqual(end[1], y + 0.8)
                 self.assertGreaterEqual(end[0] - 8.0, 0.08)
                 self.assertLessEqual(end[0] - 8.0, 0.16)
-                if y >= 3.37:
-                    self.assertGreaterEqual(end[1], 3.65 - 1e-9)
 
     def test_contact_keeps_speed_until_the_endpoint(self):
         """공을 치기 직전에도 지정 속도를 유지하고 끝점을 지나면 정지한다."""
