@@ -103,7 +103,7 @@ class WalkingPush:
         return completed
 
 
-def escape_wall_boundary(nav, inward, heading):
+def escape_wall_boundary(nav, inward, heading, axis=0):
     """벽 기준선에서 한 셀 벗어난 경우에만 방향을 유지해 경기장 안쪽으로 탈출한다."""
     pose = nav.pose()
     if pose is None:
@@ -115,7 +115,9 @@ def escape_wall_boundary(nav, inward, heading):
     if (not nav.grid.inside(row, col) or nav.grid.clear[row, col] < 0.05
             or abs(angle) > math.radians(15)):
         return False
-    end = (pose[0] + inward * 0.35, pose[1])
+    end = list(pose[:2])
+    end[axis] += inward * 0.35
+    end = tuple(end)
     er, ec = nav.grid.to_cell(*end)
     if not nav.grid.inside(er, ec) or nav.grid.clear[er, ec] < 0.3:
         return False
@@ -144,8 +146,8 @@ def recover_north_wall(nav, ball, fine):
             break
     if line_y is None:
         return False
-    # 북향 후진 정지 뒤 8 cm 더 밀렸으므로 벽 기준선에서 12 cm 안쪽에 둔다.
-    line_y -= 0.12
+    # 정지·옆걸음 뒤 밀림을 고려해 벽 여유를 두고, 공 뒤 30 cm보다 멀리 들어가지 않는다.
+    line_y = min(line_y - 0.12, ball[1] + 0.30)
     sweep = 1 if ball[0] < 9.25 else -1
     stance = None
     for gap in (0.7, 0.5, 0.35):
@@ -167,11 +169,16 @@ def recover_north_wall(nav, ball, fine):
     if not drive_line(walker, stance, heading, 0.25, stop_distance=0.08):
         return False
     nav.settle(0.5)
+    nav.log(f"[M6] North wall stance settled: {nav.pose()}")
     if not drive_line(walker, end, heading, 0.35, min_correction=0.25, origin=stance):
-        return False
+        if not escape_wall_boundary(walker, -1, heading, axis=1):
+            return False
     nav.settle(0.3)
+    nav.log(f"[M6] North wall sweep settled: {nav.pose()}")
     if not drive_line(walker, (end[0], ball[1] - 1.0), heading, 0.5):
-        return False
+        if (not escape_wall_boundary(walker, -1, heading, axis=1)
+                or not drive_line(walker, (end[0], ball[1] - 1.0), heading, 0.5)):
+            return False
     views = [(ball[0] + sign * 2.0, ball[1] - 1.3) for sign in (sweep, -sweep)]
     view = next((p for p in views if nav.grid.free(*nav.grid.to_cell(*p))), None)
     if view is None or not nav.go_to(*view, tol=0.12, timeout=90):

@@ -9,6 +9,18 @@ from custom.navigation.nav import GridMap, Navigator
 
 
 class ContactTests(unittest.TestCase):
+    def test_north_boundary_escape_moves_only_south_without_turning(self):
+        """북쪽 경계 직후에는 벽 평행 보행을 반복하지 않고 남쪽 안쪽으로만 복귀한다."""
+        grid = GridMap(cell=0.02)
+        grid.blocked &= grid.clear < 0.12
+        nav = Mock(grid=grid, interrupted=None)
+        nav.pose.side_effect = [(8.75, 10.345, -math.pi / 2), (8.75, 9.995, -math.pi / 2)]
+        with patch('custom.mission_6.ball_action.drive_line', return_value=True) as drive:
+            self.assertTrue(escape_wall_boundary(nav, -1, -math.pi / 2, axis=1))
+        self.assertEqual(drive.call_args.args[1][0], 8.75)
+        self.assertLess(drive.call_args.args[1][1], 10.345)
+        self.assertEqual(drive.call_args.args[2], -math.pi / 2)
+
     def test_recovered_wall_pose_needs_no_extra_escape_command(self):
         """실패 직후 새 위치가 원래 경계 안으로 갱신되면 추가 탈출 보행을 생략한다."""
         grid = GridMap(cell=0.02)
@@ -75,8 +87,9 @@ class ContactTests(unittest.TestCase):
             self.assertEqual(turn.call_args_list[0].args[0], -math.pi / 2)
             stance = drive.call_args_list[0].args[1]
             self.assertGreater(stance[1], ball[1])
-            # 정지 후 관측된 8 cm 북쪽 밀림에도 회수 지도 12 cm 경계 안에 남긴다.
-            self.assertGreaterEqual(grid.clear[grid.to_cell(*stance)], 0.20)
+            # 접근과 옆걸음 뒤의 밀림을 포함해 벽보다 공 가까이에서 준비한다.
+            self.assertGreaterEqual(grid.clear[grid.to_cell(*stance)], 0.30)
+            self.assertLessEqual(stance[1] - ball[1], 0.30 + 1e-9)
             self.assertGreaterEqual(grid.clear[grid.to_cell(*go.call_args_list[0].args)], 0.55)
             self.assertLess(drive.call_args_list[2].args[1][1], ball[1])
 
