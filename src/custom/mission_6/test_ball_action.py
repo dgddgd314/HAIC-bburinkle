@@ -75,7 +75,8 @@ class ContactTests(unittest.TestCase):
             self.assertEqual(turn.call_args_list[0].args[0], -math.pi / 2)
             stance = drive.call_args_list[0].args[1]
             self.assertGreater(stance[1], ball[1])
-            self.assertGreaterEqual(grid.clear[grid.to_cell(*stance)], 0.12)
+            # 정지 후 관측된 8 cm 북쪽 밀림에도 회수 지도 12 cm 경계 안에 남긴다.
+            self.assertGreaterEqual(grid.clear[grid.to_cell(*stance)], 0.20)
             self.assertGreaterEqual(grid.clear[grid.to_cell(*go.call_args_list[0].args)], 0.55)
             self.assertLess(drive.call_args_list[2].args[1][1], ball[1])
 

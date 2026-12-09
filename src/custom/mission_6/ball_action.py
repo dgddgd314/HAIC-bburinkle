@@ -144,7 +144,8 @@ def recover_north_wall(nav, ball, fine):
             break
     if line_y is None:
         return False
-    line_y -= 0.04
+    # 북향 후진 정지 뒤 8 cm 더 밀렸으므로 벽 기준선에서 12 cm 안쪽에 둔다.
+    line_y -= 0.12
     sweep = 1 if ball[0] < 9.25 else -1
     stance = None
     for gap in (0.7, 0.5, 0.35):
