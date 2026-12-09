@@ -10,10 +10,36 @@ from unittest.mock import Mock, patch
 from custom.mission_6.mission_6 import BallNavigator, Mission6, approach, camera_pitch_correction, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
 from custom.mission_6.ball_vision import locate_ball
 from custom.mission_6.learned_kick import LearnedKick
+from custom.mission_6.ball_action import WalkingPush
 from custom.navigation.nav import GridMap, Navigator
 
 
 class ApproachTests(unittest.TestCase):
+    def test_keeper_stage_leaves_a_step_before_the_early_contact_stop(self):
+        """조기 정지 끝점에 이미 도착한 채 시작하지 않도록 보행 준비 거리를 둔다."""
+        for y in (2.9, 3.17, 3.37, 3.49):
+            nav = Mock()
+            nav.go_to.return_value = False
+            Mission6.wait_for_keeper(Mock(), nav, (8.0, y), (0.0, -1.0))
+            stage = nav.go_to.call_args.args
+            with patch("custom.mission_6.ball_action.drive_line", return_value=True) as drive:
+                WalkingPush().cross(nav, (8.0, y), (0.0, -1.0))
+            end = drive.call_args.args[1]
+            self.assertGreaterEqual(stage[1] - end[1], 0.25 - 1e-9)
+
+    def test_north_close_stance_keeps_posture_room_or_requests_recovery(self):
+        """북쪽 공의 짧은 접근에서도 자세 보정 여유가 없는 지점은 선택하지 않는다."""
+        nav = Mock(grid=GridMap())
+        nav.pose.return_value = (7.38, 6.77, 0.0)
+        nav.follow.return_value = True
+        nav.turn_to.return_value = True
+        stance = approach(nav, (7.4423, 9.3093), (0.487077, -0.873359), 2.1)
+        if stance is None:
+            nav.follow.assert_not_called()
+        else:
+            row, col = nav.grid.to_cell(*stance)
+            self.assertGreaterEqual(nav.grid.clear[row, col], 0.55)
+
     def test_kick_alignment_measures_stopped_pose_before_accepting_target(self):
         """이동 중 목표에 들어와도 실제 정지 후 밀린 위치를 다시 보정한다."""
         kick = LearnedKick.__new__(LearnedKick)

@@ -7,6 +7,11 @@ import time
 from custom.navigation.nav import GridMap
 from custom.navigation.walk_cmd import send
 
+# 골대 앞에서는 공을 두 발 사이보다 오른발 중심 가까이에 두어 옆면 접촉을 줄인다.
+PUSH_FOOT_OFFSET = 0.10
+# 정지·방향 보정 후에도 경로로 복귀할 수 있게 준비 지점에 벽 여유를 남긴다.
+STANCE_WALL_CLEARANCE = 0.55
+
 
 def contact_pose(nav):
     """벽 쪽 위치 추정이 경계를 벗어나면 정지 후 새 관측으로 재확인한다."""
@@ -76,6 +81,7 @@ class WalkingPush:
             return False
         if nav.interrupted is not None and nav.interrupted.is_set():
             return False
+        nav.log(f"[M6] Advance segment: start={start}, end={end}")
         return nav.follow([start, end], tol=0.08, timeout=120)
 
     def setup(self, nav, ball, direction):
@@ -86,12 +92,44 @@ class WalkingPush:
         return drive_line(nav, end, math.atan2(direction[1], direction[0]), 0.4)
 
     def cross(self, nav, ball, direction):
-        """발 앞에서 감속하지 않고 골키퍼 통로를 통과할 접촉 속도를 유지한다."""
-        # 공은 보내되 로봇 발이 골키퍼 왕복 구역에 남지 않도록 접촉 끝점을 제한한다.
-        gap = max(0.0, (3.35 - ball[1] - 0.04 * direction[0]) / -direction[1]) if ball[1] >= 2.9 else 0.0
-        end = (ball[0] - gap * direction[0] - 0.04 * direction[1],
-               ball[1] - gap * direction[1] + 0.04 * direction[0])
-        return drive_line(nav, end, math.atan2(direction[1], direction[0]), 0.8)
+        """정지 관성 여유를 남기며 골키퍼 통로를 통과할 접촉 속도를 유지한다."""
+        # 정지 명령 뒤에도 몸이 전진하므로 공에 닿는 범위에서 최대 30 cm 먼저 멈춘다.
+        stop_y = max(3.35, min(3.65, ball[1] + 0.35))
+        gap = max(0.0, (stop_y - ball[1] - PUSH_FOOT_OFFSET * direction[0]) / -direction[1]) if ball[1] >= 2.9 else 0.0
+        end = (ball[0] - gap * direction[0] - PUSH_FOOT_OFFSET * direction[1],
+               ball[1] - gap * direction[1] + PUSH_FOOT_OFFSET * direction[0])
+        completed = drive_line(nav, end, math.atan2(direction[1], direction[0]), 0.8)
+        nav.log(f"[M6] Keeper contact stopped: target={end}, pose={nav.pose()}, completed={completed}")
+        return completed
+
+
+def escape_wall_boundary(nav, inward, heading):
+    """벽 기준선에서 한 셀 벗어난 경우에만 방향을 유지해 경기장 안쪽으로 탈출한다."""
+    pose = nav.pose()
+    if pose is None:
+        return False
+    if nav.grid.free(*nav.grid.to_cell(*pose[:2])):
+        return True
+    row, col = nav.grid.to_cell(*pose[:2])
+    angle = math.atan2(math.sin(heading - pose[2]), math.cos(heading - pose[2]))
+    if (not nav.grid.inside(row, col) or nav.grid.clear[row, col] < 0.05
+            or abs(angle) > math.radians(15)):
+        return False
+    end = (pose[0] + inward * 0.35, pose[1])
+    er, ec = nav.grid.to_cell(*end)
+    if not nav.grid.inside(er, ec) or nav.grid.clear[er, ec] < 0.3:
+        return False
+    escape = copy.copy(nav)
+    escape.grid = copy.copy(nav.grid)
+    escape.grid.blocked = nav.grid.blocked & (nav.grid.clear < 0.05)
+    if not escape.grid.segment_free(*pose[:2], *end):
+        return False
+    nav.log(f"[M6] Wall boundary escape inward: pose={pose}, end={end}")
+    if not drive_line(escape, end, heading, 0.35, timeout=12):
+        return False
+    nav.settle(0.5)
+    pose = nav.pose()
+    return pose is not None and nav.grid.free(*nav.grid.to_cell(*pose[:2]))
 
 
 def recover_wall(nav, ball):
@@ -122,11 +160,21 @@ def recover_wall(nav, ball):
     walker = copy.copy(nav)
     walker.grid = fine
     heading = 0 if inward > 0 else math.pi
-    stance = (line_x, ball[1] - sweep * 0.7)
+    # 옆 벽을 향해 정렬하는 준비 지점은 수직 벽에서도 팔·보행 여유를 확보한다.
+    stance = None
+    for gap in (0.7, 0.5, 0.35):
+        candidate = (line_x, ball[1] - sweep * gap)
+        staging = (line_x + inward * 0.8, candidate[1])
+        sr, sc = fine.to_cell(*staging)
+        if fine.inside(sr, sc) and fine.clear[sr, sc] >= STANCE_WALL_CLEARANCE:
+            stance = candidate
+            break
+    if stance is None:
+        nav.log(f"[M6] Wall preparation has no corner clearance: ball={ball}")
+        return False
     # 벽에서 한 발 떨어진 공은 그 뒤에 설 수 있으므로 더 훑지 않고 정면으로 민다.
     clear_of_wall = inward * (ball[0] - line_x) > 0.12
     end = (line_x, ball[1] if clear_of_wall else ball[1] + sweep * 0.7)
-    staging = (line_x + inward * 0.8, stance[1])
     nav.log(f"[M6] Wall recovery: ball={ball}, stance={stance}, end={end}")
     # 벽에서 떨어진 곳에서 먼저 방향을 맞추고, 벽 옆에서는 회전하지 않는다.
     if not nav.go_to(*staging, tol=0.08, timeout=90) or not nav.turn_to(heading, timeout=60):
@@ -136,12 +184,15 @@ def recover_wall(nav, ball):
     nav.settle(0.5)
     nav.log(f"[M6] Wall stance settled: {nav.pose()}")
     if not drive_line(walker, end, heading, 0.35, min_correction=0.25, origin=stance):
-        return False
+        if not escape_wall_boundary(walker, inward, heading):
+            return False
     nav.settle(0.3)
     nav.log(f"[M6] Wall sweep settled: {nav.pose()}")
     exit_point = (ball[0] + inward * 1.0, end[1])
     if not drive_line(walker, exit_point, heading, 0.5):
-        return False
+        if (not escape_wall_boundary(walker, inward, heading)
+                or not drive_line(walker, exit_point, heading, 0.5)):
+            return False
     # 공이 굴러간 방향을 따라가지 않고 옆으로 떨어져 재관측한다.
     views = [(ball[0] + inward * 1.3, end[1] + sweep * dy) for dy in (2.0, -2.0)]
     view = next((point for point in views if nav.grid.free(*nav.grid.to_cell(*point))), None)

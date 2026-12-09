@@ -4,11 +4,64 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from custom.mission_6.ball_action import WalkingPush, drive_line, recover_wall, recover_wall_kick
+from custom.mission_6.ball_action import WalkingPush, drive_line, escape_wall_boundary, recover_wall, recover_wall_kick
 from custom.navigation.nav import GridMap, Navigator
 
 
 class ContactTests(unittest.TestCase):
+    def test_recovered_wall_pose_needs_no_extra_escape_command(self):
+        """실패 직후 새 위치가 원래 경계 안으로 갱신되면 추가 탈출 보행을 생략한다."""
+        grid = GridMap(cell=0.02)
+        grid.blocked &= grid.clear < 0.08
+        nav = Mock(grid=grid, interrupted=None)
+        nav.pose.return_value = (5.66, 9.04, 0)
+        with patch("custom.mission_6.ball_action.drive_line") as drive:
+            self.assertTrue(escape_wall_boundary(nav, 1, 0))
+        drive.assert_not_called()
+
+    def test_wall_boundary_escape_moves_only_inward_and_preserves_the_tracking_grid(self):
+        """경계 한 셀 밖에서는 안쪽 탈출만 허용하고 원래 추종 경계를 넓히지 않는다."""
+        grid = GridMap(cell=0.02)
+        grid.blocked &= grid.clear < 0.08
+        nav = Mock(grid=grid, interrupted=None)
+        start = (5.614, 9.044, 0)
+        nav.pose.side_effect = [start, (5.964, 9.044, 0)]
+        with patch("custom.mission_6.ball_action.drive_line", return_value=True) as drive:
+            self.assertTrue(escape_wall_boundary(nav, 1, 0))
+        escaped_nav, end = drive.call_args.args[:2]
+        self.assertGreater(end[0], start[0])
+        self.assertEqual(end[1], start[1])
+        self.assertTrue(escaped_nav.grid.segment_free(*start[:2], *end))
+        self.assertFalse(grid.free(*grid.to_cell(*start[:2])))
+
+    def test_wall_boundary_escape_rejects_deeper_or_misaligned_poses(self):
+        """벽 안쪽으로 더 벗어났거나 방향이 틀어졌으면 탈출 보행도 보내지 않는다."""
+        grid = GridMap(cell=0.02)
+        grid.blocked &= grid.clear < 0.08
+        for pose in ((5.58, 9.04, 0), (5.614, 9.04, math.pi / 2)):
+            nav = Mock(grid=grid, interrupted=None)
+            nav.pose.return_value = pose
+            with patch("custom.mission_6.ball_action.drive_line") as drive:
+                self.assertFalse(escape_wall_boundary(nav, 1, 0))
+            drive.assert_not_called()
+
+    def test_north_corner_preparation_leaves_room_for_turning_and_walking(self):
+        """구석에서 회수 준비 간격을 줄여 위 벽과 몸 사이에 여유를 남긴다."""
+        fine = GridMap(cell=0.02)
+        for ball in ((5.84, 9.46), (7.456, 9.498)):
+            nav = Navigator(Mock())
+            with patch.object(nav, "go_to", return_value=True) as go, \
+                 patch.object(nav, "turn_to", return_value=True), \
+                 patch.object(nav, "settle"), \
+                 patch("custom.mission_6.ball_action.drive_line", return_value=True) as drive:
+                self.assertTrue(recover_wall(nav, ball))
+            staging = go.call_args_list[0].args
+            r, c = fine.to_cell(*staging)
+            self.assertGreaterEqual(fine.clear[r, c], 0.55)
+            stance = drive.call_args_list[0].args[1]
+            self.assertGreater(stance[1], ball[1])
+            self.assertLess(stance[1] - ball[1], 0.7)
+
     def test_wall_recovery_reverses_before_the_north_corner(self):
         """북쪽에 공의 굴림 여유가 없으면 남쪽으로 훑어 구석에 몰지 않는다."""
         nav = Navigator(Mock())
@@ -115,6 +168,11 @@ class ContactTests(unittest.TestCase):
                 WalkingPush().cross(Mock(), (8.0, y), (0.0, -1.0))
                 end = drive.call_args.args[1]
                 self.assertGreaterEqual(end[1], 3.35 - 1e-9)
+                self.assertLessEqual(end[1], y + 0.4)
+                self.assertGreaterEqual(end[0] - 8.0, 0.08)
+                self.assertLessEqual(end[0] - 8.0, 0.16)
+                if y >= 3.37:
+                    self.assertGreaterEqual(end[1], 3.65 - 1e-9)
 
     def test_contact_keeps_speed_until_the_endpoint(self):
         """공을 치기 직전에도 지정 속도를 유지하고 끝점을 지나면 정지한다."""

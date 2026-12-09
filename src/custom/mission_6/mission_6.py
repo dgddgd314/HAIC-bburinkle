@@ -26,7 +26,7 @@ from std_msgs.msg import Empty
 from tf2_ros import TransformException
 
 from custom.mission_6.learned_kick import LearnedKick
-from custom.mission_6.ball_action import WalkingPush, recover_wall, recover_wall_kick
+from custom.mission_6.ball_action import PUSH_FOOT_OFFSET, STANCE_WALL_CLEARANCE, WalkingPush, recover_wall, recover_wall_kick
 from custom.mission_6.ball_vision import locate_ball, locate_keeper
 from custom.navigation.nav import Navigator
 from custom.navigation.walk_cmd import LIMITS, MIN_MOVE, send
@@ -137,7 +137,7 @@ def inside_goal(ball):
 
 
 def approach(nav, ball, direction, distance):
-    """Reach a ball-free approach stance with room for the stopping tolerance."""
+    """공을 피해 정지 오차와 방향 보정 여유가 있는 준비 지점으로 이동한다."""
     grid = copy.copy(nav.grid)
     grid.blocked = grid.blocked.copy()
     row, col = grid.to_cell(*ball)
@@ -152,7 +152,9 @@ def approach(nav, ball, direction, distance):
         # 정지 오차 0.12m 안의 위치도 안전해야 다음 접근에서 막힌 셀에 갇히지 않는다.
         lo = grid.to_cell(stance[0] - 0.12, stance[1] - 0.12)
         hi = grid.to_cell(stance[0] + 0.12, stance[1] + 0.12)
+        sr, sc = grid.to_cell(*stance)
         if (not grid.inside(*lo) or not grid.inside(*hi)
+                or grid.clear[sr, sc] < STANCE_WALL_CLEARANCE
                 or grid.blocked[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1].any()
                 or not nav.grid.segment_free(*stance, *ball)):
             continue
@@ -278,10 +280,11 @@ class Mission6(Mission):
         return None
 
     def wait_for_keeper(self, nav, ball, direction):
-        """공식 주기와 센서에서 구한 위상으로 공 또는 로봇의 골키퍼 통과 시각을 맞춘다."""
-        gap = max(0.5, (3.2 - ball[1] - 0.04 * direction[0]) / -direction[1])
-        stage = (ball[0] - gap * direction[0] - 0.04 * direction[1],
-                 ball[1] - gap * direction[1] + 0.04 * direction[0])
+        """보행 여유를 확보하고 센서 위상으로 공 또는 로봇의 골키퍼 통과 시각을 맞춘다."""
+        # 정지 끝점이 앞당겨져도 한 발을 내디딜 거리를 남긴다.
+        gap = max(0.7, (3.2 - ball[1] - PUSH_FOOT_OFFSET * direction[0]) / -direction[1])
+        stage = (ball[0] - gap * direction[0] - PUSH_FOOT_OFFSET * direction[1],
+                 ball[1] - gap * direction[1] + PUSH_FOOT_OFFSET * direction[0])
         if not nav.go_to(*stage, tol=0.08, timeout=90):
             return False
         if not nav.turn_to(math.atan2(direction[1], direction[0]), timeout=60):
