@@ -38,3 +38,4 @@ walking:
 #   kick: models/my_kick.onnx
 policies:
   jump: jump/models/haic_jump/policy.onnx   # mission 3 (Lab 6 jump, HAIC-matched training)
+  kick: models/kick_speed_v5b_2000.npz      # mission 6 (mjlab, v5b 2000 it: target ball speed input)
