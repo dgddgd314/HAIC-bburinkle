@@ -28,6 +28,7 @@ from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E4
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import send  # noqa: E402
 from custom.mission_6.field_vision import FieldVision, GOAL_BOX  # noqa: E402
+from custom.mission_6.stance_turn import turn_to_stopped
 from custom.mission_6.kick import Kick, t_cross  # noqa: E402
 
 GOAL = (9.25, 1.4)
@@ -271,9 +272,13 @@ class Mission6(Mission):
                 return None
             ax = self.kick.aim_x(ball, p[2])
             if not aim_ok(ball, ax):
-                self.nav.turn_to(yaw, tol_deg=YAW_TOL)
-                self.nav.settle(0.3)
+                # A moving heading can be 20 degrees off by the time the feet stop.
+                turn_to_stopped(self.nav, yaw, tol_deg=YAW_TOL)
                 p = self.nav.pose()
+                if p is None:
+                    return None
+                if not aim_ok(ball, self.kick.aim_x(ball, p[2])):
+                    continue
             tx, ty = self.kick.stance_for_yaw(ball, p[2])
             self.nav.stop_at(tx, ty, tol=POS_TOL, tries=2, rest=0.4)
             self.nav.settle(0.3)
