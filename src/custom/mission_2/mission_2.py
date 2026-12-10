@@ -84,19 +84,20 @@ class Mission2(Mission):
 
         gx, gy = goal_for(slot)
         self.log(f"[mission 2] {color} cone is {slot} -> go to ({gx:.2f}, {gy:.2f})")
-        for attempt in range(3):
-            if not self.nav.go_to(gx, gy, tol=GOAL_TOL, timeout=120.0, final_yaw=math.radians(90)):
-                break
-            self.nav.stop_at(gx, gy)
-            p = self.nav.pose()
-            if p is None:
-                break
-            d = max(abs(gx - p[0]), abs(gy - p[1]))
-            self.log(f"[mission 2] attempt {attempt + 1}: at ({p[0]:.2f}, {p[1]:.2f}), "
-                     f"box error {d:.2f} m, {time.monotonic() - t0:.0f} s")
-            if d <= RETRY_TOL:
-                break
+        # Brake and turn clear of the cone. Follow the final short, straight approach
+        # with the same slow step-and-settle feedback used for navigation stop drift.
+        staging = (gx, gy - 0.65)
+        if not self.nav.go_to(*staging, tol=0.15, timeout=120.0, final_yaw=math.pi / 2):
+            return MissionResult(self.MISSION, status=FAIL, detail="Cone approach point unreachable")
+        self.nav.settle(0.6)
+        p = self.nav.pose()
+        if p is None or math.dist(p[:2], staging) > 0.5:
+            return MissionResult(self.MISSION, status=FAIL, detail="Cone approach pose lost")
+        distance = self.nav.stop_at(gx, gy, tol=GOAL_TOL, tries=5)
+        self.log(f"[mission 2] settled {distance:.2f} m from target after {time.monotonic() - t0:.0f} s")
         self.stop()
+        if distance > RETRY_TOL:
+            return MissionResult(self.MISSION, status=FAIL, detail=f"Cone stop error {distance:.2f} m")
         return self.result()
 
 
