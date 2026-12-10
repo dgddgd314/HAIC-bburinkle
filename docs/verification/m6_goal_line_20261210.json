@@ -1,0 +1,1412 @@
+[
+  {
+    "stage": "control",
+    "index": 9,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T17:40:10+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-09.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T17:45:17+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 304.2,
+          "started_at": "2026-12-10T17:40:10+09:00",
+          "ended_at": "2026-12-10T17:45:15+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (10.38, 0.77) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              9.907,
+              5.569,
+              0.78
+            ],
+            "success": true,
+            "summary": "ball (10.38, 0.77) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              10.383,
+              0.771,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 304.2,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 304.2,
+        "run_seconds": 306.37,
+        "by_mission": [
+          "6 PASS 304.2s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T17:45:17+09:00"
+      }
+    },
+    "source_sha256": "659519b828b3582463456e0e38ab4e2a4ce4dd2bd2c43133bd1b1bd5172d9216",
+    "action_sha256": "cb1f37e72a9932051439963404259964f4e05dc9093435c2a3367613ba605e68",
+    "events": [
+      "[M6] Reobserved (9.89, 7.61), goal distance 6.89 -> 6.24 m",
+      "[M6] Reobserved (10.19, 6.65), goal distance 6.24 -> 5.34 m",
+      "[M6] Reobserved (10.13, 5.73), goal distance 5.34 -> 4.42 m",
+      "[M6] Reobserved (10.49, 4.74), goal distance 4.42 -> 3.56 m",
+      "[M6] Reobserved (10.38, 3.97), goal distance 3.56 -> 2.80 m",
+      "[M6] Reobserved (10.29, 3.68), goal distance 2.80 -> 2.50 m",
+      "[M6] Reobserved (10.20, 3.48), goal distance 2.50 -> 2.29 m",
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=185.58",
+      "[M6] Keeper contact stopped: target=(10.258869968875716, 3.8), pose=(10.261269002130948, 3.7797353973617085, -1.4298020021718933), completed=True",
+      "[M6] Reobserved (10.38, 0.76), goal distance 2.29 -> 1.30 m"
+    ]
+  },
+  {
+    "stage": "control",
+    "index": 14,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T17:45:28+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-14.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T17:51:36+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 365.49,
+          "started_at": "2026-12-10T17:45:28+09:00",
+          "ended_at": "2026-12-10T17:51:34+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (11.01, 5.82) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Ball not observed"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              16.003,
+              11.0,
+              0.78
+            ],
+            "success": false,
+            "summary": "ball (11.01, 5.82) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              11.009,
+              5.824,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 365.49,
+        "respawns": 1,
+        "penalty_seconds": 30.0,
+        "total_seconds": 395.49,
+        "run_seconds": 367.5,
+        "by_mission": [
+          "6 FAIL 365.5s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T17:51:36+09:00"
+      }
+    },
+    "source_sha256": "659519b828b3582463456e0e38ab4e2a4ce4dd2bd2c43133bd1b1bd5172d9216",
+    "action_sha256": "cb1f37e72a9932051439963404259964f4e05dc9093435c2a3367613ba605e68",
+    "events": [
+      "[M6] Reobserved (10.00, 7.56), goal distance 7.12 -> 6.21 m",
+      "[M6] Reobserved (10.24, 6.38), goal distance 6.21 -> 5.08 m",
+      "[M6] Reobserved (10.07, 5.32), goal distance 5.08 -> 4.01 m",
+      "[M6] Reobserved (9.91, 4.39), goal distance 4.01 -> 3.06 m",
+      "[M6] Reobserved (10.03, 3.53), goal distance 3.06 -> 2.27 m",
+      "[M6] Reobserved (10.05, 3.25), goal distance 2.27 -> 2.02 m",
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=179.75",
+      "[M6] Keeper contact stopped: target=(10.01537538715546, 3.8), pose=(10.036919306709976, 3.7905795314975457, -1.30764451098795), completed=True",
+      "[M6] Reobserved (10.07, 2.01), goal distance 2.01 -> 1.02 m",
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=212.25",
+      "[WARN] [1796892672.137568177] [mujoco_sim]: G1 fell over (pelvis z 0.09 m, up_z 0.19); respawning at launch point (16, 11)",
+      "[INFO] [1796892672.141173498] [mujoco_sim]: Scenario after fell over: m1 goal (15.36, 4.61), m2 blue, cones orange | blue | green, rooms medical | cafeteria | classroom, ball (11.01, 5.82), gaps 0.35 | 0.50 | 0.75 | 0.85 | 0.65",
+      "[INFO] [1796892672.142866286] [mujoco_sim]: G1 respawned from fell over: point 6 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared",
+      "[M6] Keeper contact stopped: target=(10.146128993444732, 2.064988088477996), pose=(9.165845072352672, 3.2563135968352066, 0.9091822176856099), completed=False"
+    ]
+  },
+  {
+    "stage": "candidate",
+    "index": 9,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T17:51:49+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-09.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T17:56:43+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 291.98,
+          "started_at": "2026-12-10T17:51:49+09:00",
+          "ended_at": "2026-12-10T17:56:41+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (10.08, 1.74) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              9.191,
+              5.297,
+              0.781
+            ],
+            "success": true,
+            "summary": "ball (10.08, 1.74) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              10.076,
+              1.735,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 291.98,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 291.98,
+        "run_seconds": 294.18,
+        "by_mission": [
+          "6 PASS 292.0s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T17:56:43+09:00"
+      }
+    },
+    "source_sha256": "87a0f4a3f4c4f84df7bfcd4207d5ca19efb3ca5aa55bf79b5e1ffe444ff325ef",
+    "action_sha256": "cb1f37e72a9932051439963404259964f4e05dc9093435c2a3367613ba605e68",
+    "events": [
+      "[M6] Reobserved (9.84, 7.89), goal distance 6.89 -> 6.52 m",
+      "[M6] Reobserved (9.74, 7.05), goal distance 6.52 -> 5.67 m",
+      "[M6] Reobserved (9.64, 5.76), goal distance 5.67 -> 4.37 m",
+      "[M6] Reobserved (9.65, 4.65), goal distance 4.38 -> 3.27 m",
+      "[M6] Reobserved (9.76, 4.10), goal distance 3.27 -> 2.75 m",
+      "[M6] Reobserved (9.94, 3.55), goal distance 2.75 -> 2.26 m",
+      "[M6] Reobserved (9.85, 3.32), goal distance 2.25 -> 2.01 m",
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=185.69",
+      "[M6] Keeper contact stopped: target=(9.793404050210906, 3.8), pose=(9.797048557447063, 3.8012276110183487, -1.2409330532419307), completed=True",
+      "[M6] Reobserved (10.08, 1.73), goal distance 2.01 -> 0.89 m"
+    ]
+  },
+  {
+    "stage": "near-view",
+    "index": 14,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T17:56:56+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-goal/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-14.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:02:07+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 308.89,
+          "started_at": "2026-12-10T17:56:56+09:00",
+          "ended_at": "2026-12-10T18:02:05+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (10.32, 0.77) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              10.171,
+              5.53,
+              0.776
+            ],
+            "success": true,
+            "summary": "ball (10.32, 0.77) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              10.323,
+              0.771,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 308.89,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 308.89,
+        "run_seconds": 311.11,
+        "by_mission": [
+          "6 PASS 308.9s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:02:07+09:00"
+      }
+    },
+    "source_sha256": "87a0f4a3f4c4f84df7bfcd4207d5ca19efb3ca5aa55bf79b5e1ffe444ff325ef",
+    "action_sha256": "cb1f37e72a9932051439963404259964f4e05dc9093435c2a3367613ba605e68",
+    "events": [
+      "[M6] Reobserved (9.96, 7.64), goal distance 7.12 -> 6.28 m",
+      "[M6] Reobserved (10.20, 6.79), goal distance 6.28 -> 5.48 m",
+      "[M6] Reobserved (10.52, 5.71), goal distance 5.48 -> 4.50 m",
+      "[M6] Reobserved (10.69, 4.65), goal distance 4.50 -> 3.56 m",
+      "[M6] Reobserved (10.63, 4.04), goal distance 3.56 -> 2.97 m",
+      "[M6] Reobserved (10.54, 3.88), goal distance 2.97 -> 2.79 m",
+      "[M6] Reobserved (10.47, 3.61), goal distance 2.79 -> 2.52 m",
+      "[M6] Reobserved (10.34, 3.45), goal distance 2.52 -> 2.32 m",
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=194.60",
+      "[M6] Keeper contact stopped: target=(10.410239498272015, 3.8), pose=(10.390086410586132, 3.8078714310046076, -1.5142636501216087), completed=True",
+      "[M6] Reobserved (10.33, 0.76), goal distance 2.32 -> 1.25 m"
+    ]
+  },
+  {
+    "stage": "deep-control",
+    "index": 18,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:02:19+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-goal/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/goal-line.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:04:22+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 121.05,
+          "started_at": "2026-12-10T18:02:19+09:00",
+          "ended_at": "2026-12-10T18:04:20+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (8.14, 7.73) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Ball not observed"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              16.003,
+              11.0,
+              0.78
+            ],
+            "success": false,
+            "summary": "ball (8.14, 7.73) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              8.138,
+              7.733,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 121.05,
+        "respawns": 1,
+        "penalty_seconds": 30.0,
+        "total_seconds": 151.05,
+        "run_seconds": 123.16,
+        "by_mission": [
+          "6 FAIL 121.0s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:04:22+09:00"
+      }
+    },
+    "source_sha256": "87a0f4a3f4c4f84df7bfcd4207d5ca19efb3ca5aa55bf79b5e1ffe444ff325ef",
+    "action_sha256": "cb1f37e72a9932051439963404259964f4e05dc9093435c2a3367613ba605e68",
+    "events": [
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=59.25",
+      "[WARN] [1796893438.596632217] [mujoco_sim]: G1 fell over (pelvis z 0.16 m, up_z -0.03); respawning at launch point (16, 11)",
+      "[INFO] [1796893438.600917097] [mujoco_sim]: Scenario after fell over: m1 goal (15.36, 4.61), m2 blue, cones green | orange | blue, rooms cafeteria | classroom | medical, ball (8.14, 7.73), gaps 0.35 | 0.50 | 0.75 | 0.85 | 0.65",
+      "[INFO] [1796893438.602767719] [mujoco_sim]: G1 respawned from fell over: point 6 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared",
+      "[M6] Keeper contact stopped: target=(10.148402153352878, 2.0555635453097936), pose=(9.388148848175893, 2.6886109302117696, -2.1619474672196333), completed=False"
+    ]
+  },
+  {
+    "stage": "straight-finish",
+    "index": 18,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:04:35+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-goal/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/goal-line.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:08:11+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 213.79,
+          "started_at": "2026-12-10T18:04:35+09:00",
+          "ended_at": "2026-12-10T18:08:09+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (9.25, 8.15) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Cannot regain observation stance"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              14.361,
+              11.391,
+              0.775
+            ],
+            "success": false,
+            "summary": "ball (9.25, 8.15) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              9.25,
+              8.15,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 213.79,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 213.79,
+        "run_seconds": 215.81,
+        "by_mission": [
+          "6 FAIL 213.8s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:08:11+09:00"
+      }
+    },
+    "source_sha256": "4c07ec92d36807b4808ff150e322767f4d97d07655b659239ee2a1ba810b6eeb",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=57.17",
+      "[M6] Keeper contact stopped: target=(10.16598805635449, 1.996228798973694), pose=(10.11026423193504, 1.9463840824649115, -1.605971149707693), completed=True",
+      "WARNING: Nan, Inf or huge value in QACC at DOF 24. The simulation is unstable. Time = 64.3020."
+    ]
+  },
+  {
+    "stage": "straight-finish",
+    "index": 14,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:08:23+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-goal/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-14.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:12:22+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 236.68,
+          "started_at": "2026-12-10T18:08:23+09:00",
+          "ended_at": "2026-12-10T18:12:20+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (10.41, 1.34) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              10.293,
+              5.408,
+              0.781
+            ],
+            "success": true,
+            "summary": "ball (10.41, 1.34) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              10.411,
+              1.34,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 236.68,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 236.68,
+        "run_seconds": 238.83,
+        "by_mission": [
+          "6 PASS 236.7s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:12:22+09:00"
+      }
+    },
+    "source_sha256": "4c07ec92d36807b4808ff150e322767f4d97d07655b659239ee2a1ba810b6eeb",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Reobserved (10.00, 7.30), goal distance 7.12 -> 5.94 m",
+      "[M6] Reobserved (9.91, 6.31), goal distance 5.95 -> 4.95 m",
+      "[M6] Reobserved (9.87, 5.22), goal distance 4.95 -> 3.87 m",
+      "[M6] Reobserved (10.27, 4.15), goal distance 3.87 -> 2.94 m",
+      "[M6] Reobserved (10.40, 3.32), goal distance 2.94 -> 2.24 m",
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=146.72",
+      "[M6] Keeper contact stopped: target=(10.476457181709867, 3.8), pose=(10.451441763971069, 3.7378234488646678, -1.549526698696235), completed=True",
+      "[M6] Reobserved (10.41, 1.33), goal distance 2.24 -> 1.17 m"
+    ]
+  },
+  {
+    "stage": "goal-view",
+    "index": 18,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:12:35+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-view/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/goal-line.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:15:50+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 192.65,
+          "started_at": "2026-12-10T18:12:35+09:00",
+          "ended_at": "2026-12-10T18:15:47+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (7.27, 6.63) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Ball not observed"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              16.003,
+              11.0,
+              0.78
+            ],
+            "success": false,
+            "summary": "ball (7.27, 6.63) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              7.275,
+              6.632,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 192.65,
+        "respawns": 1,
+        "penalty_seconds": 30.0,
+        "total_seconds": 222.65,
+        "run_seconds": 194.77,
+        "by_mission": [
+          "6 FAIL 192.7s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:15:50+09:00"
+      }
+    },
+    "source_sha256": "fa48d7423a51381de12c7585551198c3b5d1b6e406f15c1cde43d4802d560ba4",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=57.19",
+      "[M6] Keeper contact stopped: target=(10.16610865405613, 1.9962553742028093), pose=(10.102459524457489, 2.003524514433927, -1.6096238344590508), completed=True",
+      "[M6] Goal confirmation view: ball=(10.06610865405613, 1.9962553742028093), view=(9.25, 1.5)",
+      "[M6] Reobserved (10.08, 0.72), goal distance 1.01 -> 1.07 m",
+      "[M6] Goal confirmation view: ball=(10.07853025319028, 0.7222968771674168), view=(10.07853025319028, 4.1)",
+      "[WARN] [1796894125.758659652] [mujoco_sim]: G1 fell over (pelvis z 0.08 m, up_z 0.08); respawning at launch point (16, 11)",
+      "[INFO] [1796894125.762886261] [mujoco_sim]: Scenario after fell over: m1 goal (15.36, 4.61), m2 blue, cones orange | green | blue, rooms cafeteria | classroom | medical, ball (7.27, 6.63), gaps 0.35 | 0.50 | 0.75 | 0.85 | 0.65",
+      "[INFO] [1796894125.764659041] [mujoco_sim]: G1 respawned from fell over: point 6 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared"
+    ]
+  },
+  {
+    "stage": "goal-view",
+    "index": 18,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:16:02+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-view/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/goal-line.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:18:37+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 153.44,
+          "started_at": "2026-12-10T18:16:02+09:00",
+          "ended_at": "2026-12-10T18:18:35+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (8.34, 6.40) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Ball not observed"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              16.003,
+              11.0,
+              0.78
+            ],
+            "success": false,
+            "summary": "ball (8.34, 6.40) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              8.336,
+              6.398,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 153.44,
+        "respawns": 1,
+        "penalty_seconds": 30.0,
+        "total_seconds": 183.44,
+        "run_seconds": 155.64,
+        "by_mission": [
+          "6 FAIL 153.4s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:18:37+09:00"
+      }
+    },
+    "source_sha256": "fa48d7423a51381de12c7585551198c3b5d1b6e406f15c1cde43d4802d560ba4",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=57.15",
+      "[M6] Keeper contact stopped: target=(10.165967126074476, 1.9966939984675447), pose=(10.110521402081254, 1.970998337084506, -1.6049006554464007), completed=True",
+      "[M6] Goal confirmation view: ball=(10.065967126074476, 1.9966939984675447), view=(9.25, 1.5)",
+      "[M6] Reobserved (11.17, 2.44), goal distance 1.01 -> 2.19 m",
+      "[WARN] [1796894293.487647195] [mujoco_sim]: G1 fell over (pelvis z 0.08 m, up_z -0.19); respawning at launch point (16, 11)",
+      "[INFO] [1796894293.492359254] [mujoco_sim]: Scenario after fell over: m1 goal (15.36, 4.61), m2 blue, cones orange | green | blue, rooms cafeteria | medical | classroom, ball (8.34, 6.40), gaps 0.35 | 0.50 | 0.75 | 0.85 | 0.65",
+      "[INFO] [1796894293.494309202] [mujoco_sim]: G1 respawned from fell over: point 6 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared"
+    ]
+  },
+  {
+    "stage": "goal-confirm",
+    "index": 18,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:18:52+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-final/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/goal-line.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:20:56+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 122.39,
+          "started_at": "2026-12-10T18:18:52+09:00",
+          "ended_at": "2026-12-10T18:20:54+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (9.85, 0.78) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              8.174,
+              1.571,
+              0.778
+            ],
+            "success": true,
+            "summary": "ball (9.85, 0.78) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              9.848,
+              0.78,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 122.39,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 122.39,
+        "run_seconds": 124.5,
+        "by_mission": [
+          "6 PASS 122.4s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:20:56+09:00"
+      }
+    },
+    "source_sha256": "39a77e5dcaa8496fb6a5dce01c9ebdacab6a5b5d3b9c4195ec87da51c9ae4cdd",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=60.20",
+      "[M6] Keeper contact stopped: target=(10.165712241843355, 1.99598749434729), pose=(10.098881268382796, 2.0053439456364472, -1.617549990359956), completed=True",
+      "[M6] Goal confirmation view: ball=(10.065712241843356, 1.99598749434729), view=(8.165712241843355, 1.55)",
+      "[M6] Reobserved (9.86, 0.73), goal distance 1.01 -> 0.90 m"
+    ]
+  },
+  {
+    "stage": "goal-confirm",
+    "index": 18,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:21:08+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-final/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/goal-line.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:23:06+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 115.53,
+          "started_at": "2026-12-10T18:21:08+09:00",
+          "ended_at": "2026-12-10T18:23:04+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (9.91, 0.78) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              8.164,
+              1.563,
+              0.779
+            ],
+            "success": true,
+            "summary": "ball (9.91, 0.78) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              9.91,
+              0.784,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 115.53,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 115.53,
+        "run_seconds": 117.66,
+        "by_mission": [
+          "6 PASS 115.5s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:23:06+09:00"
+      }
+    },
+    "source_sha256": "39a77e5dcaa8496fb6a5dce01c9ebdacab6a5b5d3b9c4195ec87da51c9ae4cdd",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=57.17",
+      "[M6] Keeper contact stopped: target=(10.165467202027079, 1.9976938343439756), pose=(10.087340462210028, 1.9680314531560974, -1.6299347675114366), completed=True",
+      "[M6] Goal confirmation view: ball=(10.06546720202708, 1.9976938343439756), view=(8.165467202027079, 1.55)",
+      "[M6] Reobserved (9.92, 0.74), goal distance 1.01 -> 0.94 m"
+    ]
+  },
+  {
+    "stage": "goal-confirm",
+    "index": 14,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:23:18+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-final/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-14.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:27:39+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 258.81,
+          "started_at": "2026-12-10T18:23:18+09:00",
+          "ended_at": "2026-12-10T18:27:37+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (10.34, 1.53) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              9.494,
+              5.351,
+              0.778
+            ],
+            "success": true,
+            "summary": "ball (10.34, 1.53) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              10.341,
+              1.526,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 258.81,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 258.81,
+        "run_seconds": 260.96,
+        "by_mission": [
+          "6 PASS 258.8s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:27:39+09:00"
+      }
+    },
+    "source_sha256": "39a77e5dcaa8496fb6a5dce01c9ebdacab6a5b5d3b9c4195ec87da51c9ae4cdd",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Reobserved (10.03, 7.72), goal distance 7.12 -> 6.37 m",
+      "[M6] Reobserved (10.03, 6.47), goal distance 6.37 -> 5.13 m",
+      "[M6] Reobserved (9.90, 5.50), goal distance 5.13 -> 4.15 m",
+      "[M6] Reobserved (9.70, 4.63), goal distance 4.15 -> 3.26 m",
+      "[M6] Reobserved (9.84, 3.85), goal distance 3.26 -> 2.52 m",
+      "[M6] Reobserved (9.87, 3.68), goal distance 2.52 -> 2.36 m",
+      "[M6] Reobserved (10.01, 3.31), goal distance 2.36 -> 2.06 m",
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=161.70",
+      "[M6] Keeper contact stopped: target=(9.990114096724689, 3.8), pose=(9.985410492255216, 3.7910689120926993, -1.3086108472085254), completed=True",
+      "[M6] Reobserved (10.34, 1.52), goal distance 2.05 -> 1.10 m"
+    ]
+  },
+  {
+    "stage": "goal-confirm",
+    "index": 9,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:27:51+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-final/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-09.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:32:02+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 249.45,
+          "started_at": "2026-12-10T18:27:51+09:00",
+          "ended_at": "2026-12-10T18:32:00+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (10.22, 1.10) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              10.606,
+              5.531,
+              0.78
+            ],
+            "success": true,
+            "summary": "ball (10.22, 1.10) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              10.216,
+              1.102,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 249.45,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 249.45,
+        "run_seconds": 251.58,
+        "by_mission": [
+          "6 PASS 249.4s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:32:02+09:00"
+      }
+    },
+    "source_sha256": "39a77e5dcaa8496fb6a5dce01c9ebdacab6a5b5d3b9c4195ec87da51c9ae4cdd",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Reobserved (10.15, 7.60), goal distance 6.89 -> 6.27 m",
+      "[M6] Reobserved (10.37, 6.31), goal distance 6.27 -> 5.03 m",
+      "[M6] Reobserved (10.54, 5.26), goal distance 5.03 -> 4.07 m",
+      "[M6] Reobserved (10.78, 4.25), goal distance 4.07 -> 3.23 m",
+      "[M6] Reobserved (10.71, 3.64), goal distance 3.23 -> 2.67 m",
+      "[M6] Reobserved (10.55, 3.45), goal distance 2.67 -> 2.43 m",
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=155.60",
+      "[M6] Keeper contact stopped: target=(10.655617278074809, 3.8), pose=(10.651052653560557, 3.7773825803642493, -1.5981031662899148), completed=True",
+      "[M6] Reobserved (10.22, 1.09), goal distance 2.43 -> 1.02 m"
+    ]
+  },
+  {
+    "stage": "goal-confirm",
+    "index": 18,
+    "official": {
+      "run": {
+        "started_at": "2026-12-10T18:32:14+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-final/headless.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/hour-solo/goal-line.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.3626,
+            4.611,
+            90.0
+          ],
+          "m2_color": "blue"
+        },
+        "plans": [],
+        "ended_at": "2026-12-10T18:34:07+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 110.85,
+          "started_at": "2026-12-10T18:32:14+09:00",
+          "ended_at": "2026-12-10T18:34:04+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (10.28, 0.79) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              8.155,
+              1.558,
+              0.779
+            ],
+            "success": true,
+            "summary": "ball (10.28, 0.79) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              10.284,
+              0.793,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 110.85,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 110.85,
+        "run_seconds": 112.98,
+        "by_mission": [
+          "6 PASS 110.8s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-10T18:34:07+09:00"
+      }
+    },
+    "source_sha256": "39a77e5dcaa8496fb6a5dce01c9ebdacab6a5b5d3b9c4195ec87da51c9ae4cdd",
+    "action_sha256": "3d6f63fb59a6cd286ef95d2dbac6031e2b01e26e0ecc720608b249758a2ffd76",
+    "events": [
+      "[M6] Contact mode: cross",
+      "[M6] Keeper timed start: t=57.17",
+      "[M6] Keeper contact stopped: target=(10.16724942396953, 1.996176877257463), pose=(10.120122984907141, 1.979832216520741, -1.5945699387050503), completed=True",
+      "[M6] Goal confirmation view: ball=(10.06724942396953, 1.996176877257463), view=(8.16724942396953, 1.55)",
+      "[M6] Reobserved (10.29, 0.74), goal distance 1.01 -> 1.23 m"
+    ]
+  }
+]
