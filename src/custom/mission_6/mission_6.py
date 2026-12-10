@@ -24,7 +24,7 @@ import threading  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
+from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import send  # noqa: E402
 from custom.mission_6.field_vision import FieldVision, GOAL_BOX  # noqa: E402
@@ -175,6 +175,24 @@ class Mission6(Mission):
             self.stop()
         return None
 
+    def enter_from_delivery_room(self):
+        """Leave the delivery room through its door before turning towards the pitch."""
+        if not self.nav.wait_localized():
+            return False
+        pose = self.nav.pose()
+        if pose is None:
+            return False
+        if pose[0] < 18.25:
+            return True
+        # Public east-room doorway centres, also used by the M4 survey.
+        door_y = min((3.59, 10.5, 17.5), key=lambda y: abs(y - pose[1]))
+        self.log(f"[M6] leaving delivery room at y={door_y:.2f} via the central corridor")
+        for x, y in ((16.3, door_y), (16.3, 10.5)):
+            if not self.walk(self.nav.grid, x, y, tol=0.16, v_max=0.65):
+                return False
+            self.nav.settle(0.5)
+        return True
+
     def walk_and_look(self, spot, timeout=120.0):
         """spot으로 걸어가면서 계속 공을 찾는다. 같은 자리(0.15 m 안)에 두 번 보이면 그 자리에서 멈추고 그 평균."""
         hits, found = [], [None]
@@ -209,7 +227,7 @@ class Mission6(Mission):
 
     def look_for_ball(self):
         """VIEW에서 돌며 찾고, 없으면 VIEW2(공이 VIEW 바로 앞일 때)에서 다시."""
-        for k, spot in enumerate((None, VIEW2)):
+        for spot in (None, VIEW2):
             if spot is not None:
                 b = self.walk_and_look(spot, timeout=60.0)
                 if b is not None:
@@ -221,7 +239,7 @@ class Mission6(Mission):
             if b is not None:
                 self.log(f"[M6] ball seen at ({b[0]:.2f}, {b[1]:.2f})")
                 return b
-            self.log("[M6] no ball from " + ("here" if spot is None else f"({spot[0]}, {spot[1]})"))
+            self.log(f"[M6] no ball from ({p[0]:.2f}, {p[1]:.2f})")
         return None
 
     def grid_without(self, ball):
@@ -358,7 +376,11 @@ class Mission6(Mission):
     def run(self) -> MissionResult:
         self.begin_mission(6)
         t0 = self._t0 = time.monotonic()
+        if not self.enter_from_delivery_room():
+            self.stop()
+            return MissionResult(self.MISSION, status=FAIL, detail="Could not reach the corridor")
         ball = None
+        confirmed = False
         for attempt in range(4):
             if ball is None:
                 ball = self.walk_and_look(VIEW) or self.look_for_ball()
@@ -379,6 +401,7 @@ class Mission6(Mission):
             kicked = self.shoot(ball)
             if kicked and self.in_goal():
                 self.log(f"[M6] ball in the goal, {time.monotonic() - t0:.0f} s")
+                confirmed = True
                 break
             self.nav.settle(0.3)
             ball = self.vision.ball(frames=3)          # 남은 공을 지금 자리에서 먼저 찾는다
@@ -388,12 +411,15 @@ class Mission6(Mission):
                 self.nav.settle(0.3)
                 if self.in_goal():
                     self.log(f"[M6] ball in the goal (seen from the goal view), {time.monotonic() - t0:.0f} s")
+                    confirmed = True
                     break
                 ball = self.vision.ball(frames=3)
             if ball is None:
                 ball = self.look_for_ball()
         self.stop()
-        return self.result()
+        if confirmed:
+            return self.result()
+        return MissionResult(self.MISSION, status=FAIL, detail="No goal confirmed by the camera")
 
 
 if __name__ == "__main__":
