@@ -358,13 +358,22 @@ class Mission6(Mission):
     def run(self) -> MissionResult:
         self.begin_mission(6)
         t0 = self._t0 = time.monotonic()
-        ball = self.walk_and_look(VIEW) or self.look_for_ball()
+        ball = None
         for attempt in range(4):
             if ball is None:
                 ball = self.walk_and_look(VIEW) or self.look_for_ball()
-                if ball is None:
-                    self.log("[M6] ball not found")
-                    break
+            if ball is None:
+                self.log("[M6] ball not found")
+                break
+            # A moving view guides the search. Align the kick from fresh stationary depths.
+            p = self.nav.pose()
+            if p is None:
+                break
+            self.nav.turn_to(math.atan2(ball[1] - p[1], ball[0] - p[0]), tol_deg=8.0)
+            self.nav.settle(0.65)
+            ball = self.vision.ball(frames=3, newer_than=time.monotonic())
+            if ball is None:
+                continue
             self.log(f"[M6] attempt {attempt + 1}: ball ({ball[0]:.2f}, {ball[1]:.2f}), "
                      f"{math.dist(ball, GOAL):.2f} m to the goal, {time.monotonic() - t0:.0f} s")
             kicked = self.shoot(ball)
