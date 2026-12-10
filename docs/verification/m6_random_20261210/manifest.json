@@ -1,0 +1,828 @@
+{
+  "seed": 20261210,
+  "ball_region": [
+    7.25,
+    11.25,
+    5.5,
+    8.5
+  ],
+  "sampling": "official sample_point uniform distribution; other mission layout fixed",
+  "checkout": "/home/irteam/gpu-share/teams/team5/m1-m4/jump-practice",
+  "command": "Do mission 6 only.",
+  "timeout_seconds": 900,
+  "cases": [
+    {
+      "index": 1,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-01.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          7.3196,
+          5.9667
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-02.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          10.8779,
+          7.7145
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-03.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          8.0293,
+          5.7812
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-04.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          9.7214,
+          6.0007
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-05.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          10.9832,
+          5.8362
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-06.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          7.6034,
+          5.946
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-07.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          7.6036,
+          7.4101
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-08.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          8.1211,
+          8.4909
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-09.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          9.3209,
+          8.2942
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-10.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          9.5843,
+          5.5021
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-11.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          9.4614,
+          8.3382
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-12.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          11.1842,
+          6.6803
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-13.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          8.6376,
+          7.6352
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 14,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-14.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          10.1339,
+          8.4709
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-15.yaml",
+      "layout": {
+        "m1_goal": [
+          15.3626,
+          4.611,
+          90.0
+        ],
+        "m2_color": "blue",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "cafeteria",
+          "medical"
+        ],
+        "ball_xy": [
+          9.5375,
+          7.18
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            21.0075,
+            19.652
+          ],
+          "pencil_yaw_deg": -22.85,
+          "cup_xy": [
+            21.4125,
+            19.5067
+          ],
+          "cup_yaw_deg": 11.58
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.75,
+          0.85,
+          0.65
+        ]
+      }
+    },
+    {
+      "index": 16,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/m6_right_wall.yaml",
+      "layout": {
+        "m1_goal": [
+          15.5,
+          18.0,
+          90.0
+        ],
+        "m2_color": "green",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "medical",
+          "cafeteria"
+        ],
+        "ball_xy": [
+          12.778,
+          4.732
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            20.9911,
+            19.715
+          ],
+          "pencil_yaw_deg": 3.52,
+          "cup_xy": [
+            21.3778,
+            19.7061
+          ],
+          "cup_yaw_deg": 13.25
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.65,
+          0.75,
+          0.85
+        ]
+      },
+      "kind": "fixed-wall-regression"
+    },
+    {
+      "index": 17,
+      "scenario": "/home/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/m6_north_corner.yaml",
+      "layout": {
+        "m1_goal": [
+          15.5,
+          18.0,
+          90.0
+        ],
+        "m2_color": "green",
+        "cone_order": [
+          "blue",
+          "green",
+          "orange"
+        ],
+        "room_order": [
+          "classroom",
+          "medical",
+          "cafeteria"
+        ],
+        "ball_xy": [
+          5.84,
+          9.46
+        ],
+        "panda_task": {
+          "pencil_xy": [
+            20.9911,
+            19.715
+          ],
+          "pencil_yaw_deg": 3.52,
+          "cup_xy": [
+            21.3778,
+            19.7061
+          ],
+          "cup_yaw_deg": 13.25
+        },
+        "gap_order": [
+          0.35,
+          0.5,
+          0.65,
+          0.75,
+          0.85
+        ]
+      },
+      "kind": "fixed-wall-regression"
+    }
+  ],
+  "baseline_source_sha256": {
+    "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/custom/mission_6/mission_6.py": "1552c2739d4044c7efabc65110ef63cc126f75ad51d5014f1ab51ffaf1c5263a",
+    "src/custom/mission_6/ball_action.py": "cb1f37e72a9932051439963404259964f4e05dc9093435c2a3367613ba605e68",
+    "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+    "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+    "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+    "src/custom/mission_6/test_approach.py": "c0d1d7f67add382858ce128c2da88ee7fb2d0c9e6621c56b3edde3ca9c39a586",
+    "src/custom/mission_6/test_ball_action.py": "37c2dd131b1b5eae717b5ce7b2188c96f9d915735e56b81d7a6e56b743799a35",
+    "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+    "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956",
+    "src/custom/navigation/nav.py": "58348c0c5919dc70607bef0060be4b4436443ef6a8d7864c261a4644c29a6de5",
+    "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+    "src/custom/models/walk_fast.onnx": "5e692129ef25af8678c97133eaa1c28ba656e8f4b4258a9a9a856a2bb6d0d691"
+  },
+  "runtime_controls": {
+    "ros_domain": 65,
+    "main_argv": [
+      "python",
+      "-u",
+      "main.py",
+      "--config",
+      "/home1/irteam/gpu-share/teams/team5/m1-m4/web-6aEKpO51.yaml",
+      "--llm-web",
+      "--scenario",
+      "/home1/irteam/gpu-share/teams/team5/team5-live/m6-benchmark-20261210/case-02.yaml"
+    ],
+    "config_yaml": "instruction:\n  expect: null\n  open_browser: false\n  web_port: 8501\nmissions:\n  falls_allowed: 2\n  run:\n  - 1\n  - 2\n  - 3\n  - 4\n  - 5\n  - 6\n  step: false\n  wait_for_space: true\nrandomize:\n  ball_region:\n  - 7.25\n  - 11.25\n  - 5.5\n  - 8.5\n  m1_goal_region:\n  - 14.0\n  - 17.0\n  - 1.0\n  - 20.0\n  m1_goal_yaw_deg: 90\nreferee:\n  cone_box_m: 0.5\n  cone_box_offset_m: 0.75\n  goal_radius_m: 0.5\n  m4_room: classroom\nscenario:\n  file: scenarios/default.yaml\nsimulator:\n  ball_friction:\n  - 0.62\n  - 0.02\n  - 0.01\n  extra_args:\n  - --scenario-out\n  - /home1/irteam/gpu-share/teams/team5/team5-live/practice-live.yaml\n  goalkeeper_period_s: 3.0\n  shadow_size: 0\n  start_pose:\n  - 16.0\n  - 11.0\n  - 0\n  view: false\n",
+    "launcher_sha256": "303c5d9d5dcaa9d96988b523472b7e925d9c889ee9d8f3963ed3c01827fb8c9a",
+    "baseline_commit": "dc7fa2c2",
+    "ui_entrypoint": "POST /reset then POST /submit Do mission 6 only.",
+    "web_result_completion": "Persistent web run may have total.complete=false; each M6 record is final when matching dashboard phase is done.",
+    "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+    "versions": {
+      "mujoco": "3.7.0",
+      "onnxruntime": "1.23.2",
+      "numpy": "1.26.4"
+    },
+    "framework_sha256_during_improved": {
+      "src/main.py": "60fa1bf7b22d7e8bf5c86f8c58dc9feebdeb3c24cc1d34e161f2fa9a7febf4b2",
+      "src/mission_api.py": "230f9975f8d442d02f5f5a7fec5e0f28acc3e437837e35ec626036bb2209fac4",
+      "src/hidden/goalkeeper.py": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "src/ros2_bridge/tools/scenario.py": "2341ef1d22846bbfe5ab3894d19d478cb2e9f36fa4f35941869368f6867921e0"
+    },
+    "gpu_query": "NVIDIA H200, 27648 MiB (allocated runtime report)"
+  }
+}
