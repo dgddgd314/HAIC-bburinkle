@@ -7,7 +7,7 @@ import numpy as np
 import unittest
 from unittest.mock import Mock, patch
 
-from custom.mission_6.mission_6 import BallNavigator, Mission6, approach, approach_goal_view, camera_pitch_correction, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
+from custom.mission_6.walking_mission import BallNavigator, Mission6, approach, approach_goal_view, camera_pitch_correction, contact_plan, keeper_peak, retreat, KEEPER_PERIOD
 from custom.mission_6.ball_vision import locate_ball
 from custom.mission_6.learned_kick import LearnedKick
 from custom.mission_6.ball_action import WalkingPush
@@ -43,7 +43,7 @@ class ApproachTests(unittest.TestCase):
         mission.get_clock().now.side_effect = [Mock(nanoseconds=int(t * 1e9))
                                                for t in (100, 103.77, 106.02)]
         delay = 1.7 + (3.35 - 2.4) / 1.1
-        with patch('custom.mission_6.mission_6.keeper_peak', return_value=91 + delay - 1.5):
+        with patch('custom.mission_6.walking_mission.keeper_peak', return_value=91 + delay - 1.5):
             self.assertTrue(Mission6.wait_for_keeper(mission, nav, (8.0, 3.35), (0.0, -1.0)))
         messages = [call.args[0] for call in mission.log.call_args_list]
         self.assertTrue(any('window missed' in s for s in messages))
@@ -150,8 +150,8 @@ class ApproachTests(unittest.TestCase):
         mission = Mock()
         mission.pose.side_effect = [(8.3, 8.5, 0.0)] * 24 + [(8.3, 8.5, -0.3)] * 2
         nav = BallNavigator(mission)
-        with patch("custom.mission_6.mission_6.time.monotonic", side_effect=itertools.count(0, 0.5)), \
-             patch("custom.mission_6.mission_6.time.sleep") as pauses:
+        with patch("custom.mission_6.walking_mission.time.monotonic", side_effect=itertools.count(0, 0.5)), \
+             patch("custom.mission_6.walking_mission.time.sleep") as pauses:
             self.assertTrue(nav.turn_to(-0.3, timeout=60))
         commands = [abs(call.args[2]) for call in mission.cmd_vel.call_args_list]
         self.assertGreater(max(commands), commands[0])
@@ -165,7 +165,7 @@ class ApproachTests(unittest.TestCase):
         mission.pose.side_effect = [(8, 5, 0.5), (8, 5, 0.8),
                                     (8, 5, 0.8), (8, 5, 0.5), (8, 5, 0.5)]
         nav = BallNavigator(mission)
-        with patch.object(nav, "settle") as settle, patch("custom.mission_6.mission_6.time.sleep"):
+        with patch.object(nav, "settle") as settle, patch("custom.mission_6.walking_mission.time.sleep"):
             self.assertTrue(nav.turn_to(0.5))
         self.assertLess(mission.cmd_vel.call_args.args[2], 0)
         self.assertGreaterEqual(settle.call_count, 2)
