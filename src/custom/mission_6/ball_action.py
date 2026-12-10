@@ -69,6 +69,7 @@ def drive_line(nav, end, heading, speed, timeout=30, stop_distance=0.02, min_cor
 class WalkingPush:
     """Walk straight through the observed ball for one short contact."""
     stance_distance = 2.1  # 하향 카메라로 접촉 전에 공을 다시 볼 수 있는 준비 거리.
+    cross_speed = 1.0  # 골키퍼 통과 보행 입력과 몸통 도착 시각 추정에 함께 사용한다.
 
     def execute(self, nav, ball, direction):
         """정지 관측으로 출발 위치를 확인한 뒤 짧게 밀고 다음 관측을 위해 멈춘다."""
@@ -100,7 +101,7 @@ class WalkingPush:
         gap = max(0.0, (stop_y - ball[1] - PUSH_FOOT_OFFSET * direction[0]) / -direction[1]) if ball[1] >= 2.9 else 0.0
         end = (ball[0] - gap * direction[0] - PUSH_FOOT_OFFSET * direction[1],
                ball[1] - gap * direction[1] + PUSH_FOOT_OFFSET * direction[0])
-        completed = drive_line(nav, end, math.atan2(direction[1], direction[0]), 1.0)
+        completed = drive_line(nav, end, math.atan2(direction[1], direction[0]), self.cross_speed)
         nav.log(f"[M6] Keeper contact stopped: target={end}, pose={nav.pose()}, completed={completed}")
         return completed
 

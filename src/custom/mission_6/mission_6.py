@@ -98,6 +98,9 @@ class BallNavigator(Navigator):
 def contact_plan(ball, push, finisher, lane):
     """Align with a goal-side lane before advancing past the moving goalkeeper."""
     goal = (lane, GOAL[1])
+    # 골키퍼 통로에 남은 공이 이미 두 포스트 안쪽이면 가장 짧게 골선을 넘긴다.
+    if finisher is push and 7.32 <= ball[0] <= 11.18 and 1.96 < ball[1] < 2.9:
+        return push, (0.0, -1.0)
     near = math.dist(ball, goal) <= FINISH_RADIUS
     # A short push moves the ball about 0.7–0.9 m; smaller side corrections overshoot.
     if abs(ball[0] - lane) > 1.0:
@@ -167,14 +170,25 @@ def approach(nav, ball, direction, distance):
     return None
 
 
-def approach_goal_view(nav, ball):
+def approach_goal_view(nav, ball, behind_keeper=False):
     """골 안의 공이 먼 영상에서 사라지면 골키퍼 통로 밖의 가까운 위치에서 재확인한다."""
     view = (ball[0], 4.1)
+    if behind_keeper:
+        # 이미 골 쪽으로 지나온 로봇이 후진하다 골키퍼와 재충돌하지 않게 한다.
+        pose = nav.pose()
+        if pose is None or pose[1] > 2.1:
+            return False
+        # 하향 카메라의 관측 거리를 확보하고 골대 중앙 쪽에 선다.
+        inward = -1 if ball[0] >= GOAL[0] else 1
+        view = (ball[0] + inward * 1.9, 1.55)
+        if not nav.grid.segment_free(*pose[:2], *view):
+            return False
     if not nav.grid.free(*nav.grid.to_cell(*view)):
         return False
     nav.log(f"[M6] Goal confirmation view: ball={ball}, view={view}")
+    aim_y = GOAL[1] if behind_keeper and not inside_goal(ball) else ball[1]
     return (nav.go_to(*view, tol=0.12, timeout=90)
-            and nav.turn_to(math.atan2(ball[1] - view[1], ball[0] - view[0]), timeout=60))
+            and nav.turn_to(math.atan2(aim_y - view[1], ball[0] - view[0]), timeout=60))
 
 
 def retreat(nav, stance):
@@ -319,7 +333,10 @@ class Mission6(Mission):
         delay = 1.7 + crossing_distance / 1.1
         if ball[1] < 2.9:
             # 공이 이미 골키퍼 뒤라면 로봇이 통로를 지나는 시각을 맞춘다.
-            delay = 0.4 + max(0.0, (stage[1] - 2.4) / -direction[1]) / 0.8
+            pose = nav.pose()
+            if pose is None:
+                return False
+            delay = 0.4 + max(0.0, (pose[1] - 2.4) / -direction[1]) / WalkingPush.cross_speed
         launch = peak + period / 2 - delay
         now = self.get_clock().now().nanoseconds / 1e9
         while launch <= now + 0.1:
@@ -395,10 +412,14 @@ class Mission6(Mission):
                 if ball is not None and inside_goal(ball):
                     return self.result()
                 if ball is None:
-                    if approach_goal_view(nav, goal_ball):
+                    pose = nav.pose()
+                    behind = pose is not None and pose[1] <= 2.1
+                    if approach_goal_view(nav, goal_ball, behind_keeper=behind):
                         nav.settle(0.3)
                         ball = self.observe()
                     if ball is None:
+                        if behind:
+                            return MissionResult(6, status=FAIL, detail="Goal-side confirmation unavailable")
                         ball = self.search(nav, scan_here=True)
                 continue
             if attempt == 32:
@@ -473,8 +494,12 @@ class Mission6(Mission):
             # 짧은 밀기 직후 공이 카메라 아래에 가려지므로 먼저 관측 거리를 확보한다.
             # 이때 멀리 있는 골대 조각을 공으로 오인해 후퇴를 건너뛰지 않게 한다.
             if action is self.push:
-                if (not retreat(nav, stance)
-                        or not nav.turn_to(math.atan2(direction[1], direction[0]), timeout=60)):
+                if crossing and before[1] < 2.9:
+                    positioned = approach_goal_view(nav, before, behind_keeper=True)
+                else:
+                    positioned = (retreat(nav, stance) and
+                                  nav.turn_to(math.atan2(direction[1], direction[0]), timeout=60))
+                if not positioned:
                     return MissionResult(6, status=FAIL, detail="Cannot regain observation stance")
                 nav.settle(0.3)
             ball = self.observe()
