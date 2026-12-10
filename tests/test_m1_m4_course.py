@@ -2,6 +2,7 @@
 from itertools import permutations
 from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -30,6 +31,22 @@ class CliffCourseTests(unittest.TestCase):
                     path = grid.plan(departure, ENTRY_PRE)
                     self.assertTrue(grid.segment_free(*departure, *path[1]))
         self.assertIsNone(cone_departure(12.93, 8.52))
+
+    def test_takeoff_remeasures_after_single_axis_correction(self):
+        """Back off from a close edge with no yaw command, then use the settled pose."""
+        m = Mock(respawns=0)
+        yaw = -np.pi / 2
+        settled = (12.25, 16.75, yaw)
+        m.m_pose.side_effect = [(12.25, 16.58, yaw), settled]
+        with patch("custom.mission_3.mission_3.send_cmd") as send:
+            self.assertEqual(Mission3.place(m, *settled, tol_far=0.12), settled)
+        self.assertTrue(send.called)
+        for call in send.call_args_list:
+            _, vx, vy, wz = call.args
+            self.assertLess(vx, 0.0)
+            self.assertAlmostEqual(vy, 0.0)
+            self.assertEqual(wz, 0.0)
+        m.nav.settle.assert_called_once_with(0.8)
 
     def test_jump_landings_and_bypass_have_floor_for_every_gap_order(self):
         """120개 순열에서 추정 순서로 계산한 도약 경계와 보행 구간을 공식 지형과 대조한다."""

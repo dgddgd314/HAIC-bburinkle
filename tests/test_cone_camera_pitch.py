@@ -37,3 +37,20 @@ class ConeCameraPitchTests(unittest.TestCase):
         observed = detector.classify_once()
         self.assertEqual({s: c for s, (c, _) in observed.items()},
                          {"left": "blue", "middle": "green", "right": "orange"})
+
+    def test_visible_blue_cone_without_complete_colour_order(self):
+        """Keep a clearly visible target when the other windows are empty or ambiguous."""
+        detector = Mock()
+        detector.img = (None, 0)
+        detector.classify_once.return_value = {
+            "left": ("blue", np.array([0, 80, 0])),
+            "middle": ("orange", np.array([52, 0, 60])),
+            "right": (None, np.zeros(3)),
+        }
+
+        def next_frame(_seconds):
+            """Advance the camera timestamp between independent observations."""
+            detector.img = (None, detector.img[1] + 1)
+
+        with patch("custom.perception.cones.time.sleep", side_effect=next_frame):
+            self.assertEqual(ConeDetector.observe(detector, frames=3), {"left": "blue"})

@@ -1,0 +1,40 @@
+{
+  "result": "run_20261210-233601.json",
+  "request_id": "1796913362921232368",
+  "commit": "57e07a209d3ea54bdb59adbbdba91ab9eb637236",
+  "source_logs": [
+    "practice-1796913349838438413.log",
+    "jumps.jsonl"
+  ],
+  "events": [
+    "[mission 2] target cone: blue",
+    "[cones] 5 frames, votes left: g0 b518 o0, middle: g1017 b0 o0, right: g0 b0 o1741 -> {'left': 'blue', 'middle': 'green', 'right': 'orange'}",
+    "[mission 2] blue cone is left -> go to (14.00, 24.05)",
+    "[mission 2] settled 0.09 m from target after 48 s",
+    "[INFO] [1796913463.064734888] [mujoco_sim]: Scenario after fell over: m1 goal (15.36, 4.61), m2 blue, cones green | blue | orange, rooms medical | cafeteria | classroom, ball (7.54, 7.56), gaps 0.35 | 0.50 | 0.75 | 0.85 | 0.65",
+    "35.2s [mission 3] attempt 1: respawned (35 s)",
+    "96.4s [mission 3] attempt 2: failed (96 s)",
+    "166.3s [mission 3] gap 3 (0.75 m): at (12.22, 16.89, -92 deg), 0.44 m before edge -> jump 1.75 m",
+    "169.5s [mission 3] gap 3: recovered, max tilt 22 deg",
+    "170.5s [mission 3] gap 3: localized again",
+    "171.2s [mission 3] gap 3: landed at (12.17, 15.12), 0.58 m past the edge (planned 0.45)",
+    "185.6s [mission 3] attempt 3: ok (186 s)"
+  ],
+  "jumps": [
+    {
+      "command_m": 1.711,
+      "result": "recovered",
+      "max_tilt_deg": 22.0
+    },
+    {
+      "command_m": 1.75,
+      "result": "recovered",
+      "max_tilt_deg": 22.4
+    },
+    {
+      "command_m": 1.708,
+      "result": "recovered",
+      "max_tilt_deg": 23.0
+    }
+  ]
+}
