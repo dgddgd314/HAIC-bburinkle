@@ -1,6 +1,12 @@
-# 팀 작업 현황 · 2026-12-06
+# 팀 작업 현황 · 2026-12-10
 
-## 실험 브랜치의 M3 점프
+## main에 통합한 변경
+
+- M3 기본 전략은 `53eb2f83`의 LiDAR 점프다. 입구에서 절벽 폭 순서를 추정하고 착지 후 다시 관측한다. 기존 M2 콘 이탈 동작과 리스폰 중단 처리를 포함한다. 원본 `feat/m3-random-gap-order`의 위치추정·절벽 인식은 이 버전에 이식했다.
+- M5는 OpenPI 학습 설정 `pi05_haic_m5_lora`와 팀 GPU에서 재현한 의존성 잠금을 포함한다. 평가용 M5 미션은 아직 구현 전이다.
+- [12월 10일 제출 점검 기록](review/진행현황_점검_20261210.md)은 통합 전 브랜치 상태를 기록했다. 현재 제출 폴더는 저장소 루트에서 `python docs/review/check_submission.py`로 확인할 수 있다.
+
+## 12월 6일 M3 깊이 카메라 점프 실험
 
 `experiment/m3-shuffled-jumps`의 `18015c9d`로 팀 GPU의 공식 웹 화면에 영문 명령을 한 번 제출했다. 기본 배치에서 절벽 폭 순서만 `0.85 / 0.35 / 0.75 / 0.50 / 0.65 m`로 바꿨다. M1–M4 전부 PASS였고, 명령 제출부터 마지막 판정까지 500.3초, 리스폰 0회였다. M3는 첫 점프 전에 자동으로 한 번 재시도한 뒤 1·3·5번 틈을 뛰어 136.2초에 출구에 도착했다. M4는 방 3개를 맞히고 북쪽 교실에 진입했다. [공식 판정](verification/run_20261206-000240.json) · [웹 완료 상태](verification/web_20261206-000240.json) · [점프 센서 기록 요약](verification/m3_jumps_20261206-000240.json)
 
@@ -31,11 +37,11 @@
 | GPU 웹 입력, 운영 코드 `6604119b` | M2 성공 위치 (15.55, 24.26)가 경로 지도의 여유 거리 안에 걸려 M3가 5.02초 만에 실패. [판정](verification/run_20261205-224328.json) |
 | GPU 자동 실행, 수정 코드 `ed59734c` | 콘에서 물러난 뒤 입구로 합류. 기본 배치에서 M1–M3 3/3, 리스폰 0, M3 389.0초. [판정](verification/run_20261205-231817.json) |
 
-**다음 제출 검증**은 깨끗한 조교 원본에 현재 `src/custom/`만 복사하고 문서에 적힌 의존성과 팀 모델 서버만 연결한 뒤, 공식 웹 화면에서 영문 명령을 제출해 M1–M4를 연속 실행하는 것이다. 다른 콘·방·절벽 배치, 30분 제한, 수동 개입 여부와 심판 결과를 함께 기록한다. M5 학습은 `origin/mission5-openpi-training`, M6 걷기 득점 실험은 로컬 `feat/mission-6`에서 별도 진행 중이다. 이 두 작업의 제출 통합과 최종 policy 학습 자료 수합은 남아 있다.
+**다음 제출 검증**은 깨끗한 조교 원본에 현재 `src/custom/`만 복사하고 문서에 적힌 의존성과 팀 모델 서버를 연결한 뒤, 공식 웹 화면에서 영문 명령 한 번으로 연속 실행하는 것이다. 콘·방·절벽 배치, 30분 제한, 수동 개입 여부와 심판 결과를 함께 기록한다. M6 후보는 공용 카메라 하향 15°의 학습 킥(`feat/mission-1-2-3-6`)과 35°의 보행 밀기(`feat/m6-v3`)다.
 
 ## 서버 운영과 폴더
 
 - 운영 수정은 대표 저장소의 `main`에 커밋해 `origin/main`으로 올린다. 서버 반영 시 `git status -sb`와 `git rev-parse HEAD`로 양쪽을 확인하고 fast-forward로 갱신한다. 이미 떠 있는 연습기는 다음 세션 시작 때 새 코드를 읽는다.
 - 같은 팀 GitHub를 이 PC는 `origin`, GPU는 `team`으로 부른다. GPU의 기존 `origin`은 M5 로컬 저장소다. 운영 소스 갱신 명령은 GPU의 `~/m1-m4/repo`에서 `git fetch team main` 후 `git merge --ff-only team/main`이다. 먼저 `git branch --show-current`가 `main`인지 확인한다.
 - GPU 공식 연습은 `~/m1-m4/repo/run_team_web.sh`에서 시작한다. 결과는 `~/m1-m4/repo/src/results/`에 있다. 로봇 뷰·상태·Top View를 제공하는 [대시보드 소스](../team5-live/)는 별도 폴더이며 서버 실행 사본은 `~/team5-live/`다. 대시보드 수정 시 해당 소스도 동기화한다. 연습 중 초기화 버튼은 세션을 새로 시작한다.
-- 이 PC의 저장소 상위 `archive/`에는 기존 M1–M4 통합·M2→M3 검증·M6 실험 worktree와 GPU 접속 키트가 있다. M6 Linux 연습은 상위 폴더에서 `bash archive/HAIC-M6/run_m6_linux.sh`로 시작한다. Git worktree를 다시 옮길 때는 대표 저장소에서 `git worktree move`를 사용한다.
+- 이 PC의 저장소 상위 `archive/`에는 기존 M1–M4 통합·M2→M3 검증·구버전 M6 실험 worktree와 GPU 접속 키트가 있다. 35° 보행 밀기 연습은 상위 폴더에서 `bash HAIC-M6-v3/run_m6_linux.sh`로 시작한다.
