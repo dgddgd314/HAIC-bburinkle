@@ -1,0 +1,35 @@
+{
+  "logged_iterations": 60000,
+  "initial_1000_mean": {
+    "Mean reward": 0.63418,
+    "Mean episode length": 40.42417,
+    "Metrics/motion/error_body_pos": 0.1897501,
+    "Metrics/motion/error_anchor_pos": 0.2875304,
+    "Metrics/motion/error_body_rot": 0.6339031,
+    "Metrics/motion/error_joint_pos": 1.8487652,
+    "Iteration time": 0.6536500000000001
+  },
+  "final_1000_mean": {
+    "Mean reward": 32.56786,
+    "Mean episode length": 492.35794,
+    "Metrics/motion/error_body_pos": 0.0567206,
+    "Metrics/motion/error_anchor_pos": 0.1823788,
+    "Metrics/motion/error_body_rot": 0.1782283,
+    "Metrics/motion/error_joint_pos": 0.656915,
+    "Iteration time": 0.63634
+  },
+  "last_iteration": {
+    "iteration": 59999,
+    "Mean reward": 32.02,
+    "Mean episode length": 485.1,
+    "Metrics/motion/error_body_pos": 0.0786,
+    "Metrics/motion/error_anchor_pos": 0.1411,
+    "Metrics/motion/error_body_rot": 0.1824,
+    "Metrics/motion/error_joint_pos": 0.6147,
+    "Iteration time": 0.64
+  },
+  "training_elapsed": "10:47:34",
+  "wrapper_exit_code": 2,
+  "wrapper_error": "Shell script modified while running; post-training syntax error",
+  "training_completion_evidence": "60000 consecutive iteration records; checkpoint iter=59999"
+}
