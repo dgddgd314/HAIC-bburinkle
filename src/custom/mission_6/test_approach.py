@@ -15,6 +15,26 @@ from custom.navigation.nav import GridMap, Navigator
 
 
 class ApproachTests(unittest.TestCase):
+    def test_second_goal_view_keeps_robot_on_goal_side(self):
+        """골 안의 공을 재확인할 때에도 골키퍼 통로 밖에서 공을 향한다."""
+        nav = Mock()
+        nav.grid = GridMap()
+        nav.pose.return_value = (10.1, 1.65, -math.pi / 2)
+        ball = (10.08, 0.72)
+        self.assertTrue(approach_goal_view(nav, ball, behind_keeper=True))
+        x, y = nav.go_to.call_args.args
+        self.assertLess(y, 2.0)
+        self.assertGreater(math.dist((x, y), ball), 1.5)
+        self.assertAlmostEqual(nav.turn_to.call_args.args[0], math.atan2(ball[1] - y, ball[0] - x))
+
+    def test_goal_line_push_takes_short_path_inside_posts(self):
+        """양쪽 골선 앞에서 보행 마무리는 통로를 비스듬하게 횡단하지 않는다."""
+        push = WalkingPush()
+        for x, lane in [(7.7, 8.0), (10.1, 10.5)]:
+            self.assertEqual(contact_plan((x, 2.05), push, push, lane), (push, (0.0, -1.0)))
+            finisher = object()
+            self.assertIs(contact_plan((x, 2.05), push, finisher, lane)[0], finisher)
+
     def test_keeper_does_not_launch_in_a_missed_window(self):
         """영상보다 현재 시계가 앞서거나 시작 시점을 놓치면 다음 왕복까지 기다린다."""
         mission, nav = Mock(), Mock()
