@@ -177,47 +177,48 @@ class Mission3(Mission):
         super().log(text if t0 is None else f"{time.monotonic() - t0:6.1f}s {text}")
 
     # ------------------------------------------------------------------ motion helpers
-    def place(self, x, y, yaw, tol=POS_TOL, timeout=8.0) -> bool:
-        """Precise stand-still placement: holonomic P control in the body frame."""
+    def place(self, x, y, yaw, tol_far, timeout=18.0):
+        """Correct one take-off axis per short pulse and remeasure only after the gait settles."""
         deadline = time.monotonic() + timeout
-        good = 0
         r0 = self.respawns
-        try:
-            while time.monotonic() < deadline:
-                if self.respawns != r0:
-                    return False
-                if not self.localized():
-                    self.stop()
-                    good = 0
-                    time.sleep(0.1)
-                    continue
-                p = self.m_pose()
-                if p is None:
-                    continue
-                ex, ey, eyaw = x - p[0], y - p[1], wrap(yaw - p[2])
-                c, s = math.cos(p[2]), math.sin(p[2])
-                bx, by = c * ex + s * ey, -s * ex + c * ey
-                if -TOL_CLOSE < bx < tol and abs(by) < TOL_SIDE and abs(eyaw) < YAW_TOL:
-                    good += 1
-                    if good >= 2:                    # ~0.1 s inside the tolerance
-                        return True
+        while self.respawns == r0 and time.monotonic() < deadline:
+            if not self.localized():
+                self.nav.settle(0.2)
+                continue
+            p = self.m_pose()
+            if p is None:
+                continue
+            dx, dy = x - p[0], y - p[1]
+            eyaw = wrap(yaw - p[2])
+            if -tol_far <= dy <= TOL_CLOSE and abs(dx) <= TOL_SIDE and abs(eyaw) <= YAW_TOL + math.radians(1):
+                return p
+            vx = vy = wz = 0.0
+            if not -tol_far <= dy <= TOL_CLOSE or abs(dx) > TOL_SIDE:
+                # Clear the near edge first. Leave an already acceptable axis alone.
+                if dy > TOL_CLOSE or abs(dx) <= TOL_SIDE:
+                    dx = 0.0
+                    dy += (tol_far - TOL_CLOSE) / 2
                 else:
-                    good = 0
-                vx = max(-0.3, min(0.3, 1.0 * bx))     # slow final approach: a fast stop spoils the jump
-                vy = max(-0.25, min(0.25, 1.0 * by))
-                wz = max(-0.8, min(0.8, 1.5 * eyaw))
-                # the walking policy ignores small commands: push at least MIN_MOVE (short pulses)
-                if not -TOL_CLOSE * 0.5 < bx < tol * 0.5 and abs(vx) < MIN_MOVE[0]:
-                    vx = math.copysign(MIN_MOVE[0], bx)
-                if abs(by) > TOL_SIDE * 0.5 and abs(vy) < MIN_MOVE[1]:
-                    vy = math.copysign(MIN_MOVE[1], by)
-                if abs(eyaw) > YAW_TOL * 0.5 and abs(wz) < MIN_MOVE[2]:
-                    wz = math.copysign(MIN_MOVE[2], eyaw)
-                send_cmd(self, vx, vy, wz)          # real m/s, rad/s
-                time.sleep(0.05)
-            return False
-        finally:
-            self.stop()
+                    dy = 0.0
+                distance = math.hypot(dx, dy)
+                c, sn = math.cos(p[2]), math.sin(p[2])
+                speed = max(MIN_MOVE[:2])
+                vx, vy = speed * (c * dx + sn * dy) / distance, speed * (-sn * dx + c * dy) / distance
+                duration = min(0.35, max(0.14, 0.55 * distance / speed))
+            else:
+                wz = math.copysign(MIN_MOVE[2], eyaw)
+                duration = min(0.22, max(0.10, 0.55 * abs(eyaw) / abs(wz)))
+            self.log(f"[mission 3] adjust ({p[0]:.2f}, {p[1]:.2f}, {math.degrees(p[2]):.1f} deg), "
+                     f"pulse ({vx:.2f}, {vy:.2f}, {wz:.2f}) for {duration:.2f}s")
+            until = time.monotonic() + duration
+            try:
+                while self.respawns == r0 and time.monotonic() < until:
+                    send_cmd(self, vx, vy, wz)
+                    time.sleep(0.04)
+            finally:
+                self.stop()
+            self.nav.settle(0.8)
+        return None
 
     def drive(self, x, y, yaw, tol=0.12, timeout=30.0, vmax=V_DRIVE, vy_max=VY_DRIVE,
               yaw_tol=math.radians(10.0), through=False) -> bool:
@@ -342,20 +343,10 @@ class Mission3(Mission):
             # the capped 1.75 m and landed 0.14 m past the edge)
             tol_far = max(0.04, min(POS_TOL, MAX_TARGET - (BEFORE + (hi - lo) + PAST + bias) - 0.02)) + 0.05
 
-            def safe(q):
-                return (q is not None and -TOL_CLOSE <= q[1] - ty <= tol_far and abs(q[0] - jx) <= TOL_SIDE
-                        and abs(wrap(SOUTH - q[2])) <= YAW_TOL + math.radians(1.0))
-
-            p = self.nav.pose()
-            if not safe(p):
-                self.log(f"[mission 3] gap {i}: stopped at {p}, correcting once")
-                self.place(jx, ty, SOUTH, tol=tol_far, timeout=6.0)
-                self.nav.settle(0.8)
-                p = self.nav.pose()
-                if not safe(p):
-                    self.log(f"[mission 3] gap {i}: still off ({p}), not jumping")
-                    return "respawned" if fell() else "failed"
-            p = self.nav.pose()
+            p = self.place(jx, ty, SOUTH, tol_far)
+            if p is None:
+                self.log(f"[mission 3] gap {i}: take-off pose outside limits, holding position")
+                return "respawned" if fell() else "failed"
             before = p[1] - hi                       # measured distance behind the edge
             target = min(before + (hi - lo) + PAST + bias, MAX_TARGET)
             self.log(f"[mission 3] gap {i} ({hi - lo:.2f} m): at ({p[0]:.2f}, {p[1]:.2f}, "

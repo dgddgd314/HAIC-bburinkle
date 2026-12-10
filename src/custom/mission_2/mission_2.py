@@ -14,9 +14,9 @@ import threading  # noqa: E402
 import time  # noqa: E402
 from std_msgs.msg import Empty  # noqa: E402
 
-from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
+from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
-from custom.perception.cones import ConeDetector, goal_for, slot_of  # noqa: E402
+from custom.perception.cones import CONE_SLOTS, ConeDetector, goal_for, slot_of  # noqa: E402
 
 DOOR_VIEW = (15.5, 20.15)        # mission 2 start, in front of the cone-room door, facing +y
 INSIDE_VIEW = (15.5, 22.3)       # closer look if the first one is unsure
@@ -67,9 +67,20 @@ class Mission2(Mission):
             order = self.look(INSIDE_VIEW)
             slot = slot_of(order, color)
         if slot is None:
-            self.log("[mission 2] target colour not found")
+            p = self.nav.pose()
+            if p and math.dist(p[:2], INSIDE_VIEW) < 0.4:
+                for candidate, (x, y) in CONE_SLOTS.items():
+                    if candidate in order or self.respawned.is_set():
+                        continue
+                    if self.nav.turn_to(math.atan2(y - p[1], x - p[0])):
+                        self.nav.settle(0.5)
+                        seen = self.cones.observe(timeout=4.0, frames=3)
+                        slot = slot_of(seen, color)
+                        if slot is not None:
+                            break
+        if slot is None:
             self.stop()
-            return self.result()
+            return MissionResult(self.MISSION, status=FAIL, detail=f"{color} cone not observed")
 
         gx, gy = goal_for(slot)
         self.log(f"[mission 2] {color} cone is {slot} -> go to ({gx:.2f}, {gy:.2f})")

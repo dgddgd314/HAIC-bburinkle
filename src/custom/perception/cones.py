@@ -10,7 +10,6 @@ intrinsics, then classify the pixels there by hue.
 """
 from __future__ import annotations
 
-import math
 import os
 import time
 from pathlib import Path
@@ -119,8 +118,9 @@ class ConeDetector:
         return out
 
     def observe(self, timeout: float = 10.0, frames: int = 5, debug_dir: str | None = None):
-        """Vote over several frames. Returns {slot: colour} (colours unique when possible)."""
+        """Vote across fresh images and return slots with a distinct, directly observed colour."""
         debug_dir = debug_dir or os.environ.get("HAIC_DEBUG_DIR")
+        view = time.monotonic_ns()
         end = time.monotonic() + timeout
         total = {s: np.zeros(3) for s in CONE_SLOTS}
         n = 0
@@ -128,7 +128,7 @@ class ConeDetector:
         while time.monotonic() < end and n < frames:
             if self.img is not None and self.img[1] != last_stamp:
                 last_stamp = self.img[1]
-                dbg = str(Path(debug_dir) / f"cones_{n}.png") if debug_dir else None
+                dbg = str(Path(debug_dir) / f"cones_{view}_{n}.png") if debug_dir else None
                 r = self.classify_once(dbg)
                 if r is not None:
                     for s, (_, v) in r.items():
@@ -138,16 +138,13 @@ class ConeDetector:
         if n == 0:
             self.log("[cones] no camera image / camera TF")
             return {}
-        # assignment: the three colours are all different -> best permutation of votes
-        import itertools
-        slots = list(CONE_SLOTS)
-        ranked = sorted((sum(total[s][k] for s, k in zip(slots, perm)), perm)
-                        for perm in itertools.permutations(range(3)))
-        best_score, best = ranked[-1]
-        if best_score == ranked[-2][0] or any(total[s][k] < 15 for s, k in zip(slots, best)):
-            self.log("[cones] ambiguous or missing colours; need another view")
-            return {}
-        order = {s: COLORS[k] for s, k in zip(slots, best)}
+        # Accept a visible slot on its own. A clipped or occluded neighbour has no vote.
+        order = {}
+        for slot, votes in total.items():
+            runner_up, best = np.argsort(votes)[-2:]
+            if votes[best] >= 15 * n and votes[best] >= 2 * votes[runner_up]:
+                order[slot] = COLORS[best]
+        order = {slot: color for slot, color in order.items() if list(order.values()).count(color) == 1}
         self.log(f"[cones] {n} frames, votes " +
                  ", ".join(f"{s}: g{int(v[0])} b{int(v[1])} o{int(v[2])}" for s, v in total.items()) +
                  f" -> {order}")
@@ -179,6 +176,3 @@ def goal_for(slot: str):
     """Mission 2 success box centre: 0.75 m in front of the cone, towards the door (-y)."""
     cx, cy = CONE_SLOTS[slot]
     return cx, cy - 0.75
-
-
-_ = math
