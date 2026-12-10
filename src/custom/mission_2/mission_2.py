@@ -22,7 +22,7 @@ DOOR_VIEW = (15.5, 20.15)        # mission 2 start, in front of the cone-room do
 INSIDE_VIEW = (15.5, 22.3)       # closer look if the first one is unsure
 GOAL_TOL = 0.10                  # success box is 0.5 x 0.5 m (+-0.25)
 RETRY_TOL = 0.18
-V_MAX, W_MAX = 1.8, 1.6          # real m/s, rad/s (fast walking policy, navigation/walk_cmd.py)
+V_MAX, W_MAX = 0.6, 0.9          # real m/s, rad/s (fast walking policy, navigation/walk_cmd.py)
 
 
 class Mission2(Mission):
@@ -87,12 +87,19 @@ class Mission2(Mission):
         # Brake and turn clear of the cone. Follow the final short, straight approach
         # with the same slow step-and-settle feedback used for navigation stop drift.
         staging = (gx, gy - 0.65)
-        if not self.nav.go_to(*staging, tol=0.15, timeout=120.0, final_yaw=math.pi / 2):
+        for _ in range(2):
+            self.nav.go_to(*staging, tol=0.15, timeout=120.0, final_yaw=math.pi / 2)
+            self.nav.settle(0.6)
+            p = self.nav.pose()
+            if self.respawned.is_set():
+                break
+            if (p and math.dist(p[:2], (gx, gy)) < 1.1
+                    and self.nav.grid.segment_free(*p[:2], gx, gy)):
+                break
+        else:
             return MissionResult(self.MISSION, status=FAIL, detail="Cone approach point unreachable")
-        self.nav.settle(0.6)
-        p = self.nav.pose()
-        if p is None or math.dist(p[:2], staging) > 0.5:
-            return MissionResult(self.MISSION, status=FAIL, detail="Cone approach pose lost")
+        if self.respawned.is_set():
+            return MissionResult(self.MISSION, status=FAIL, detail="Respawn during cone approach")
         distance = self.nav.stop_at(gx, gy, tol=GOAL_TOL, tries=5)
         self.log(f"[mission 2] settled {distance:.2f} m from target after {time.monotonic() - t0:.0f} s")
         self.stop()

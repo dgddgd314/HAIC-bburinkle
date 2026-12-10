@@ -73,7 +73,7 @@ POS_TOL = 0.20                    # too far back: a longer jump (MAX_TARGET may 
 TOL_CLOSE = 0.08                  # too close to the edge (toe margin ~0.15 m at BEFORE)
 TOL_SIDE = 0.10                   # sideways: landings stay >= ~0.15 m from the floor seams (JUMP_XS)
 YAW_TOL = math.radians(4.0)       # the jump goes where G1 faces: 9 deg landed 0.57 m sideways (seam)
-V_CORRIDOR = 1.8                  # m/s, corridor walk to the entrance (fast policy: 1.96 m/s offline)
+V_CORRIDOR = 0.65                 # m/s, brake at turns between the cone room and cliff entrance
 V_DRIVE, VY_DRIVE, W_DRIVE = 0.6, 0.4, 1.0     # holonomic moves inside the cliff room (1.0 m/s overshot into gap 3)
 V_COLUMN = 0.75                   # m/s, south along the east column to each take-off point (braking 0.6 m/s^2)
 VX_BACK = 0.25                    # backwards walking is the least stable
