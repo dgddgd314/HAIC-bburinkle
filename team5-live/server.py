@@ -15,6 +15,8 @@ from urllib.request import urlopen
 import rclpy
 from geometry_msgs.msg import Twist
 from PIL import Image
+from rclpy.context import Context
+from rclpy.executors import SingleThreadedExecutor
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import Image as RosImage
@@ -87,6 +89,25 @@ def camera(msg):
     buf = io.BytesIO()
     image.save(buf, "JPEG", quality=80)
     frame = now, buf.getvalue()
+
+
+def receive_camera():
+    """시뮬레이터 교체 후 영상이 끊기면 카메라 전용 ROS 연결을 다시 맺는다."""
+    while rclpy.ok():
+        context = Context()
+        context.init(args=[], initialize_logging=False)
+        node = rclpy.create_node("team5_front_camera", context=context)
+        executor = SingleThreadedExecutor(context=context)
+        try:
+            node.create_subscription(RosImage, "/camera/color/image_raw", camera, qos_profile_sensor_data)
+            executor.add_node(node)
+            connected_at = time.monotonic()
+            while rclpy.ok() and time.monotonic() - max(connected_at, frame[0]) < 8.0:
+                executor.spin_once(timeout_sec=0.5)
+        finally:
+            executor.shutdown()
+            node.destroy_node()
+            context.shutdown()
 
 
 def motion(msg):
@@ -249,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node("team5_public_dashboard")
-    node.create_subscription(RosImage,"/camera/color/image_raw",camera,qos_profile_sensor_data)
+    threading.Thread(target=receive_camera, name="front-camera", daemon=True).start()
     node.create_subscription(Twist,"/cmd_vel",motion,qos_profile_sensor_data)
     threading.Thread(target=rclpy.spin,args=(node,),daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1",17951),Handler).serve_forever()
