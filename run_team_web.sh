@@ -18,11 +18,27 @@ trap 'rm -f -- "$config"' EXIT
 python - "$config" <<'PY'
 import sys
 import os
+import json
+from urllib.request import Request, urlopen
 import yaml
 from pathlib import Path
 
+# 시뮬레이터가 GPU 메모리를 점유하기 전에 플래너와 같은 모델·문맥을 적재한다.
+host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+if not host.startswith(("http://", "https://")):
+    host = "http://" + host
+model = os.getenv("HAIC_PLANNER_MODEL", "qwen3.5:4b")
+body = {"model": model, "stream": False, "keep_alive": "30m", "options": {"num_ctx": 4096}}
+request = Request(host + "/api/generate", json.dumps(body).encode(), {"Content-Type": "application/json"})
+with urlopen(request, timeout=180) as response:
+    if not json.load(response).get("done"):
+        raise RuntimeError(f"Planner model did not finish loading: {model}")
+print(f"[practice] Planner model ready: {model}", flush=True)
+
 config = yaml.safe_load(Path("main_config.yaml").read_text())
 config["simulator"]["view"] = False
+if not config["simulator"].get("shadow_size"):
+    config["simulator"]["shadow_size"] = 2048
 if snapshot := os.getenv("TEAM5_SCENARIO_OUT"):
     config["simulator"]["extra_args"] += ["--scenario-out", snapshot]
 config["instruction"]["open_browser"] = False
