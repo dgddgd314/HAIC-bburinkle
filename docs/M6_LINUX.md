@@ -1,5 +1,9 @@
 # M6 v3 공식 판정 실행
 
+## 팀 main 기본 학습 킥 · 2026-12-11
+
+저장소 루트에서 `bash run_m6_linux.sh`를 실행한다. 공식 웹 연습도 같은 학습 킥을 기본으로 사용한다. `M6_FINISHER=push`는 기존 보행 밀기, `M6_FINISHER=kick`는 기존 보행 접근 후 인사이드 패스 마무리를 선택한다. 아래 날짜별 기록은 당시 전략과 커밋 기준이다. [case-09 비교와 공식 판정](verification/m6_repeat_0630_20261211/README.md)
+
 ## 골선 앞 재접촉 · 2026-12-10
 
 소스 `93a7f8a9`에서 골키퍼 통과 후 득점 재확인 경로를 수정했다. 공 `(10.065, 2.007)`에서 122.39초, 115.53초, 110.85초로 세 번 모두 공식 PASS였다. 기존 랜덤 14번과 9번도 PASS했고, 다섯 번 모두 리스폰 0회였다. 자동 검사 53개가 통과했다. [실패 로그, 수정 내용과 재현 방법](M6_GOAL_LINE_20261210.md)
@@ -291,7 +295,7 @@ Ubuntu 22.04와 ROS 2 Humble에서 `final_project`를 열고 다음 명령을 �
 bash HAIC-M6-v3/run_m6_linux.sh
 ```
 
-11주차 학습 킥을 마무리로 선택하려면 `M6_FINISHER=kick bash HAIC-M6-v3/run_m6_linux.sh`를 실행한다. 관측한 공이 선택한 골대 가장자리 목표에서 2.0 m 이내이고 가로 정렬을 마쳤을 때만 킥을 사용한다. 기본값 `push`는 골대 앞에서도 걷기로 마무리한다. 거리 기준과 접촉 길이는 첫 실험용 설정이다.
+기본값 `timed_kick`은 골키퍼 위상을 추정한 뒤 새 속도 조건부 정책으로 찬다. 예전 실험을 재현할 때는 `M6_FINISHER=push`로 보행 밀기를, `M6_FINISHER=kick`으로 보행 접근 후 11주차 인사이드 패스를 선택한다.
 
 창 없는 연습 환경에서는 `env -u DISPLAY -u WAYLAND_DISPLAY bash HAIC-M6-v3/run_m6_linux.sh`로 EGL을 사용한다. 실행기는 기존 Linux Conda 환경 `haic_m6`의 라이브러리를 재사용하고 모듈·모델은 현재 폴더에서 읽는다. 기본 배치는 `src/scenarios/default.yaml`이다. 다른 배치는 실행기에 시나리오 하나를 전달한다(절대 경로 또는 이 worktree의 `src/` 기준 경로).
 
@@ -301,4 +305,4 @@ bash HAIC-M6-v3/run_m6_linux.sh
 
 ## 킥 자산과 제출
 
-런타임은 `src/custom/models/inside_pass_actor.npz`를 사용한다. 개발용 변환기는 `src/custom/mission_6/tools/export_kick_policy.py`다. 원본 학습 체크포인트는 11주차 과제의 `model_59999.pt`이며 기준 동작은 `inside_pass_20261124_g1_29dof_50hz.npz`다. 최종 제출용 학습 코드·데이터셋 수합과 깨끗한 조교 환경의 웹 검증은 별도로 남아 있다.
+기본 학습 킥은 `src/custom/models/kick_speed_v5b_2000.npz`를 사용한다. 선택형 11주차 패스의 모델은 `src/custom/models/inside_pass_actor.npz`, 변환기는 `src/custom/mission_6/tools/export_kick_policy.py`다. 11주차 체크포인트는 `model_59999.pt`, 기준 동작은 `inside_pass_20261124_g1_29dof_50hz.npz`다. 최종 제출용 학습 코드·데이터셋 수합과 깨끗한 조교 환경의 웹 검증은 별도로 남아 있다.

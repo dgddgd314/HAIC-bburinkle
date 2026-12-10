@@ -4,7 +4,7 @@
 
 - M3 기본 전략은 `53eb2f83`의 LiDAR 점프다. 입구에서 절벽 폭 순서를 추정하고 착지 후 다시 관측한다. 기존 M2 콘 이탈 동작과 리스폰 중단 처리를 포함한다. 원본 `feat/m3-random-gap-order`의 위치추정·절벽 인식은 이 버전에 이식했다.
 - M5는 OpenPI 학습 설정 `pi05_haic_m5_lora`와 팀 GPU에서 재현한 의존성 잠금을 포함한다. 평가용 M5 미션은 아직 구현 전이다.
-- M6 기본 전략은 `feat/m6-v3`의 짧은 보행 밀기와 재관측이다. M2 콘과 M6 공은 같은 35° 카메라 보정을 사용한다. M6 단독 연습은 이 저장소 루트에서 `bash run_m6_linux.sh`로 실행한다. [Linux 실행 안내](M6_LINUX.md) · [병합 전 M6 단독 랜덤 배치 판정](M6_RANDOM_20261210.md)
+- M6 기본 전략은 골키퍼가 비키는 시각에 맞춰 차는 학습 킥이다. 정지 상태에서 35° 카메라로 공을 다시 측정하고, M4에서 이어갈 때는 교실 문과 복도를 거쳐 경기장에 들어간다. 단독 연습은 이 저장소에서 `bash run_m6_linux.sh`로 실행한다. [Linux 실행 안내](M6_LINUX.md) · [단독·연속 공식 비교](verification/m6_repeat_0630_20261211/README.md)
 - [12월 10일 제출 점검 기록](review/진행현황_점검_20261210.md)은 통합 전 브랜치 상태를 기록했다. 현재 제출 폴더는 저장소 루트에서 `python docs/review/check_submission.py`로 확인할 수 있다.
 
 ## 12월 6일 M3 깊이 카메라 점프 실험
@@ -47,4 +47,4 @@
 - 운영 수정은 대표 저장소의 `main`에 커밋해 `origin/main`으로 올린다. 서버 반영 시 `git status -sb`와 `git rev-parse HEAD`로 양쪽을 확인하고 fast-forward로 갱신한다. 이미 떠 있는 연습기는 다음 세션 시작 때 새 코드를 읽는다.
 - 같은 팀 GitHub를 이 PC는 `origin`, GPU는 `team`으로 부른다. GPU의 기존 `origin`은 M5 로컬 저장소다. 운영 소스 갱신 명령은 GPU의 `~/m1-m4/repo`에서 `git fetch team main` 후 `git merge --ff-only team/main`이다. 먼저 `git branch --show-current`가 `main`인지 확인한다.
 - GPU 공식 연습은 `~/m1-m4/repo/run_team_web.sh`에서 시작한다. 결과는 `~/m1-m4/repo/src/results/`에 있다. 로봇 뷰·상태·Top View를 제공하는 [대시보드 소스](../team5-live/)는 별도 폴더이며 서버 실행 사본은 `~/team5-live/`다. 대시보드 수정 시 해당 소스도 동기화한다. 연습 중 초기화 버튼은 세션을 새로 시작한다.
-- 이 PC의 저장소 상위 `archive/`에는 기존 M1–M4 통합·M2→M3 검증·구버전 M6 실험 worktree와 GPU 접속 키트가 있다. 35° 보행 밀기 연습은 상위 폴더에서 `bash HAIC-M6-v3/run_m6_linux.sh`로 시작한다.
+- 이 PC의 저장소 상위 `archive/`에는 기존 M1–M4 통합·M2→M3 검증·구버전 M6 실험 worktree와 GPU 접속 키트가 있다. 기존 보행 밀기 연습은 이 저장소에서 `M6_FINISHER=push bash run_m6_linux.sh`로 시작한다.

@@ -1,6 +1,6 @@
 # 팀 저장소 인수인계
 
-M6 단독 Linux 검증을 요청받으면 `docs/M6_LINUX.md`를 읽고 이 저장소 루트에서 `bash run_m6_linux.sh`로 v3 짧은 보행 밀기를 실행한다. 이번 실행의 공식 판정과 로그까지 확인한다.
+M6 단독 Linux 검증을 요청받으면 `docs/M6_LINUX.md`를 읽고 이 저장소 루트에서 `bash run_m6_linux.sh`로 v3 학습 킥을 실행한다. 보행 밀기를 지정한 경우 `M6_FINISHER=push`를 사용한다. 이번 실행의 공식 판정과 로그까지 확인한다.
 
 먼저 [팀 작업 현황](docs/README.md)과 [대회 v3 규칙](docs/대회규칙_v3.md)을 읽는다. 운영 코드와 인수인계는 팀 원격 `origin/main` 기준으로 관리한다. 조교 원본은 `upstream/main`이다.
 

@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""미션 6 축구: 공을 찾아 한 번에 차 넣는다.
+
+1. 경기장 문 안쪽 관측점으로 빠르게 걸어가 깊이 카메라로 공을 찾는다(없으면 좌우로 돌아보며).
+2. 공 뒤 준비점(2.2 m)으로 가서 공을 가까이서 다시 재고, 차는 자리(학습 배치)로 곧게 다가가 정렬.
+3. 골키퍼(3초 주기 사인 왕복)의 위상을 깊이 영상으로 맞춰, 공이 골키퍼 줄을 지날 때 골키퍼가
+   양 끝에 있도록 시작 시각을 고른 뒤 골 중앙으로 8 m/s 킥.
+4. 골 안에 공이 보이면 끝, 아니면 공을 다시 찾아 반복.
+"""
+from __future__ import annotations
+
+import math
+import sys
+import time
+from pathlib import Path
+
+SRC_ROOT = Path(__file__).resolve().parents[2]
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
+
+import copy  # noqa: E402
+import os  # noqa: E402
+import threading  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
+from custom.navigation.nav import Navigator  # noqa: E402
+from custom.navigation.walk_cmd import send  # noqa: E402
+from custom.mission_6.field_vision import FieldVision, GOAL_BOX  # noqa: E402
+from custom.mission_6.stance_turn import turn_to_stopped
+from custom.mission_6.kick import Kick, t_cross  # noqa: E402
+
+GOAL = (9.25, 1.4)
+AIM = (9.25, 1.4)               # 골 중앙: 골키퍼가 양 끝에 있을 때 가장 멀다
+VIEW = (12.0, 9.0)              # 경기장 문 안쪽, 공 배치 범위(x 7.25-11.25, y 5.5-8.5) 전체가 보임
+VIEW_TARGET = (9.25, 7.0)
+VIEW2 = (12.3, 6.5)             # 두 번째 관측점: 공이 VIEW 바로 앞(카메라 아래)에 있을 때
+TURN_W = 1.2                    # 제자리 회전 명령(rad/s): 0.8-0.9는 서 있는 상태에서 거의 안 돈다
+SCAN_W = TURN_W                 # 돌면서 찾는 회전 속도
+SCAN_HALF = 1.3                 # 기준 방향 좌우로 이만큼(rad)
+GOAL_VIEW = (9.25, 5.2)         # 골 안 공 재확인 자리(골키퍼 줄 y 2.9에서 2.3 m 뒤)
+KEEPER_PERIOD = 3.0             # README: 3초에 한 번 왕복
+KICK_SPEED = 8.0                # m/s (오프라인 648회: 2.5-7 m 전부 골, 넘어짐 0)
+PRE_DIST = (2.2, 1.8, 1.4)      # 준비점: 차는 자리 뒤 거리 후보(공이 화면에 다 들어오게; 벽이 가까우면 짧게)
+POS_TOL, YAW_TOL = 0.035, 4.0   # 위치 정렬 목표, 몸 방향은 조준이 골 안이면 됨
+POS_OK = 0.05                   # 이 안이면 찬다(킥은 ±5 cm까지 성능 유지)
+POSTS = (6.82, 11.68)
+KEEPER_Y = 2.6                  # 골키퍼 줄(y 2.25~2.94) 가운데
+REMEASURE_MIN = 2.0             # 이보다 가까운 재측정은 공이 크게 움직였을 때만 믿는다
+MIN_KEEPER = 8                  # 골키퍼 표본 이만큼 모이면 위상 맞추기
+DEBUG = os.environ.get("M6_DEBUG") == "1"
+KEEPER_CLEAR = 1.3              # 공이 지날 때 골키퍼 중심이 조준점에서 이만큼 멀면 OK(반폭 0.35+공 0.11+여유)
+V_MAX, W_MAX = 1.8, 1.6
+
+
+def aim_ok(ball, ax):
+    """조준 x가 골 안에 충분히 들어오나: 멀수록 킥 방향 오차(약 ±5°)만큼 기둥에서 더 떨어져야 한다."""
+    if ax is None:
+        return False
+    margin = 0.35 + 0.1 * math.dist(ball, (ax, GOAL[1]))
+    return POSTS[0] + margin <= ax <= POSTS[1] - margin
+
+
+def keeper_line_x(ball, ax):
+    """공이 골키퍼 줄(y KEEPER_Y)을 지나는 x. 비스듬한 슛이면 조준 x와 다르다."""
+    if ball[1] <= KEEPER_Y + 0.1:
+        return ax
+    return ball[0] + (ax - ball[0]) * (KEEPER_Y - ball[1]) / (GOAL[1] - ball[1])
+
+
+def keeper_start(samples, now, cross, aim_x=GOAL[0]):
+    """골키퍼 x(t) = 9.25 + a sin(wt) + b cos(wt)를 맞추고, 시작 후 cross 초(공이 골키퍼 줄을 지날 때)에
+    골키퍼가 조준점 aim_x에서 충분히 멀리 있는 가장 이른 시작 시각. 표본이 모자라면 (None, 진폭)."""
+    if len(samples) < 5:
+        return None, None
+    t = np.array([s[0] for s in samples])
+    x = np.array([s[1] for s in samples]) - GOAL[0]
+    w = 2 * math.pi / KEEPER_PERIOD
+    A = np.column_stack((np.sin(w * t), np.cos(w * t)))
+    (a, b), *_ = np.linalg.lstsq(A, x, rcond=None)
+    amp = math.hypot(a, b)
+    if amp < 1.0:
+        return None, amp
+    ts = now + np.arange(0.0, KEEPER_PERIOD, 0.02)
+    gap = np.abs(GOAL[0] + a * np.sin(w * (ts + cross)) + b * np.cos(w * (ts + cross)) - aim_x)
+    need = min(KEEPER_CLEAR, gap.max() - 0.1)
+    return float(ts[np.argmax(gap >= need)]), amp
+
+
+class Mission6(Mission):
+    MISSION = 6
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.nav = Navigator(self, v_max=V_MAX, w_max=W_MAX)
+        # 빠른 걷기는 서 있다가 0.8-0.9 rad/s로 돌리면 거의 안 돈다(시계 방향 0.17-0.23 rad/s, 경로 따라가기가
+        # 120 s 멈춘 원인). 1.2면 양쪽 0.6 rad/s. 넓은 경기장이라 ICP 제한(0.9)을 이 미션에서만 올린다.
+        self.nav.W_ICP = TURN_W
+        self.vision = FieldVision(self)
+        self.kick = Kick(self)
+        self.keeper_samples = []          # (sim s, 골키퍼 x): 공에 다가가는 동안 계속 모은다
+        self._watch = None
+
+    # ------------------------------------------------------------------ keeper watcher
+    def _watch_keeper(self, stop):
+        t_wall = 0.0
+        while not stop.is_set():
+            k = self.vision.keeper(newer_than=t_wall)
+            t_wall = time.monotonic()
+            if k is not None:
+                self.keeper_samples.append(k)
+            time.sleep(0.02)
+
+    def watch_keeper(self, on: bool):
+        """공 뒤로 걸어가는 동안(골 쪽을 볼 때) 골키퍼를 미리 관찰해 둔다. 위상은 3초 주기라 오래된 표본도 유효."""
+        if on and self._watch is None:
+            self.keeper_samples = []
+            stop = threading.Event()
+            th = threading.Thread(target=self._watch_keeper, args=(stop,), daemon=True)
+            th.start()
+            self._watch = (stop, th)
+        elif not on and self._watch is not None:
+            self._watch[0].set()
+            self._watch[1].join(timeout=1.0)
+            self._watch = None
+
+    def log(self, text: str) -> None:
+        t0 = getattr(self, "_t0", None)
+        super().log(text if t0 is None else f"{text}  [t+{time.monotonic() - t0:.1f}s]")
+
+    # ------------------------------------------------------------------ helpers
+    def _scan(self, base):
+        """기준 방향 좌우 SCAN_HALF를 돌면서 계속 찾는다(영상 시각의 카메라 자세를 써서 도는 중에도 몇 mm).
+        같은 자리(0.15 m 안)에 두 번 보이면 그 평균."""
+        hits, last = [], [0.0]
+
+        def check():
+            b = self.vision.ball(frames=1, newer_than=last[0])
+            last[0] = time.monotonic()
+            if b is not None:
+                for h in hits:
+                    if math.dist(h, b) < 0.15:
+                        return ((h[0] + b[0]) / 2, (h[1] + b[1]) / 2)
+                hits.append(b)
+            return None
+
+        r = check()
+        if r is not None:
+            return r
+        p = self.nav.pose()
+        if p is None:
+            return None
+        o = math.atan2(math.sin(p[2] - base), math.cos(p[2] - base))   # 지금 방향이 기준에서 어느 쪽
+        sgn = 1.0 if o >= 0 else -1.0
+        if abs(o) > SCAN_HALF:                                          # 범위 밖이면 가까운 끝으로 먼저
+            self.nav.turn_to(base + sgn * SCAN_HALF, tol_deg=8.0)
+            r = check()
+            if r is not None:
+                return r
+        # 가까운 끝까지 쓸고, 반대 끝까지 쓴다
+        for goal_yaw, w in ((base + sgn * SCAN_HALF, sgn * SCAN_W), (base - sgn * SCAN_HALF, -sgn * SCAN_W)):
+            t_end = time.monotonic() + 2 * SCAN_HALF / SCAN_W * 2.5 + 3.0
+            while time.monotonic() < t_end:
+                p = self.nav.pose()
+                if p is None:
+                    break
+                d = math.atan2(math.sin(goal_yaw - p[2]), math.cos(goal_yaw - p[2]))
+                if d * w <= 0:
+                    break
+                send(self, 0.0, 0.0, w)
+                r = check()
+                if r is not None:
+                    self.stop()
+                    return r
+            self.stop()
+        return None
+
+    def enter_from_delivery_room(self):
+        """Leave the delivery room through its door before turning towards the pitch."""
+        if not self.nav.wait_localized():
+            return False
+        pose = self.nav.pose()
+        if pose is None:
+            return False
+        if pose[0] < 18.25:
+            return True
+        # Public east-room doorway centres, also used by the M4 survey.
+        door_y = min((3.59, 10.5, 17.5), key=lambda y: abs(y - pose[1]))
+        self.log(f"[M6] leaving delivery room at y={door_y:.2f} via the central corridor")
+        for x, y in ((16.3, door_y), (16.3, 10.5)):
+            if not self.walk(self.nav.grid, x, y, tol=0.16, v_max=0.65):
+                return False
+            self.nav.settle(0.5)
+        return True
+
+    def walk_and_look(self, spot, timeout=120.0):
+        """spot으로 걸어가면서 계속 공을 찾는다. 같은 자리(0.15 m 안)에 두 번 보이면 그 자리에서 멈추고 그 평균."""
+        hits, found = [], [None]
+        stop = threading.Event()
+
+        def look():
+            t = 0.0
+            while not stop.is_set() and found[0] is None:
+                b = self.vision.ball(frames=1, newer_than=t)
+                t = time.monotonic()
+                if b is not None:
+                    near = [h for h in hits if math.dist(h, b) < 0.15]
+                    if near:
+                        found[0] = ((near[0][0] + b[0]) / 2, (near[0][1] + b[1]) / 2)
+                    else:
+                        hits.append(b)
+                time.sleep(0.02)
+
+        th = threading.Thread(target=look, daemon=True)
+        th.start()
+        try:
+            self.nav.go_to(*spot, tol=0.3, timeout=timeout, abort=lambda: found[0] is not None,
+                           log_every=5.0 if DEBUG else 0.0)
+        finally:
+            stop.set()
+            th.join(timeout=2.0)
+        if found[0] is not None:
+            self.stop()
+            b = found[0]
+            self.log(f"[M6] ball seen while walking at ({b[0]:.2f}, {b[1]:.2f})")
+        return found[0]
+
+    def look_for_ball(self):
+        """VIEW에서 돌며 찾고, 없으면 VIEW2(공이 VIEW 바로 앞일 때)에서 다시."""
+        for spot in (None, VIEW2):
+            if spot is not None:
+                b = self.walk_and_look(spot, timeout=60.0)
+                if b is not None:
+                    return b
+            p = self.nav.pose()
+            if p is None:
+                return None
+            b = self._scan(math.atan2(VIEW_TARGET[1] - p[1], VIEW_TARGET[0] - p[0]))
+            if b is not None:
+                self.log(f"[M6] ball seen at ({b[0]:.2f}, {b[1]:.2f})")
+                return b
+            self.log(f"[M6] no ball from ({p[0]:.2f}, {p[1]:.2f})")
+        return None
+
+    def grid_without(self, ball):
+        """공 주변 0.45 m를 막은 경로 계획용 지도."""
+        g = copy.copy(self.nav.grid)
+        g.blocked = g.blocked.copy()
+        r, c = g.to_cell(*ball)
+        rr, cc = np.ogrid[:g.blocked.shape[0], :g.blocked.shape[1]]
+        g.blocked |= ((rr - r) ** 2 + (cc - c) ** 2) * g.cell ** 2 <= 0.45 ** 2
+        return g
+
+    def walk(self, grid, x, y, tol, yaw=None, v_max=None):
+        old_grid, old_v = self.nav.grid, self.nav.v_max
+        self.nav.grid = grid
+        if v_max is not None:
+            self.nav.v_max = v_max
+        try:
+            return self.nav.go_to(x, y, tol=tol, timeout=90.0, final_yaw=yaw)
+        finally:
+            self.nav.grid, self.nav.v_max = old_grid, old_v
+
+    def align(self, ball, yaw):
+        """몸 방향은 대충(골 안 조준이면 OK), 위치는 그 방향에 맞는 서는 자리로 정확히.
+        빠른 걷기는 최소 회전 0.8 rad/s라 2-3°로 돌려 맞추기 어렵지만 옆·앞걸음 위치는 1-4 cm로 맞는다.
+        -> (위치 오차 m, 실제 yaw, 조준 x) 또는 None."""
+        for k in range(4):
+            p = self.nav.pose()
+            if p is None:
+                return None
+            ax = self.kick.aim_x(ball, p[2])
+            if not aim_ok(ball, ax):
+                # A moving heading can be 20 degrees off by the time the feet stop.
+                turn_to_stopped(self.nav, yaw, tol_deg=YAW_TOL)
+                p = self.nav.pose()
+                if p is None:
+                    return None
+                if not aim_ok(ball, self.kick.aim_x(ball, p[2])):
+                    continue
+            tx, ty = self.kick.stance_for_yaw(ball, p[2])
+            self.nav.stop_at(tx, ty, tol=POS_TOL, tries=2, rest=0.4)
+            self.nav.settle(0.3)
+            p = self.nav.pose()
+            if p is None:
+                return None
+            ax = self.kick.aim_x(ball, p[2])
+            tx, ty = self.kick.stance_for_yaw(ball, p[2])
+            err = math.hypot(tx - p[0], ty - p[1])
+            ok = aim_ok(ball, ax)
+            self.log(f"[M6] align {k + 1}: position error {err:.3f} m, aim x "
+                     f"{'none' if ax is None else f'{ax:.2f}'}, yaw off centre "
+                     f"{math.degrees(math.atan2(math.sin(p[2] - yaw), math.cos(p[2] - yaw))):+.1f} deg")
+            if ok and err <= POS_OK:
+                return err, p[2], ax
+        return None
+
+    def shoot(self, ball):
+        """공 하나 차기. True면 차기를 마침(골 여부는 따로 확인)."""
+        tx, ty, yaw = self.kick.stance(ball, AIM)
+        dx, dy = math.cos(yaw), math.sin(yaw)
+        grid = self.grid_without(ball)
+        pre = None
+        for dist in PRE_DIST:
+            cand = (tx - dist * dx, ty - dist * dy)
+            r, c = grid.to_cell(*cand)
+            if grid.free(r, c) and grid.clear[r, c] >= 0.35:
+                pre = cand
+                break
+        self.watch_keeper(True)
+        if pre is None:
+            self.log("[M6] no free spot behind the ball; walking straight to the kick stance")
+        else:
+            self.walk(grid, *pre, tol=0.15, yaw=yaw)
+            self.nav.settle(0.3)
+            # 다시 재기: 2 m보다 가까우면 공 아래쪽이 화면 밖으로 잘려 중심이 틀어진다(1.6 m에서 27 cm)
+            p = self.nav.pose()
+            near = p is not None and math.dist(p[:2], ball) < REMEASURE_MIN
+            b = self.vision.ball(frames=3)
+            if b is not None and math.dist(b, ball) < 0.6 and not (near and math.dist(b, ball) < 0.35):
+                self.log(f"[M6] ball re-measured ({b[0]:.2f}, {b[1]:.2f}), moved {math.dist(b, ball):.2f} m")
+                ball = b
+                tx, ty, yaw = self.kick.stance(ball, AIM)
+            elif b is not None:
+                self.log(f"[M6] re-measure ({b[0]:.2f}, {b[1]:.2f}) ignored (too close: "
+                         f"{math.dist(p[:2], ball):.1f} m); keeping ({ball[0]:.2f}, {ball[1]:.2f})")
+        # 차는 자리로: 마지막 0.7 m는 방향을 유지한 채 옆·앞으로(Navigator NEAR)
+        self.walk(self.grid_without(ball), tx, ty, tol=0.06, v_max=0.6)
+        al = self.align(ball, yaw)
+        if al is None:
+            self.watch_keeper(False)
+            self.log("[M6] could not reach a kick stance; retrying the approach")
+            return False
+        _, yaw, aim_x = al
+        self.kick.wait_still()
+        # Allow two keeper cycles plus camera latency when the approach yielded few samples.
+        t_end = time.monotonic() + 2 * KEEPER_PERIOD + 2.0
+        while time.monotonic() < t_end and len(self.keeper_samples) < MIN_KEEPER:
+            time.sleep(0.05)
+        self.watch_keeper(False)
+        samples = list(self.keeper_samples)
+        if not self.kick.wait_still(timeout=1.0, min_rest=0.0):
+            self.log("[M6] stance still moving; rechecking before shooting")
+            return False
+        now = self.kick.now()
+        if now is None:
+            self.log("[M6] no simulation clock for the keeper window; observing again")
+            return False
+        cross = t_cross(math.dist(ball, (aim_x, GOAL[1])))
+        kx = keeper_line_x(ball, aim_x)
+        start, amp = keeper_start(samples, now + 0.15, cross, kx)
+        self.log(f"[M6] keeper: {len(samples)} samples, amplitude {amp if amp is None else round(amp, 2)}"
+                 + ("" if start is None else f", kick at sim {start:.2f} (wait {start - now:.2f} s)"))
+        if start is None:
+            self.log("[M6] keeper window unavailable; observing again before shooting")
+            return False
+        return self.kick.run(speed=KICK_SPEED, start_at=start)
+
+    def in_goal(self):
+        """골 안의 공을 2.5 s 동안 찾는다(골키퍼가 3초 주기로 가릴 수 있어 여러 장)."""
+        end = time.monotonic() + 3.2                 # 골키퍼 한 주기(3 s)보다 길게
+        t = time.monotonic()                         # 지금부터 찍힌 새 영상만, 한 번씩
+        n = 0
+        while time.monotonic() < end:
+            b = self.vision.ball(frames=1, box=GOAL_BOX, min_pts=5, newer_than=t)
+            t = time.monotonic()
+            n += 1
+            if b is not None:
+                return True
+        self.log(f"[M6] no ball in the goal ({n} frames)")
+        return False
+
+    # ------------------------------------------------------------------ mission
+    def run(self) -> MissionResult:
+        self.begin_mission(6)
+        t0 = self._t0 = time.monotonic()
+        if not self.enter_from_delivery_room():
+            self.stop()
+            return MissionResult(self.MISSION, status=FAIL, detail="Could not reach the corridor")
+        ball = None
+        confirmed = False
+        for attempt in range(4):
+            if ball is None:
+                ball = self.walk_and_look(VIEW) or self.look_for_ball()
+            if ball is None:
+                self.log("[M6] ball not found")
+                break
+            # A moving view guides the search. Align the kick from fresh stationary depths.
+            p = self.nav.pose()
+            if p is None:
+                break
+            self.nav.turn_to(math.atan2(ball[1] - p[1], ball[0] - p[0]), tol_deg=8.0)
+            self.nav.settle(0.65)
+            ball = self.vision.ball(frames=3, newer_than=time.monotonic())
+            if ball is None:
+                continue
+            self.log(f"[M6] attempt {attempt + 1}: ball ({ball[0]:.2f}, {ball[1]:.2f}), "
+                     f"{math.dist(ball, GOAL):.2f} m to the goal, {time.monotonic() - t0:.0f} s")
+            kicked = self.shoot(ball)
+            if kicked and self.in_goal():
+                self.log(f"[M6] ball in the goal, {time.monotonic() - t0:.0f} s")
+                confirmed = True
+                break
+            self.nav.settle(0.3)
+            ball = self.vision.ball(frames=3)          # 남은 공을 지금 자리에서 먼저 찾는다
+            if ball is None and kicked:
+                # 멀리서 골키퍼·각도 때문에 골 안 공을 못 봤을 수 있다: 골 앞 4 m에서 다시 확인
+                self.nav.go_to(*GOAL_VIEW, tol=0.3, timeout=60.0, final_yaw=-math.pi / 2)
+                self.nav.settle(0.3)
+                if self.in_goal():
+                    self.log(f"[M6] ball in the goal (seen from the goal view), {time.monotonic() - t0:.0f} s")
+                    confirmed = True
+                    break
+                ball = self.vision.ball(frames=3)
+            if ball is None:
+                ball = self.look_for_ball()
+        self.stop()
+        if confirmed:
+            return self.result()
+        return MissionResult(self.MISSION, status=FAIL, detail="No goal confirmed by the camera")
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_standalone(Mission6))
