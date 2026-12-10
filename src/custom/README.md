@@ -2,7 +2,7 @@
 
 ## 실행 전 준비
 
-- 추가 pip/apt 패키지 없음 (numpy, scipy, rclpy, tf2_ros는 대회 기본 환경에 포함).
+- 설치 스크립트는 `requirements.txt`에서 `lark`를, `ros_packages.txt`에서 `ros-humble-message-filters`를 읽는다. M2와 M6는 `robot.yaml`의 머리 카메라 하향각 35°를 기준으로 영상을 해석한다.
 - **플래너용 로컬 LLM (권장, 없어도 동작)**: [Ollama](https://ollama.com) 설치 후 모델 받기
   ```bash
   curl -fsSL https://ollama.com/install.sh | sh

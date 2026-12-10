@@ -1,0 +1,2190 @@
+{
+  "exported_at_utc": "2026-12-09T02:27:33.495490+00:00",
+  "server": "gpu-team5",
+  "checkout": "/home/irteam/gpu-share/teams/team5/m1-m4/m6-v3",
+  "baseline_revision": "2ce16220",
+  "server_git_head": "661a3c7438c5935bad80c1b710f2bc1eb11bec5d",
+  "entrypoint": "main.py --missions 6 --no-wait --no-step",
+  "final_trials_ros_domain": 90,
+  "config_yaml": "instruction:\n  expect: null\n  open_browser: false\n  web_port: 8501\nmissions:\n  falls_allowed: 2\n  run:\n  - 1\n  - 2\n  - 3\n  - 4\n  - 5\n  - 6\n  step: false\n  wait_for_space: true\nrandomize:\n  ball_region:\n  - 7.25\n  - 11.25\n  - 5.5\n  - 8.5\n  m1_goal_region:\n  - 14.0\n  - 17.0\n  - 1.0\n  - 20.0\n  m1_goal_yaw_deg: 90\nreferee:\n  cone_box_m: 0.5\n  cone_box_offset_m: 0.75\n  goal_radius_m: 0.5\n  m4_room: classroom\nscenario:\n  file: scenarios/default.yaml\nsimulator:\n  ball_friction:\n  - 0.62\n  - 0.02\n  - 0.01\n  extra_args: []\n  goalkeeper_period_s: 3.0\n  shadow_size: 2048\n  start_pose:\n  - 16.0\n  - 11.0\n  - 0\n  view: false\n",
+  "actor_sha256": "f2b30fef707d32502d07bc7474935a06f7021f962987fd3b6751f5a6d71a1e85",
+  "new_motion_rl_trained": false,
+  "trials": [
+    {
+      "case": "wall-contact-01",
+      "ros_domain": null,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "724e63821e39f618e53dea7f7d8f6d18040ee9669c488b715c24ac83fcaef669",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "ab52b970d5b5740ec79d31dd00309db9f4830846a1f19bbf186fd2e3ce09948a",
+        "src/custom/mission_6/test_ball_action.py": "48445d2391495301d911db10518019b1ca7e71ff069d6ece4eb1abe3df72e264",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "34a0d9e462877d5c00108ea14b367ea6f14f23647e8a99fd15fa5d34ac6afcf0",
+        "src/custom/mission_6/test_approach.py": "6a9cfc85ff33d4ad8bfe7cf195983798e48df3b65cd7eba9a55a8179845b5d9f",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T08:43:28+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-contact-01/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T08:45:17+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 106.56,
+            "started_at": "2026-12-09T08:43:28+09:00",
+            "ended_at": "2026-12-09T08:45:15+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (5.72, 4.73) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot recover a clear contact stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                5.681,
+                4.14,
+                0.776
+              ],
+              "success": false,
+              "summary": "ball (5.72, 4.73) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                5.722,
+                4.732,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 106.56,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 106.56,
+          "run_seconds": 109.0,
+          "by_mission": [
+            "6 FAIL 106.6s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T08:45:17+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Turn coast: target=180.0, stopped=157.0",
+        "[M6] Turn recovery: yaw=158.7, target=180.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=163.4, target=180.0, minimum=1.50",
+        "[M6] Observation empty: frames=10, transformed=8, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 45.500000 but the latest data is at time 45.400000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Wall recovery: ball=(5.720135180476533, 4.723764266100933), stance=(5.7299999999999995, 4.023764266100933), end=(5.7299999999999995, 4.623764266100934)",
+        "[M6] Contact left safe map: pose=(5.619813421364885, 4.0463562590711115, 0.01406395080189614), end=(5.7299999999999995, 4.623764266100934)",
+        "[referee]   reported  fail: Cannot recover a clear contact stance"
+      ]
+    },
+    {
+      "case": "wall-contact-02",
+      "ros_domain": null,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "2c906fc69cf0ee73ebe5c490678646e8d5740fa46a9d7dfce7e29548a9a2aa5e",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "ab52b970d5b5740ec79d31dd00309db9f4830846a1f19bbf186fd2e3ce09948a",
+        "src/custom/mission_6/test_ball_action.py": "48445d2391495301d911db10518019b1ca7e71ff069d6ece4eb1abe3df72e264",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "34a0d9e462877d5c00108ea14b367ea6f14f23647e8a99fd15fa5d34ac6afcf0",
+        "src/custom/mission_6/test_approach.py": "6a9cfc85ff33d4ad8bfe7cf195983798e48df3b65cd7eba9a55a8179845b5d9f",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T08:46:44+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-contact-02/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T08:51:48+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 302.03,
+            "started_at": "2026-12-09T08:46:44+09:00",
+            "ended_at": "2026-12-09T08:51:46+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (5.65, 5.48) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot recover a clear contact stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                6.945,
+                7.525,
+                0.778
+              ],
+              "success": false,
+              "summary": "ball (5.65, 5.48) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                5.65,
+                5.485,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 302.03,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 302.03,
+          "run_seconds": 304.3,
+          "by_mission": [
+            "6 FAIL 302.0s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T08:51:48+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Turn coast: target=180.0, stopped=174.7",
+        "[M6] Wall recovery: ball=(5.719563119700126, 4.725967919370381), stance=(5.77, 4.025967919370381), end=(5.77, 4.625967919370382)",
+        "[M6] Turn recovery: yaw=-106.8, target=-123.0, minimum=1.30",
+        "[M6] Search heading -118.71967547496466 deg at (7.005049076668993, 6.831023288807116)",
+        "[M6] Approach 2: ball (5.78, 4.88)",
+        "[M6] Wall recovery: ball=(5.779292354668672, 4.873392551548983), stance=(5.77, 4.173392551548983), end=(5.77, 4.773392551548984)",
+        "[M6] Search heading -125.7587667835246 deg at (7.067577973630991, 6.954903761734018)",
+        "[M6] Approach 3: ball (5.65, 5.31)",
+        "[M6] Wall recovery: ball=(5.650383692144903, 5.304731245430077), stance=(5.77, 4.604731245430076), end=(5.77, 5.204731245430077)",
+        "[M6] Turn recovery: yaw=5.8, target=0.0, minimum=1.30",
+        "[M6] Turn coast: target=0.0, stopped=5.1",
+        "[M6] Turn recovery: yaw=5.1, target=0.0, minimum=1.50",
+        "[M6] Turn coast: target=0.0, stopped=5.1",
+        "[M6] Turn recovery: yaw=5.1, target=0.0, minimum=1.50",
+        "[M6] Search heading -119.78324957713978 deg at (6.94828034856789, 7.526309427873712)",
+        "[M6] Approach 4: ball (5.65, 5.48)",
+        "[referee]   reported  fail: Cannot recover a clear contact stance"
+      ]
+    },
+    {
+      "case": "wall-learned-01",
+      "ros_domain": null,
+      "wall_action": "kick",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "d3d754701483ee4e54fa697555f9063a6fe9cdba40b4840edfccc5e54fd0c233",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "f57876ca43cf94bc42e7ddf0c6a2ce19e6d8be6f1fc8175c4c05bfa19f089ba3",
+        "src/custom/mission_6/test_ball_action.py": "48445d2391495301d911db10518019b1ca7e71ff069d6ece4eb1abe3df72e264",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "32ca1e4ceaba1625630a72f8b2bf19010a0927948598db9826ac25d7f2c48ad0",
+        "src/custom/mission_6/test_approach.py": "6a9cfc85ff33d4ad8bfe7cf195983798e48df3b65cd7eba9a55a8179845b5d9f",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T08:53:06+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-learned-01/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T08:56:16+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 187.68,
+            "started_at": "2026-12-09T08:53:06+09:00",
+            "ended_at": "2026-12-09T08:56:14+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (6.32, 2.09) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot recover a clear contact stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                5.852,
+                4.75,
+                0.771
+              ],
+              "success": false,
+              "summary": "ball (6.32, 2.09) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                6.319,
+                2.087,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 187.68,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 187.68,
+          "run_seconds": 190.01,
+          "by_mission": [
+            "6 FAIL 187.7s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T08:56:16+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn coast: target=-145.0, stopped=-130.9",
+        "[M6] Turn recovery: yaw=-137.8, target=-145.0, minimum=1.30",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.73)",
+        "[M6] Turn recovery: yaw=162.4, target=180.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=162.6, target=180.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=164.0, target=180.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=165.0, target=180.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=165.6, target=180.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=165.4, target=180.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=168.1, target=180.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=168.9, target=180.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=168.7, target=180.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=169.5, target=180.0, minimum=1.50",
+        "[M6] Turn timeout: target=180.0, pose=(7.721312840081692, 4.614848183245617, 2.9780527286972185)",
+        "[M6] Turn recovery: yaw=-72.2, target=-90.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=-76.2, target=-90.0, minimum=1.50",
+        "[M6] Wall learned contact: ball=(5.724224858032595, 4.730974218226679), target=(5.9042248580325944, 5.080974218226679), heading=-1.571",
+        "[M6] Learned kick start: pose=(5.802644192768236, 4.934265718514843, -1.543774229347892), ball=(5.724224858032595, 4.730974218226679)",
+        "[M6] Learned kick completed: 6.39 sim seconds",
+        "[referee]   reported  fail: Cannot recover a clear contact stance"
+      ]
+    },
+    {
+      "case": "wall-learned-02",
+      "ros_domain": null,
+      "wall_action": "kick",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "69fe5bd739793045b1d7870a55bb95e3cf2185bd497ea8d3fa922d4deeedc489",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "f57876ca43cf94bc42e7ddf0c6a2ce19e6d8be6f1fc8175c4c05bfa19f089ba3",
+        "src/custom/mission_6/test_ball_action.py": "7402b69de8e93b37f02009a1d9fffbc8994c55caaf901d29f50c57b63b0ef751",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "32ca1e4ceaba1625630a72f8b2bf19010a0927948598db9826ac25d7f2c48ad0",
+        "src/custom/mission_6/test_approach.py": "6a9cfc85ff33d4ad8bfe7cf195983798e48df3b65cd7eba9a55a8179845b5d9f",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T08:59:30+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-learned-02/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T09:05:16+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 344.67,
+            "started_at": "2026-12-09T08:59:30+09:00",
+            "ended_at": "2026-12-09T09:05:14+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (5.76, 4.52) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot recover a clear contact stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                5.861,
+                5.149,
+                0.778
+              ],
+              "success": false,
+              "summary": "ball (5.76, 4.52) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                5.756,
+                4.525,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 344.67,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 344.67,
+          "run_seconds": 346.79,
+          "by_mission": [
+            "6 FAIL 344.7s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T09:05:16+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn coast: target=-145.0, stopped=-133.4",
+        "[M6] Turn recovery: yaw=-138.6, target=-145.0, minimum=1.30",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.73)",
+        "[M6] Turn recovery: yaw=-173.8, target=180.0, minimum=1.30",
+        "[M6] Turn coast: target=-90.0, stopped=-62.7",
+        "[M6] Turn recovery: yaw=-102.0, target=-90.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=-100.9, target=-90.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=-95.4, target=-90.0, minimum=1.50",
+        "[M6] Wall learned contact: ball=(5.720129673769774, 4.726177567948761), target=(5.900129673769774, 5.07617756794876), heading=-1.571",
+        "[M6] Kick aligned: error=0.022 m, yaw_error=-1.74 deg",
+        "[M6] Learned kick start: pose=(5.995666046903114, 5.262517056486967, -1.0345390995053512), ball=(5.720129673769774, 4.726177567948761)",
+        "[M6] Learned kick completed: 6.38 sim seconds",
+        "[M6] Turn recovery: yaw=-125.8, target=-113.2, minimum=1.30",
+        "[M6] Search heading -116.6490037923994 deg at (7.8429098221028495, 6.599706093395154)",
+        "[M6] Approach 2: ball (5.72, 4.73)",
+        "[M6] Turn recovery: yaw=171.2, target=180.0, minimum=1.30",
+        "[M6] Wall learned contact: ball=(5.719481734874154, 4.7256212967698925), target=(5.899481734874153, 5.075621296769892), heading=-1.571",
+        "[M6] Kick alignment timed out: target=(5.899481734874153, 5.075621296769892), yaw=-1.571, pose=(5.768217675813105, 5.098833806920223, -2.131702139241888)",
+        "[referee]   reported  fail: Cannot recover a clear contact stance"
+      ]
+    },
+    {
+      "case": "wall-learned-03",
+      "ros_domain": null,
+      "wall_action": "kick",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "e15cd7dab622f0544ef16cc68e3678b6581e1c177008660d7047b6f588b09f80",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "7402b69de8e93b37f02009a1d9fffbc8994c55caaf901d29f50c57b63b0ef751",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "32ca1e4ceaba1625630a72f8b2bf19010a0927948598db9826ac25d7f2c48ad0",
+        "src/custom/mission_6/test_approach.py": "40417d61774a15d739fc23d312adf1c596c900209d32f7b49c81584c53b35ff9",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T09:06:18+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-learned-03/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T09:13:19+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 417.76,
+            "started_at": "2026-12-09T09:06:18+09:00",
+            "ended_at": "2026-12-09T09:13:16+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (6.23, 0.38) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Ball not observed"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                6.454,
+                9.239,
+                0.779
+              ],
+              "success": false,
+              "summary": "ball (6.23, 0.38) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                6.226,
+                0.38,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 417.76,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 417.76,
+          "run_seconds": 420.91,
+          "by_mission": [
+            "6 FAIL 417.8s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T09:13:19+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.73)",
+        "[M6] Turn recovery: yaw=-82.7, target=-90.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=-83.5, target=-90.0, minimum=1.50",
+        "[M6] Wall learned contact: ball=(5.719097916887673, 4.725588052514566), target=(5.899097916887673, 5.075588052514566), heading=-1.571",
+        "[M6] Kick aligned: error=0.009 m, yaw_error=-3.02 deg",
+        "[M6] Learned kick start: pose=(5.8972489662554874, 5.084306978154292, -1.5181309989118112), ball=(5.719097916887673, 4.725588052514566)",
+        "[M6] Learned kick completed: 6.38 sim seconds",
+        "[M6] Search heading -110.25888472097456 deg at (7.852143687610223, 6.664656796163608)",
+        "[M6] Observation empty: frames=9, transformed=6, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 82.452000 but the latest data is at time 82.202000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -65.25888472097456 deg at (7.852143687610223, 6.664656796163608)",
+        "[M6] Observation empty: frames=10, transformed=7, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 87.902000 but the latest data is at time 87.802000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -155.25888472097455 deg at (7.852143687610223, 6.664656796163608)",
+        "[M6] Observation empty: frames=8, transformed=4, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 93.502000 but the latest data is at time 93.402000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -20.258884720974564 deg at (7.852143687610223, 6.664656796163608)",
+        "[M6] Turn coast: target=-20.3, stopped=-8.5",
+        "[M6] Turn recovery: yaw=-13.6, target=-20.3, minimum=1.30",
+        "[M6] Turn recovery: yaw=-13.8, target=-20.3, minimum=1.50",
+        "[M6] Turn recovery: yaw=-14.5, target=-20.3, minimum=1.50",
+        "[M6] Observation empty: frames=11, transformed=10, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 107.152000 but the latest data is at time 107.102000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -200.25888472097455 deg at (7.852143687610223, 6.664656796163608)",
+        "[M6] Observation empty: frames=12, transformed=10, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 116.602000 but the latest data is at time 116.502000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading 69.74111527902544 deg at (7.852143687610223, 6.664656796163608)",
+        "[M6] Observation empty: frames=9, transformed=9, reset=False, tf_error=None",
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Observation empty: frames=8, transformed=6, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 141.102000 but the latest data is at time 141.002000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -105 deg at (12.1, 9.1)",
+        "[M6] Turn recovery: yaw=-98.4, target=-105.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=-99.9, target=-105.0, minimum=1.50",
+        "[M6] Observation empty: frames=11, transformed=9, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 154.100000 but the latest data is at time 154.000000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -175 deg at (12.1, 9.1)",
+        "[M6] Observation empty: frames=10, transformed=7, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 160.200000 but the latest data is at time 160.100000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -75 deg at (12.1, 9.1)",
+        "[M6] Turn coast: target=-75.0, stopped=-67.3",
+        "[M6] Observation empty: frames=9, transformed=7, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 167.900000 but the latest data is at time 167.800000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -45 deg at (6.6, 9.1)",
+        "[M6] Turn recovery: yaw=-24.8, target=-45.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=-39.4, target=-45.0, minimum=1.50",
+        "[M6] Observation empty: frames=11, transformed=9, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 199.700000 but the latest data is at time 199.600000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -85 deg at (6.6, 9.1)",
+        "[M6] Observation empty: frames=10, transformed=9, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 207.000000 but the latest data is at time 206.900000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -5 deg at (6.6, 9.1)",
+        "[M6] Observation empty: frames=10, transformed=7, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 212.550000 but the latest data is at time 212.500000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -115 deg at (6.6, 9.1)",
+        "[M6] Observation empty: frames=12, transformed=12, reset=False, tf_error=None",
+        "[referee]   reported  fail: Ball not observed"
+      ]
+    },
+    {
+      "case": "wall-learned-04",
+      "ros_domain": null,
+      "wall_action": "kick",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "d8887ffee93291a608011f0e210fda817229824e4cdefa302206560b16d4c46d",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "2f577aaef19347cf9064b11e35d556a394e914f926a4dd404ee7f83f24e34c2d",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "32ca1e4ceaba1625630a72f8b2bf19010a0927948598db9826ac25d7f2c48ad0",
+        "src/custom/mission_6/test_approach.py": "40417d61774a15d739fc23d312adf1c596c900209d32f7b49c81584c53b35ff9",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T09:18:24+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-learned-04/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T09:20:56+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 149.47,
+            "started_at": "2026-12-09T09:18:24+09:00",
+            "ended_at": "2026-12-09T09:20:54+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (11.19, 8.44) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Ball not observed"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                16.003,
+                11.002,
+                0.78
+              ],
+              "success": false,
+              "summary": "ball (11.19, 8.44) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                11.19,
+                8.436,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 149.47,
+          "respawns": 1,
+          "penalty_seconds": 30.0,
+          "total_seconds": 179.47,
+          "run_seconds": 152.28,
+          "by_mission": [
+            "6 FAIL 149.5s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T09:20:56+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Turn recovery: yaw=175.0, target=180.0, minimum=1.30",
+        "[M6] Wall learned contact: ball=(5.719569063100716, 4.725609218140045), target=(5.799569063100716, 5.075609218140045), heading=-1.571",
+        "[M6] Search navigation failed: target=(12.1, 9.1), pose=None",
+        "[referee]   reported  fail: Ball not observed"
+      ]
+    },
+    {
+      "case": "wall-walk-03",
+      "ros_domain": null,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "05fd6f367c5965e97941aa3d59aca8e974bc3b53052956ec1e995fa0566d2cb0",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "2f577aaef19347cf9064b11e35d556a394e914f926a4dd404ee7f83f24e34c2d",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "32ca1e4ceaba1625630a72f8b2bf19010a0927948598db9826ac25d7f2c48ad0",
+        "src/custom/mission_6/test_approach.py": "40417d61774a15d739fc23d312adf1c596c900209d32f7b49c81584c53b35ff9",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T09:22:56+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-walk-03/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T09:33:06+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "PASS",
+            "success": true,
+            "seconds": 607.51,
+            "started_at": "2026-12-09T09:22:56+09:00",
+            "ended_at": "2026-12-09T09:33:03+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": true,
+                "summary": "ball (8.13, 1.51) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "done",
+              "detail": ""
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                8.434,
+                5.419,
+                0.779
+              ],
+              "success": true,
+              "summary": "ball (8.13, 1.51) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                8.128,
+                1.513,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 1,
+          "failed": 0,
+          "not_judged": 0,
+          "mission_seconds": 607.51,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 607.51,
+          "run_seconds": 610.22,
+          "by_mission": [
+            "6 PASS 607.5s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T09:33:06+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn recovery: yaw=-134.3, target=-145.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=-136.1, target=-145.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=-137.4, target=-145.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=-137.8, target=-145.0, minimum=1.50",
+        "[M6] Turn coast: target=-145.0, stopped=-139.6",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.73)",
+        "[M6] Wall recovery: ball=(5.719485672603232, 4.724865953648624), stance=(5.71, 4.024865953648624), end=(5.71, 5.424865953648625)",
+        "[M6] Wall stance settled: (5.6914111978305275, 4.025364095663385, -3.216721882186986e-05)",
+        "[M6] Wall sweep settled: (5.705884027055006, 5.524431186130769, 0.04316308981289313)",
+        "[M6] Turn recovery: yaw=-112.7, target=-123.0, minimum=1.30",
+        "[M6] Search heading -118.74972613204135 deg at (7.007531876023069, 7.55605111873451)",
+        "[M6] Approach 2: ball (5.89, 6.01)",
+        "[M6] Wall recovery: ball=(5.885908158143605, 6.011457686403089), stance=(5.71, 5.311457686403089), end=(5.71, 6.011457686403089)",
+        "[M6] Wall stance settled: (5.704091140669071, 5.303088206042099, 0.020342703343730246)",
+        "[M6] Wall sweep settled: (5.676458740353874, 6.033294423953499, 0.049958294601730374)",
+        "[M6] Turn recovery: yaw=-105.5, target=-123.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=-108.0, target=-123.0, minimum=1.50",
+        "[M6] Turn recovery: yaw=-108.5, target=-123.0, minimum=1.50",
+        "[M6] Search heading -120.66575470732558 deg at (7.371532924842866, 8.748200128792302)",
+        "[M6] Observation empty: frames=14, transformed=12, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 139.852000 but the latest data is at time 139.802000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -75.66575470732558 deg at (7.371532924842866, 8.748200128792302)",
+        "[M6] Turn recovery: yaw=-67.5, target=-75.7, minimum=1.30",
+        "[M6] Approach 3: ball (6.39, 5.74)",
+        "[M6] Wall recovery: ball=(6.380508791525958, 5.738165194695606), stance=(5.93, 5.038165194695606), end=(5.93, 5.738165194695606)",
+        "[M6] Turn coast: target=0.0, stopped=7.6",
+        "[M6] Wall stance settled: (5.8705386844385075, 5.045429531434175, -0.0056575889202209895)",
+        "[M6] Wall sweep settled: (5.841547088061832, 5.770934998587822, -0.016897544867970155)",
+        "[M6] Turn recovery: yaw=-113.3, target=-123.0, minimum=1.30",
+        "[M6] Turn recovery: yaw=-113.3, target=-123.0, minimum=1.50",
+        "[M6] Search heading -121.25522524931897 deg at (7.733070001529313, 7.958109428859341)",
+        "[M6] Observation empty: frames=11, transformed=10, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 206.900000 but the latest data is at time 206.700000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -76.25522524931897 deg at (7.733070001529313, 7.958109428859341)",
+        "[M6] Turn coast: target=-76.3, stopped=-54.1",
+        "[M6] Turn recovery: yaw=-66.5, target=-76.3, minimum=1.30",
+        "[M6] Approach 4: ball (8.32, 5.85)",
+        "[M6] Contact WalkingPush: ball=(8.318077326333214, 5.847658727550367), direction=(-0.07133349266348044, -0.9974525215890875)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (8.16, 4.67), goal distance 4.54 -> 3.45 m",
+        "[M6] Approach 5: ball (8.16, 4.67)",
+        "[M6] Contact WalkingPush: ball=(8.160499447721884, 4.6725334186280865), direction=(-0.04898552460573674, -0.9987994885757105)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.27, 4.17), goal distance 3.45 -> 2.94 m",
+        "[M6] Approach 6: ball (8.27, 4.17)",
+        "[M6] Contact WalkingPush: ball=(8.2666687299781, 4.164525957526536), direction=(-0.09601526182051724, -0.9953798619107871)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.21, 3.28), goal distance 2.93 -> 2.15 m",
+        "[M6] Approach 7: ball (8.21, 3.28)",
+        "[M6] Contact WalkingPush: ball=(8.20632705791468, 3.2802183424895177), direction=(-0.10908088404714245, -0.9940328770898345)",
+        "[M6] Contact mode: cross",
+        "[M6] Waiting for keeper from (8.30363594307346, 3.8198544589284804, -1.6568496956459287)",
+        "[M6] Keeper period=3.00s, arrival delay=1.67s, launch=305.08",
+        "[M6] Keeper timed start: t=305.10",
+        "[M6] Reobserved (8.13, 1.50), goal distance 2.15 -> 1.12 m",
+        "[referee]   reported  done: "
+      ]
+    },
+    {
+      "case": "wall-walk-final",
+      "ros_domain": null,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "c5c7404e580d336a17bf7bd345f8803d82a7dd38c9638893166a7c8ccddf8ca4",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "08396f398d7416acebfbdfba2a0c2b2eefe936b77b5a35931b35bfd52cad0913",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "2e115b11ee8bde5f1e6efe41bb85a404d935d6147374659cface3da4cc60d339",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T09:36:25+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-walk-final/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T09:38:12+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 104.79,
+            "started_at": "2026-12-09T09:36:25+09:00",
+            "ended_at": "2026-12-09T09:38:09+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (5.68, 5.10) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot recover a clear contact stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                5.707,
+                4.678,
+                0.777
+              ],
+              "success": false,
+              "summary": "ball (5.68, 5.10) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                5.684,
+                5.095,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 104.79,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 104.79,
+          "run_seconds": 107.28,
+          "by_mission": [
+            "6 FAIL 104.8s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T09:38:12+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.73)",
+        "[M6] Turn coast: target=180.0, stopped=-174.8",
+        "[M6] Turn coast: target=180.0, stopped=-174.9",
+        "[M6] Turn recovery: yaw=-174.9, target=180.0, minimum=1.30",
+        "[M6] Wall recovery: ball=(5.719752221588809, 4.725223963855499), stance=(5.71, 4.025223963855499), end=(5.71, 5.425223963855499)",
+        "[M6] Wall stance settled: (5.663192546148293, 4.028618810037751, 0.014275655582180646)",
+        "[M6] Contact left safe map: pose=(5.617816329202821, 4.577433971106018, 0.01197527808888525), end=(5.71, 5.425223963855499)",
+        "[referee]   reported  fail: Cannot recover a clear contact stance"
+      ]
+    },
+    {
+      "case": "wall-normal-final",
+      "ros_domain": null,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 9.25\n- 8.15\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "c5c7404e580d336a17bf7bd345f8803d82a7dd38c9638893166a7c8ccddf8ca4",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "08396f398d7416acebfbdfba2a0c2b2eefe936b77b5a35931b35bfd52cad0913",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "2e115b11ee8bde5f1e6efe41bb85a404d935d6147374659cface3da4cc60d339",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T09:38:31+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-normal-final/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T09:49:44+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "PASS",
+            "success": true,
+            "seconds": 670.86,
+            "started_at": "2026-12-09T09:38:31+09:00",
+            "ended_at": "2026-12-09T09:49:42+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": true,
+                "summary": "ball (10.44, 1.70) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "done",
+              "detail": ""
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                10.099,
+                5.566,
+                0.777
+              ],
+              "success": true,
+              "summary": "ball (10.44, 1.70) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                10.441,
+                1.7,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 1,
+          "failed": 0,
+          "not_judged": 0,
+          "mission_seconds": 670.86,
+          "respawns": 1,
+          "penalty_seconds": 30.0,
+          "total_seconds": 700.86,
+          "run_seconds": 672.99,
+          "by_mission": [
+            "6 PASS 670.9s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T09:49:44+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn coast: target=-145.0, stopped=-139.4",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (9.25, 8.15)",
+        "[M6] Turn recovery: yaw=-129.5, target=-141.3, minimum=1.30",
+        "[M6] Turn recovery: yaw=-131.8, target=-141.3, minimum=1.50",
+        "[M6] Contact WalkingPush: ball=(9.249379634747408, 8.145771312735882), direction=(-0.7807175059992838, -0.6248841299203062)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (8.29, 7.35), goal distance 6.75 -> 6.02 m",
+        "[M6] Approach 2: ball (8.29, 7.35)",
+        "[M6] Turn recovery: yaw=-80.9, target=-92.7, minimum=1.30",
+        "[M6] Contact WalkingPush: ball=(8.287925152450152, 7.344354792268582), direction=(-0.048380018104984636, -0.998829001305109)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (8.68, 6.09), goal distance 6.02 -> 4.73 m",
+        "[M6] Approach 3: ball (8.68, 6.09)",
+        "[M6] Contact WalkingPush: ball=(8.679148135784368, 6.092709204869129), direction=(-0.5618280412773179, -0.8272540432264399)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (7.97, 5.38), goal distance 4.73 -> 4.18 m",
+        "[M6] Approach 4: ball (7.97, 5.38)",
+        "[M6] Turn recovery: yaw=-80.2, target=-89.6, minimum=1.30",
+        "[M6] Turn coast: target=-89.6, stopped=-84.5",
+        "[M6] Turn recovery: yaw=-83.8, target=-89.6, minimum=1.50",
+        "[M6] Turn recovery: yaw=-83.3, target=-89.6, minimum=1.50",
+        "[M6] Contact WalkingPush: ball=(7.970892826495006, 5.377799940605982), direction=(0.007317209187884004, -0.9999732288665036)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (7.84, 4.50), goal distance 4.18 -> 3.40 m",
+        "[M6] Approach 5: ball (7.84, 4.50)",
+        "[M6] Turn recovery: yaw=-99.4, target=-87.0, minimum=1.30",
+        "[M6] Contact WalkingPush: ball=(7.836600904238277, 4.495946273663295), direction=(0.05270504612235604, -0.9986101231778297)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (7.93, 3.66), goal distance 3.40 -> 2.62 m",
+        "[M6] Approach 6: ball (7.93, 3.66)",
+        "[M6] Contact WalkingPush: ball=(7.931680376655394, 3.66164197142487), direction=(0.030194201360878255, -0.9995440511574157)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (7.80, 3.19), goal distance 2.62 -> 2.30 m",
+        "[M6] Approach 7: ball (7.80, 3.19)",
+        "[M6] Contact WalkingPush: ball=(7.800869346776857, 3.1835802057033527), direction=(0.11095719602474972, -0.993825186162197)",
+        "[M6] Contact mode: cross",
+        "[M6] Waiting for keeper from (7.7908805097621805, 3.617813172901708, -1.4100979172863255)",
+        "[M6] Keeper period=3.00s, arrival delay=1.58s, launch=188.17",
+        "[M6] Keeper timed start: t=188.20",
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Goal-side lane x=10.50",
+        "[M6] Approach 1: ball (10.34, 6.59)",
+        "[M6] Contact WalkingPush: ball=(10.34069632103734, 6.594350723938294), direction=(0.03065422849856764, -0.9995300487104716)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (10.26, 5.62), goal distance 5.31 -> 4.33 m",
+        "[M6] Approach 2: ball (10.26, 5.62)",
+        "[M6] Turn recovery: yaw=-92.9, target=-86.7, minimum=1.30",
+        "[M6] Contact WalkingPush: ball=(10.257321724527266, 5.616370491461616), direction=(0.057461105408488304, -0.9983477457104987)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (10.11, 4.65), goal distance 4.34 -> 3.37 m",
+        "[M6] Approach 3: ball (10.11, 4.65)",
+        "[M6] Turn recovery: yaw=-95.6, target=-83.1, minimum=1.30",
+        "[M6] Turn recovery: yaw=-94.9, target=-83.1, minimum=1.50",
+        "[M6] Turn recovery: yaw=-91.6, target=-83.1, minimum=1.50",
+        "[M6] Contact WalkingPush: ball=(10.105856217913683, 4.655295931307443), direction=(0.12019986349456191, -0.9927497130777166)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (10.23, 4.12), goal distance 3.37 -> 2.89 m",
+        "[M6] Approach 4: ball (10.23, 4.12)",
+        "[M6] Contact WalkingPush: ball=(10.225964209238493, 4.114428349430671), direction=(0.10044468272185025, -0.9949426444337919)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (10.30, 3.45), goal distance 2.88 -> 2.31 m",
+        "[M6] Approach 5: ball (10.30, 3.45)",
+        "[M6] Contact WalkingPush: ball=(10.305028339758621, 3.4481051297303877), direction=(0.09476768112460959, -0.9954994156775103)",
+        "[M6] Contact mode: cross",
+        "[M6] Waiting for keeper from (10.299787028926264, 3.952843537841477, -1.4514989468484698)",
+        "[M6] Keeper period=3.00s, arrival delay=1.85s, launch=318.41",
+        "[M6] Keeper timed start: t=318.55",
+        "[M6] Reobserved (10.44, 1.69), goal distance 2.30 -> 1.23 m",
+        "[referee]   reported  done: "
+      ]
+    },
+    {
+      "case": "wall-walk-recheck",
+      "ros_domain": null,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "bf05b4bb19a6913c45580851703467656a9f41e3fe40e08ab8d0f9a270ab56df",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "83c67c2576400a502eddb4aa33a525afba92db011dec26e61e0dbb7f1fa64c4a",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "2e115b11ee8bde5f1e6efe41bb85a404d935d6147374659cface3da4cc60d339",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T09:50:06+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-walk-recheck/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T09:51:51+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 102.92,
+            "started_at": "2026-12-09T09:50:06+09:00",
+            "ended_at": "2026-12-09T09:51:49+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (5.72, 4.73) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot recover a clear contact stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                5.617,
+                4.039,
+                0.781
+              ],
+              "success": false,
+              "summary": "ball (5.72, 4.73) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                5.722,
+                4.732,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 102.92,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 102.92,
+          "run_seconds": 105.29,
+          "by_mission": [
+            "6 FAIL 102.9s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T09:51:51+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn recovery: yaw=-136.6, target=-145.0, minimum=1.30",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Wall recovery: ball=(5.719715274011459, 4.724931511171439), stance=(5.71, 4.024931511171439), end=(5.71, 5.424931511171439)",
+        "[M6] Turn recovery: yaw=5.6, target=0.0, minimum=1.30",
+        "[M6] Wall stance settled: (5.612485983818393, 4.037203217569541, 0.009961370533909856)",
+        "[M6] Contact segment blocked: pose=(5.612485983818393, 4.037203217569541, 0.009961370533909856), end=(5.71, 5.424931511171439)",
+        "[referee]   reported  fail: Cannot recover a clear contact stance"
+      ]
+    },
+    {
+      "case": "wall-walk-confirm",
+      "ros_domain": null,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "bf05b4bb19a6913c45580851703467656a9f41e3fe40e08ab8d0f9a270ab56df",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "83c67c2576400a502eddb4aa33a525afba92db011dec26e61e0dbb7f1fa64c4a",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "2e115b11ee8bde5f1e6efe41bb85a404d935d6147374659cface3da4cc60d339",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T09:52:10+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-walk-confirm/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T09:56:18+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 245.29,
+            "started_at": "2026-12-09T09:52:10+09:00",
+            "ended_at": "2026-12-09T09:56:16+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (5.66, 7.07) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot recover a clear contact stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                5.617,
+                6.376,
+                0.781
+              ],
+              "success": false,
+              "summary": "ball (5.66, 7.07) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                5.656,
+                7.066,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 245.29,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 245.29,
+          "run_seconds": 247.89,
+          "by_mission": [
+            "6 FAIL 245.3s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T09:56:18+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn coast: target=-145.0, stopped=-138.2",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Wall recovery: ball=(5.7195083785734395, 4.7249418200772615), stance=(5.71, 4.024941820077261), end=(5.71, 5.424941820077262)",
+        "[M6] Wall stance settled: (5.654383622659358, 4.032193436889472, 0.004375711849870948)",
+        "[M6] Contact pose recheck after stop: (5.615405460348459, 4.639672155564397, -0.009408559213754598) -> (5.67000912729697, 4.747785170466587, -0.003644396867950396)",
+        "[M6] Wall sweep settled: (5.788085296996396, 5.4132770957399945, 0.017094943766592825)",
+        "[M6] Search heading -116.36379416715337 deg at (6.977763776032468, 7.535702670425579)",
+        "[M6] Approach 2: ball (5.65, 5.32)",
+        "[M6] Wall recovery: ball=(5.649651655183899, 5.3181820591607165), stance=(5.71, 4.618182059160716), end=(5.71, 6.018182059160717)",
+        "[M6] Turn coast: target=0.0, stopped=5.1",
+        "[M6] Wall stance settled: (5.7645589958540615, 4.604664994178612, 0.013730299635974103)",
+        "[M6] Wall sweep settled: (5.783701961516822, 6.223284684380523, 0.028736093619526663)",
+        "[M6] Search heading -119.73563411269842 deg at (6.929992961312692, 8.079936919165066)",
+        "[M6] Approach 3: ball (5.66, 7.06)",
+        "[M6] Turn coast: target=180.0, stopped=175.0",
+        "[M6] Wall recovery: ball=(5.653968078644274, 7.064588683155792), stance=(5.71, 6.364588683155792), end=(5.71, 7.764588683155792)",
+        "[M6] Turn recovery: yaw=6.6, target=0.0, minimum=1.30",
+        "[M6] Wall stance settled: (5.617227113260508, 6.375440732979273, 0.019036031729976217)",
+        "[M6] Contact segment blocked: pose=(5.617227113260508, 6.375440732979273, 0.019036031729976217), end=(5.71, 7.764588683155792)",
+        "[referee]   reported  fail: Cannot recover a clear contact stance"
+      ]
+    },
+    {
+      "case": "wall-guard-01",
+      "ros_domain": 90,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "080820de4e6b73720b48ff6f0f509ed3cdc58b398642120020154153ed33382f",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "42ca8cb7a888ba10882a666ae8ae8403c42896b13e84f4b3acaa8a8d1352d380",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "2e115b11ee8bde5f1e6efe41bb85a404d935d6147374659cface3da4cc60d339",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T10:50:46+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-guard-01/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T11:00:20+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 571.25,
+            "started_at": "2026-12-09T10:50:46+09:00",
+            "ended_at": "2026-12-09T11:00:18+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (9.25, 8.15) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot regain observation stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                5.617,
+                11.535,
+                0.781
+              ],
+              "success": false,
+              "summary": "ball (9.25, 8.15) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                9.25,
+                8.15,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 571.25,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 571.25,
+          "run_seconds": 573.44,
+          "by_mission": [
+            "6 FAIL 571.2s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T11:00:20+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn coast: target=-145.0, stopped=-139.9",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Wall recovery: ball=(5.719694049453597, 4.7252509024152305), stance=(5.71, 4.02525090241523), end=(5.71, 5.425250902415231)",
+        "[M6] Wall stance settled: (5.711342889958537, 4.026572034984477, 0.007640930944267366)",
+        "[M6] Wall sweep settled: (5.710145950987693, 5.524897564535078, 0.038493895081000255)",
+        "[M6] Search heading -116.2123591993485 deg at (7.018061167220598, 7.6300033155985645)",
+        "[M6] Approach 2: ball (5.92, 5.93)",
+        "[M6] Turn coast: target=180.0, stopped=172.1",
+        "[M6] Turn recovery: yaw=170.5, target=180.0, minimum=1.30",
+        "[M6] Wall recovery: ball=(5.913410319737833, 5.927866486254222), stance=(5.71, 5.2278664862542215), end=(5.71, 5.927866486254222)",
+        "[M6] Wall stance settled: (5.695872347992907, 5.213659839111606, 0.013252192686455035)",
+        "[M6] Wall sweep settled: (5.673395181518753, 5.97864369184141, 0.050665051359492175)",
+        "[M6] Turn coast: target=-123.0, stopped=-91.0",
+        "[M6] Search heading -120.8139696555748 deg at (7.194943800396043, 7.996255643941367)",
+        "[M6] Observation empty: frames=14, transformed=13, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 110.802000 but the latest data is at time 110.602000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -75.8139696555748 deg at (7.194943800396043, 7.996255643941367)",
+        "[M6] Turn recovery: yaw=-89.8, target=-75.8, minimum=1.30",
+        "[M6] Turn recovery: yaw=-88.2, target=-75.8, minimum=1.50",
+        "[M6] Turn recovery: yaw=-83.3, target=-75.8, minimum=1.50",
+        "[M6] Approach 3: ball (7.51, 5.94)",
+        "[M6] Contact WalkingPush: ball=(7.508452906697454, 5.936428385922322), direction=(0.10772497827566306, -0.9941807325911662)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (7.48, 5.08), goal distance 4.86 -> 4.08 m",
+        "[M6] Approach 4: ball (7.48, 5.08)",
+        "[M6] Contact WalkingPush: ball=(7.485669261485666, 5.077543465459546), direction=(0.6650560968722842, -0.7467934038360294)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (8.22, 4.15), goal distance 4.08 -> 2.93 m",
+        "[M6] Approach 5: ball (8.22, 4.15)",
+        "[M6] Contact WalkingPush: ball=(8.21706184291723, 4.143859252155759), direction=(-0.07886184958555711, -0.9968855544544444)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.15, 3.56), goal distance 2.93 -> 2.43 m",
+        "[M6] Approach 6: ball (8.15, 3.56)",
+        "[M6] Contact WalkingPush: ball=(8.149943970174565, 3.5626052808829214), direction=(-0.06916881738876987, -0.9976049692644072)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.06, 3.32), goal distance 2.43 -> 2.26 m",
+        "[M6] Approach 7: ball (8.06, 3.32)",
+        "[M6] Contact WalkingPush: ball=(8.059420808336256, 3.3211972103154364), direction=(-0.03091426909926289, -0.9995220397600336)",
+        "[M6] Contact mode: cross",
+        "[M6] Waiting for keeper from (8.120982367738623, 3.8570459533240466, -1.586196682048423)",
+        "[M6] Keeper period=3.00s, arrival delay=1.71s, launch=233.04",
+        "[M6] Keeper timed start: t=233.05",
+        "[nav] timeout",
+        "[referee]   reported  fail: Cannot regain observation stance",
+        "WARNING: Nan, Inf or huge value in QACC at DOF 24. The simulation is unstable. Time = 235.6440."
+      ]
+    },
+    {
+      "case": "wall-guard-02",
+      "ros_domain": 90,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "080820de4e6b73720b48ff6f0f509ed3cdc58b398642120020154153ed33382f",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "42ca8cb7a888ba10882a666ae8ae8403c42896b13e84f4b3acaa8a8d1352d380",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "2e115b11ee8bde5f1e6efe41bb85a404d935d6147374659cface3da4cc60d339",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T11:00:37+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-guard-02/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T11:07:28+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "PASS",
+            "success": true,
+            "seconds": 409.12,
+            "started_at": "2026-12-09T11:00:37+09:00",
+            "ended_at": "2026-12-09T11:07:26+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": true,
+                "summary": "ball (8.28, 1.41) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "done",
+              "detail": ""
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                8.483,
+                5.52,
+                0.778
+              ],
+              "success": true,
+              "summary": "ball (8.28, 1.41) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                8.282,
+                1.406,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 1,
+          "failed": 0,
+          "not_judged": 0,
+          "mission_seconds": 409.12,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 409.12,
+          "run_seconds": 411.61,
+          "by_mission": [
+            "6 PASS 409.1s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T11:07:28+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn coast: target=-145.0, stopped=-139.2",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Turn coast: target=180.0, stopped=173.4",
+        "[M6] Wall recovery: ball=(5.721935033319191, 4.726136812146037), stance=(5.71, 4.026136812146037), end=(5.71, 5.426136812146037)",
+        "[M6] Wall stance settled: (5.685998476243311, 4.0253176950201714, 0.014878527175025693)",
+        "[M6] Contact pose recheck after stop: (5.611743323439212, 4.545543635863542, -0.0036421270288505446) -> (5.672698634671697, 4.640183141375252, 0.028498008723850755)",
+        "[M6] Wall sweep settled: (5.677719282346985, 5.540464477458054, -0.02172986319302619)",
+        "[M6] Search heading -119.15034163273822 deg at (6.983404548480161, 7.459125359853482)",
+        "[M6] Approach 2: ball (6.46, 6.08)",
+        "[M6] Wall recovery: ball=(6.456482039124801, 6.080228972419865), stance=(5.99, 5.380228972419864), end=(5.99, 6.080228972419865)",
+        "[M6] Wall stance settled: (5.981214837394955, 5.367278607259451, 0.0038915307809478774)",
+        "[M6] Wall sweep settled: (5.953228197167945, 6.099040830956206, 0.005944295622476104)",
+        "[M6] Search heading -119.3007955475933 deg at (7.722664294487469, 8.17977033006008)",
+        "[M6] Observation empty: frames=12, transformed=12, reset=False, tf_error=None",
+        "[M6] Search heading -74.3007955475933 deg at (7.722664294487469, 8.17977033006008)",
+        "[M6] Approach 3: ball (8.07, 5.97)",
+        "[M6] Contact WalkingPush: ball=(8.073833095415397, 5.970507301416609), direction=(-0.016152137761326547, -0.9998695457137091)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (8.32, 4.99), goal distance 4.72 -> 3.70 m",
+        "[M6] Approach 4: ball (8.32, 4.99)",
+        "[M6] Turn coast: target=-95.2, stopped=-101.1",
+        "[M6] Contact WalkingPush: ball=(8.323931595023756, 4.987341050233492), direction=(-0.08993261910709408, -0.9959478520588004)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.23, 4.43), goal distance 3.70 -> 3.20 m",
+        "[M6] Approach 5: ball (8.23, 4.43)",
+        "[M6] Contact WalkingPush: ball=(8.224143668210694, 4.429796060172711), direction=(-0.07377816853967796, -0.9972746772313688)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.16, 3.75), goal distance 3.20 -> 2.59 m",
+        "[M6] Approach 6: ball (8.16, 3.75)",
+        "[M6] Contact WalkingPush: ball=(8.161374506069983, 3.748981863229696), direction=(-0.06853821864987811, -0.9976484914960286)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.24, 3.45), goal distance 2.59 -> 2.28 m",
+        "[M6] Approach 7: ball (8.24, 3.45)",
+        "[M6] Contact WalkingPush: ball=(8.241927297033376, 3.447999813705226), direction=(-0.11731289626618283, -0.9930950026909006)",
+        "[M6] Contact mode: cross",
+        "[M6] Waiting for keeper from (8.332705969484405, 3.8909876444878613, -1.6286904622232257)",
+        "[M6] Keeper period=3.00s, arrival delay=1.85s, launch=202.90",
+        "[M6] Keeper timed start: t=203.00",
+        "[M6] Reobserved (8.29, 1.40), goal distance 2.28 -> 0.96 m",
+        "[referee]   reported  done: "
+      ]
+    },
+    {
+      "case": "wall-guard-03",
+      "ros_domain": 90,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "080820de4e6b73720b48ff6f0f509ed3cdc58b398642120020154153ed33382f",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "42ca8cb7a888ba10882a666ae8ae8403c42896b13e84f4b3acaa8a8d1352d380",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "2e115b11ee8bde5f1e6efe41bb85a404d935d6147374659cface3da4cc60d339",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T11:07:47+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-guard-03/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T11:12:23+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "FAIL",
+            "success": false,
+            "seconds": 273.16,
+            "started_at": "2026-12-09T11:07:47+09:00",
+            "ended_at": "2026-12-09T11:12:20+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": false,
+                "summary": "ball (5.84, 9.46) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "fail",
+              "detail": "Cannot recover a clear contact stance"
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                6.971,
+                6.005,
+                0.779
+              ],
+              "success": false,
+              "summary": "ball (5.84, 9.46) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                5.835,
+                9.463,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 0,
+          "failed": 1,
+          "not_judged": 0,
+          "mission_seconds": 273.16,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 273.16,
+          "run_seconds": 275.8,
+          "by_mission": [
+            "6 FAIL 273.2s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T11:12:23+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Turn coast: target=-145.0, stopped=-139.4",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Turn coast: target=180.0, stopped=171.6",
+        "[M6] Wall recovery: ball=(5.719639352333259, 4.725715466686652), stance=(5.71, 4.025715466686652), end=(5.71, 5.425715466686652)",
+        "[M6] Turn recovery: yaw=7.2, target=0.0, minimum=1.30",
+        "[M6] Wall stance settled: (5.737557063931032, 4.019902778001418, 0.010067878385596992)",
+        "[M6] Wall sweep settled: (5.751278619458466, 5.500912977312322, 0.04744614875659907)",
+        "[M6] Search heading -110.22248019055606 deg at (6.985702870559349, 7.515464065861725)",
+        "[M6] Approach 2: ball (5.69, 5.97)",
+        "[M6] Wall recovery: ball=(5.683663846310786, 5.9754362451634755), stance=(5.71, 5.275436245163475), end=(5.71, 6.675436245163476)",
+        "[M6] Wall stance settled: (5.676754514258793, 5.273959572335061, 0.010412909851343886)",
+        "[M6] Contact pose recheck after stop: (5.614235131381738, 6.339712803066815, -0.005353135621916031) -> (5.6796381801436535, 6.4349921194805875, 0.009562309835424852)",
+        "[M6] Wall sweep settled: (5.705804333246643, 6.761118074076676, 0.005186043379641285)",
+        "[M6] Search heading -114.07455111373581 deg at (6.954359606388698, 8.787635909949396)",
+        "[M6] Approach 3: ball (5.66, 7.43)",
+        "[M6] Wall recovery: ball=(5.656654550178591, 7.426605038922972), stance=(5.71, 6.726605038922972), end=(5.71, 8.126605038922971)",
+        "[M6] Turn coast: target=0.0, stopped=7.3",
+        "[M6] Wall stance settled: (5.75205538982741, 6.716459484303656, -0.0003681312035786782)",
+        "[M6] Contact pose recheck after stop: (5.610967512936298, 6.755519164015716, 0.0236960482094413) -> (5.687885796704011, 6.8261623810139564, 0.03670124014181277)",
+        "[M6] Wall sweep settled: (5.707073637221935, 8.18436186999998, 0.037963484339210374)",
+        "[M6] Search heading 118.54914886500016 deg at (6.971608786797566, 6.00142706582344)",
+        "[M6] Approach 4: ball (5.83, 9.46)",
+        "[referee]   reported  fail: Cannot recover a clear contact stance"
+      ]
+    },
+    {
+      "case": "wall-adaptive-01",
+      "ros_domain": 90,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "c051bd69b709b11a13b8576a243a0b92fd1714f8b467ef4c8815cccb1a60a20f",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "bb805eafcca79a4e5ae9700231653415050833d35399763e02f9379b0dfa81b3",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "e0d71c2aa415c652c8db2eb7e4cfdd83850a29a58c96f1ccfdc4cf6f2e9b0da0",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T11:15:16+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-adaptive-01/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T11:20:30+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "PASS",
+            "success": true,
+            "seconds": 311.71,
+            "started_at": "2026-12-09T11:15:16+09:00",
+            "ended_at": "2026-12-09T11:20:28+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": true,
+                "summary": "ball (7.91, 1.79) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "done",
+              "detail": ""
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                7.411,
+                5.569,
+                0.78
+              ],
+              "success": true,
+              "summary": "ball (7.91, 1.79) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                7.909,
+                1.786,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 1,
+          "failed": 0,
+          "not_judged": 0,
+          "mission_seconds": 311.71,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 311.71,
+          "run_seconds": 313.9,
+          "by_mission": [
+            "6 PASS 311.7s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T11:20:30+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.73)",
+        "[M6] Turn coast: target=180.0, stopped=170.8",
+        "[M6] Wall recovery: ball=(5.719913853068139, 4.726571365295112), stance=(5.71, 4.026571365295112), end=(5.71, 5.426571365295112)",
+        "[M6] Wall stance settled: (5.676893097042377, 4.029680836419342, 0.011722687206921321)",
+        "[M6] Wall sweep settled: (5.791809621348994, 5.474926051314204, 0.004853471782245561)",
+        "[M6] Search heading -109.57396725656986 deg at (6.980618551769773, 7.467789872294891)",
+        "[M6] Observation empty: frames=13, transformed=12, reset=False, tf_error=Lookup would require extrapolation into the future.  Requested time 67.600000 but the latest data is at time 67.500000, when looking up transform from frame [camera_color_optical_frame] to frame [map]",
+        "[M6] Search heading -64.57396725656986 deg at (6.980618551769773, 7.467789872294891)",
+        "[M6] Approach 2: ball (7.64, 5.69)",
+        "[M6] Turn recovery: yaw=-94.0, target=-85.3, minimum=1.30",
+        "[M6] Turn coast: target=-85.3, stopped=-74.4",
+        "[M6] Contact WalkingPush: ball=(7.642827052848327, 5.689437908717927), direction=(0.0829808279291524, -0.9965511437935298)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (7.52, 4.73), goal distance 4.58 -> 3.75 m",
+        "[M6] Approach 3: ball (7.52, 4.73)",
+        "[M6] Turn coast: target=-81.8, stopped=-70.6",
+        "[M6] Contact WalkingPush: ball=(7.51715474527606, 4.7303788663599775), direction=(0.14348194090756575, -0.9896529354442384)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (7.59, 4.14), goal distance 3.75 -> 3.20 m",
+        "[M6] Approach 4: ball (7.59, 4.14)",
+        "[M6] Contact WalkingPush: ball=(7.592495778736699, 4.137710874375346), direction=(0.14722649214379874, -0.9891028055824289)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (7.71, 3.49), goal distance 3.20 -> 2.60 m",
+        "[M6] Approach 5: ball (7.71, 3.49)",
+        "[M6] Contact WalkingPush: ball=(7.705276215884428, 3.492936095030466), direction=(0.13944256622786141, -0.9902301604797686)",
+        "[M6] Contact mode: cross",
+        "[M6] Waiting for keeper from (7.684910480996763, 3.9279424320087895, -1.428683216010662)",
+        "[M6] Keeper period=3.00s, arrival delay=1.90s, launch=154.84",
+        "[M6] Keeper timed start: t=154.85",
+        "[M6] Reobserved (7.92, 1.78), goal distance 2.60 -> 1.39 m",
+        "[referee]   reported  done: "
+      ]
+    },
+    {
+      "case": "wall-adaptive-02",
+      "ros_domain": 90,
+      "wall_action": "walk",
+      "scenario_yaml": "ball_xy:\n- 5.722\n- 4.732\ncone_order:\n- blue\n- green\n- orange\ngap_order:\n- 0.35\n- 0.5\n- 0.65\n- 0.75\n- 0.85\nm1_goal:\n- 15.5\n- 18.0\n- 90.0\nm2_color: green\npanda_task:\n  cup_xy:\n  - 21.3778\n  - 19.7061\n  cup_yaw_deg: 13.25\n  pencil_xy:\n  - 20.9911\n  - 19.715\n  pencil_yaw_deg: 3.52\nroom_order:\n- classroom\n- medical\n- cafeteria\n",
+      "source_sha256": {
+        "src/custom/mission_6/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/custom/mission_6/ball_action.py": "c051bd69b709b11a13b8576a243a0b92fd1714f8b467ef4c8815cccb1a60a20f",
+        "src/custom/mission_6/ball_vision.py": "c61bb7987853d496b617fef8f563cb254a579030f31db866b22830301c5e5d7c",
+        "src/custom/mission_6/kick_policy.py": "bde5899e49ef819ad1806dbd61b78da3b23d9e12b627a7c6832b07fad211fa07",
+        "src/custom/mission_6/learned_kick.py": "eadb4cfdd8a7a6528151cd8adfa7d130b420c5a1df5ea13f0becff78ab4c74bc",
+        "src/custom/mission_6/test_ball_action.py": "bb805eafcca79a4e5ae9700231653415050833d35399763e02f9379b0dfa81b3",
+        "src/custom/mission_6/test_ball_vision.py": "0a3f1a31e0afb42d44aa4f2650fcb6bb3e3b32506f6b465e164594b52834b99e",
+        "src/custom/mission_6/mission_6.py": "e0d71c2aa415c652c8db2eb7e4cfdd83850a29a58c96f1ccfdc4cf6f2e9b0da0",
+        "src/custom/mission_6/test_approach.py": "30c36eae9759715bfd25e31f081d786aafd96825805cfb127868397ea1b835cb",
+        "src/custom/navigation/nav.py": "5269b72c4310c4bb1edcca39d895903e32d6a6ea088f04dfa0f09476e9190dc8",
+        "src/custom/navigation/walk_cmd.py": "216fb029e40a5d9b29d0566bbd961b93b47bf3c31bad65310ea3a8a9fcb3d591",
+        "src/custom/robot.yaml": "3c5d9a91d9409e9649029e8447f5c0492dab8698fdd3b0ba43742eea011a3956"
+      },
+      "official": {
+        "run": {
+          "started_at": "2026-12-09T11:20:46+09:00",
+          "package": "m6-v3",
+          "mode": "auto",
+          "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/config.yaml",
+          "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/improve-20261209/wall-adaptive-02/scenario.yaml",
+          "referee": {
+            "goal_radius_m": 0.5,
+            "cone_box_m": 0.5,
+            "cone_box_offset_m": 0.75,
+            "m4_room": "classroom",
+            "m1_goal": [
+              15.5,
+              18.0,
+              90.0
+            ],
+            "m2_color": "green"
+          },
+          "plans": [],
+          "ended_at": "2026-12-09T11:26:54+09:00"
+        },
+        "missions": [
+          {
+            "mission": 6,
+            "label": "Soccer goal scoring",
+            "verdict": "PASS",
+            "success": true,
+            "seconds": 364.52,
+            "started_at": "2026-12-09T11:20:46+09:00",
+            "ended_at": "2026-12-09T11:26:51+09:00",
+            "checks": [
+              {
+                "name": "check",
+                "ok": true,
+                "summary": "ball (8.17, 1.18) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+              }
+            ],
+            "reported": {
+              "status": "done",
+              "detail": ""
+            },
+            "referee": {
+              "mission": 6,
+              "pelvis": [
+                7.965,
+                5.278,
+                0.779
+              ],
+              "success": true,
+              "summary": "ball (8.17, 1.18) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+              "ball": [
+                8.174,
+                1.183,
+                0.11
+              ],
+              "goal_box": [
+                6.82,
+                11.68,
+                0.66,
+                1.96,
+                1.93
+              ]
+            },
+            "data": {}
+          }
+        ],
+        "total": {
+          "missions": 1,
+          "passed": 1,
+          "failed": 0,
+          "not_judged": 0,
+          "mission_seconds": 364.52,
+          "respawns": 0,
+          "penalty_seconds": 0.0,
+          "total_seconds": 364.52,
+          "run_seconds": 367.39,
+          "by_mission": [
+            "6 PASS 364.5s"
+          ],
+          "complete": true,
+          "updated_at": "2026-12-09T11:26:54+09:00"
+        }
+      },
+      "events": [
+        "[M6] Search heading -145 deg at (12.1, 9.1)",
+        "[M6] Goal-side lane x=8.00",
+        "[M6] Approach 1: ball (5.72, 4.72)",
+        "[M6] Wall recovery: ball=(5.719996852225026, 4.724241327303606), stance=(5.71, 4.0242413273036055), end=(5.71, 5.424241327303606)",
+        "[M6] Wall stance settled: (5.716246404452168, 4.0265640933084255, -0.0020927824624148114)",
+        "[M6] Contact pose recheck after stop: (5.603281403594767, 5.141747681725252, 0.02324361762056236) -> (5.710745257569334, 5.228580186940756, 0.05806509469642995)",
+        "[M6] Wall sweep settled: (5.723540319686768, 5.472416804097606, 0.018636158870956335)",
+        "[M6] Search heading -123.62248621719598 deg at (6.9889615803011225, 7.45713157944723)",
+        "[M6] Observation empty: frames=14, transformed=14, reset=False, tf_error=None",
+        "[M6] Search heading -78.62248621719598 deg at (6.9889615803011225, 7.45713157944723)",
+        "[M6] Approach 2: ball (7.44, 5.45)",
+        "[M6] Contact WalkingPush: ball=(7.441142633606594, 5.449142825990431), direction=(0.5073830020781382, -0.861720656130614)",
+        "[M6] Contact mode: advance",
+        "[M6] Reobserved (8.20, 4.68), goal distance 4.43 -> 3.45 m",
+        "[M6] Approach 3: ball (8.20, 4.68)",
+        "[M6] Turn coast: target=-93.5, stopped=-100.1",
+        "[M6] Contact WalkingPush: ball=(8.200045104035338, 4.681451968227764), direction=(-0.06084940872462707, -0.99814695784632)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.18, 4.01), goal distance 3.45 -> 2.82 m",
+        "[M6] Approach 4: ball (8.18, 4.01)",
+        "[M6] Contact WalkingPush: ball=(8.180381544711759, 4.011706971279037), direction=(-0.06890238952559212, -0.9976234062599292)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.23, 3.84), goal distance 2.82 -> 2.65 m",
+        "[M6] Approach 5: ball (8.23, 3.84)",
+        "[M6] Contact WalkingPush: ball=(8.228454344563957, 3.840884575683601), direction=(-0.09318762662656606, -0.9956485656313215)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (8.12, 3.58), goal distance 2.65 -> 2.45 m",
+        "[M6] Approach 6: ball (8.12, 3.58)",
+        "[M6] Contact WalkingPush: ball=(8.120365194891495, 3.5744427680439084), direction=(-0.05526988919315486, -0.998471451443944)",
+        "[M6] Contact mode: setup",
+        "[M6] Reobserved (7.99, 3.17), goal distance 2.45 -> 2.17 m",
+        "[M6] Approach 7: ball (7.99, 3.17)",
+        "[M6] Contact WalkingPush: ball=(7.986034167934679, 3.1635293572995624), direction=(0.007919002934509815, -0.9999686442046686)",
+        "[M6] Contact mode: cross",
+        "[M6] Waiting for keeper from (8.023878432844954, 3.6005105279457013, -1.5554596238876726)",
+        "[M6] Keeper period=3.00s, arrival delay=1.55s, launch=173.19",
+        "[M6] Keeper timed start: t=173.35",
+        "[M6] Reobserved (8.18, 1.18), goal distance 2.17 -> 1.10 m",
+        "[referee]   reported  done: "
+      ]
+    }
+  ]
+}

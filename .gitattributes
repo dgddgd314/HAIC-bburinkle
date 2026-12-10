@@ -5,5 +5,6 @@ M4_LINUX_START.sh text eol=lf
 server/mission_4/train_locked.sh text eol=lf
 src/setup/*.sh text eol=lf
 run_team_web.sh text eol=lf
+run_m6_linux.sh text eol=lf
 start_team_models.sh text eol=lf
 M1_M4_Windows.cmd text eol=crlf

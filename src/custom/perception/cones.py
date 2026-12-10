@@ -17,6 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
+from custom.perception.camera import camera_pitch_correction
+
 CONE_SLOTS = {"left": (14.0, 24.8), "middle": (15.5, 24.8), "right": (17.0, 24.8)}
 COLORS = ("green", "blue", "orange")
 CAMERA_FRAME = "camera_color_optical_frame"
@@ -40,12 +42,14 @@ def hue_class(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 class ConeDetector:
     def __init__(self, mission, log=None):
+        """콘 색 판독에 필요한 영상 구독과 카메라 자세 보정을 준비한다."""
         from rclpy.qos import qos_profile_sensor_data
         from sensor_msgs.msg import CameraInfo, Image
         self.m = mission
         self.log = log or getattr(mission, "log", print)
         self.img = None
         self.K = None
+        self.camera_correction = camera_pitch_correction()
         mission.create_subscription(Image, "/camera/color/image_raw", self._on_img, qos_profile_sensor_data)
         mission.create_subscription(CameraInfo, "/camera/camera_info", self._on_info, qos_profile_sensor_data)
 
@@ -59,6 +63,7 @@ class ConeDetector:
         self.K = np.array(msg.k, float).reshape(3, 3)
 
     def _camera_pose(self):
+        """설정한 하향 각도를 반영한 광학 좌표계의 지도 자세를 반환한다."""
         from rclpy.time import Time
         try:
             t = self.m._tf().lookup_transform("map", CAMERA_FRAME, Time()).transform
@@ -69,7 +74,7 @@ class ConeDetector:
         R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
                       [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
                       [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
-        return R, np.array([t.translation.x, t.translation.y, t.translation.z])
+        return R @ self.camera_correction, np.array([t.translation.x, t.translation.y, t.translation.z])
 
     def _project(self, p, R, t):
         c = R.T @ (np.asarray(p) - t)

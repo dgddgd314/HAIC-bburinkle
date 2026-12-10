@@ -1,0 +1,2189 @@
+[
+  {
+    "case": "contact-right-01",
+    "kind": "instrumented diagnostic; excluded from clean official validation",
+    "metadata": {
+      "kind": "instrumented diagnostic, excluded from final validation",
+      "original_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "instrumented_sha256": "d9589fb0ccb0cd48cea96449cef218adc378f60ff3cf4c4f68b78b2f2e2537dc",
+      "exit_code": 0,
+      "restored_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "restored": true
+    },
+    "official": {
+      "run": {
+        "started_at": "2026-12-09T13:59:45+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/config.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/contact-right-01/scenario.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.5,
+            18.0,
+            90.0
+          ],
+          "m2_color": "green"
+        },
+        "plans": [],
+        "ended_at": "2026-12-09T14:01:42+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 114.52,
+          "started_at": "2026-12-09T13:59:45+09:00",
+          "ended_at": "2026-12-09T14:01:40+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (12.75, 2.52) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Cannot recover a clear contact stance"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              10.5,
+              5.219,
+              0.779
+            ],
+            "success": false,
+            "summary": "ball (12.75, 2.52) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              12.755,
+              2.522,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 114.52,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 114.52,
+        "run_seconds": 116.63,
+        "by_mission": [
+          "6 FAIL 114.5s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-09T14:01:42+09:00"
+      }
+    },
+    "contacts": [
+      {
+        "t": 67.88600000002319,
+        "bodies": [
+          "editor/soccer_ball_center/soccer_ball",
+          "g1/right_ankle_roll_link"
+        ],
+        "positions": {
+          "editor/soccer_ball_center/soccer_ball": [
+            10.499988390779095,
+            3.13,
+            0.10993052932201917
+          ],
+          "moving_goalkeeper": [
+            7.661718600047866,
+            2.4,
+            0.015
+          ]
+        }
+      },
+      {
+        "t": 69.18600000002016,
+        "bodies": [
+          "editor/soccer_ball_center/soccer_ball",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "editor/soccer_ball_center/soccer_ball": [
+            10.488934747594516,
+            2.5215875258853875,
+            0.11012365493149501
+          ],
+          "moving_goalkeeper": [
+            10.078861309775174,
+            2.4,
+            0.015
+          ]
+        }
+      }
+    ],
+    "events": [
+      "[M6] Keeper period=3.00s, arrival delay=1.51s, launch=66.73",
+      "[M6] Keeper timed start: t=66.75",
+      "[M6] Keeper contact stopped: target=(10.60215984748641, 3.4732983464717195), pose=(10.58920975545277, 3.460863499195197, -1.5623873247524844), completed=True"
+    ]
+  },
+  {
+    "case": "contact-right-brake-01",
+    "kind": "instrumented diagnostic; excluded from clean official validation",
+    "metadata": {
+      "kind": "instrumented diagnostic, excluded from final validation",
+      "original_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "instrumented_sha256": "898a27283f55649439e1dcad0c3bc385556cc383ed82fb79219507f0a7f6b5a5",
+      "exit_code": 0,
+      "restored_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "restored": true
+    },
+    "official": {
+      "run": {
+        "started_at": "2026-12-09T22:53:19+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/config.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/contact-right-brake-01/scenario.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.5,
+            18.0,
+            90.0
+          ],
+          "m2_color": "green"
+        },
+        "plans": [],
+        "ended_at": "2026-12-09T22:55:24+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 123.2,
+          "started_at": "2026-12-09T22:53:19+09:00",
+          "ended_at": "2026-12-09T22:55:22+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (8.91, 6.80) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Ball not observed"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              16.003,
+              11.0,
+              0.78
+            ],
+            "success": false,
+            "summary": "ball (8.91, 6.80) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              8.914,
+              6.803,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 123.2,
+        "respawns": 1,
+        "penalty_seconds": 30.0,
+        "total_seconds": 153.2,
+        "run_seconds": 125.25,
+        "by_mission": [
+          "6 FAIL 123.2s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-09T22:55:24+09:00"
+      }
+    },
+    "contacts": [
+      {
+        "t": 82.99199999998798,
+        "bodies": [
+          "editor/soccer_ball_center/soccer_ball",
+          "g1/right_ankle_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.694187438123206,
+            3.079161934896541,
+            0.04287220797845118
+          ],
+          "g1/right_ankle_roll_link": [
+            10.529386149326625,
+            3.1568845567401955,
+            0.20517670200999916
+          ],
+          "moving_goalkeeper": [
+            7.363921806374858,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.50818568264544,
+            3.0011167643674725,
+            0.11089037281141204
+          ],
+          "g1/pelvis": [
+            10.609108455587517,
+            2.9475811358238175,
+            0.7770721450153925
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_hip_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_hip_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_hip_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "g1/right_shoulder_pitch_link",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "g1/right_shoulder_roll_link",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_shoulder_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_elbow_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_wrist_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_wrist_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.1879999999852,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_wrist_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.662042967766373,
+            2.2655774643925266,
+            0.057244058728652306
+          ],
+          "g1/right_ankle_roll_link": [
+            10.501344760148042,
+            2.4330681746851606,
+            0.03365599679217669
+          ],
+          "moving_goalkeeper": [
+            10.087412905562301,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932197875
+          ],
+          "g1/pelvis": [
+            10.597611413648062,
+            2.3891674731245183,
+            0.7838864444290995
+          ]
+        }
+      },
+      {
+        "t": 84.21399999998513,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_knee_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.660220764457895,
+            2.296365038231261,
+            0.05425846046932027
+          ],
+          "g1/right_ankle_roll_link": [
+            10.504091822492413,
+            2.432910635647977,
+            0.0343998523979063
+          ],
+          "moving_goalkeeper": [
+            10.197192315137526,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932201416
+          ],
+          "g1/pelvis": [
+            10.642356941691228,
+            2.4093634104211885,
+            0.7695843400705323
+          ]
+        }
+      },
+      {
+        "t": 84.21399999998513,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_ankle_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.660220764457895,
+            2.296365038231261,
+            0.05425846046932027
+          ],
+          "g1/right_ankle_roll_link": [
+            10.504091822492413,
+            2.432910635647977,
+            0.0343998523979063
+          ],
+          "moving_goalkeeper": [
+            10.197192315137526,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932201416
+          ],
+          "g1/pelvis": [
+            10.642356941691228,
+            2.4093634104211885,
+            0.7695843400705323
+          ]
+        }
+      },
+      {
+        "t": 84.21399999998513,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/torso_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.660220764457895,
+            2.296365038231261,
+            0.05425846046932027
+          ],
+          "g1/right_ankle_roll_link": [
+            10.504091822492413,
+            2.432910635647977,
+            0.0343998523979063
+          ],
+          "moving_goalkeeper": [
+            10.197192315137526,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932201416
+          ],
+          "g1/pelvis": [
+            10.642356941691228,
+            2.4093634104211885,
+            0.7695843400705323
+          ]
+        }
+      },
+      {
+        "t": 84.23999999998507,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_knee_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.670957818725421,
+            2.3577416227340544,
+            0.06982643321540584
+          ],
+          "g1/right_ankle_roll_link": [
+            10.526829815262587,
+            2.4303881956006275,
+            0.03589835989825553
+          ],
+          "moving_goalkeeper": [
+            10.30416373980141,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932201854
+          ],
+          "g1/pelvis": [
+            10.76124667003383,
+            2.4335939705495915,
+            0.7414306938394959
+          ]
+        }
+      },
+      {
+        "t": 84.23999999998507,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_ankle_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.670957818725421,
+            2.3577416227340544,
+            0.06982643321540584
+          ],
+          "g1/right_ankle_roll_link": [
+            10.526829815262587,
+            2.4303881956006275,
+            0.03589835989825553
+          ],
+          "moving_goalkeeper": [
+            10.30416373980141,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932201854
+          ],
+          "g1/pelvis": [
+            10.76124667003383,
+            2.4335939705495915,
+            0.7414306938394959
+          ]
+        }
+      },
+      {
+        "t": 84.23999999998507,
+        "bodies": [
+          "g1/left_ankle_roll_link",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.670957818725421,
+            2.3577416227340544,
+            0.06982643321540584
+          ],
+          "g1/right_ankle_roll_link": [
+            10.526829815262587,
+            2.4303881956006275,
+            0.03589835989825553
+          ],
+          "moving_goalkeeper": [
+            10.30416373980141,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932201854
+          ],
+          "g1/pelvis": [
+            10.76124667003383,
+            2.4335939705495915,
+            0.7414306938394959
+          ]
+        }
+      },
+      {
+        "t": 84.26599999998501,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_hip_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.72309540242854,
+            2.3732893047236905,
+            0.06629453423048547
+          ],
+          "g1/right_ankle_roll_link": [
+            10.588722413596813,
+            2.431441836757133,
+            0.03643266401727059
+          ],
+          "moving_goalkeeper": [
+            10.408010059005754,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.10993052932201906
+          ],
+          "g1/pelvis": [
+            10.868912791279405,
+            2.4534324458962726,
+            0.706138823584704
+          ]
+        }
+      },
+      {
+        "t": 84.29199999998495,
+        "bodies": [
+          "g1/right_ankle_roll_link",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.776107467482895,
+            2.3645109087463854,
+            0.06103473055229276
+          ],
+          "g1/right_ankle_roll_link": [
+            10.612034557740854,
+            2.399563077920612,
+            0.0410323683521392
+          ],
+          "moving_goalkeeper": [
+            10.50842341668711,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.1099305293220191
+          ],
+          "g1/pelvis": [
+            11.027114531066093,
+            2.4591312362447146,
+            0.6635005249623974
+          ]
+        }
+      },
+      {
+        "t": 84.39599999998471,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/pelvis"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.872934786535017,
+            2.283709510536898,
+            0.03393654773458616
+          ],
+          "g1/right_ankle_roll_link": [
+            10.744117528957428,
+            2.30418763227111,
+            0.05472028259360552
+          ],
+          "moving_goalkeeper": [
+            10.869964610690662,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.1099305293220191
+          ],
+          "g1/pelvis": [
+            11.282632039593588,
+            2.2626374088282097,
+            0.5339661656077144
+          ]
+        }
+      },
+      {
+        "t": 84.44799999998459,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_hip_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.888347134814017,
+            2.2192158794595263,
+            0.04671690462619189
+          ],
+          "g1/right_ankle_roll_link": [
+            10.754160948867138,
+            2.1933341590165387,
+            0.039349520452353404
+          ],
+          "moving_goalkeeper": [
+            11.022962098891973,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.1099305293220191
+          ],
+          "g1/pelvis": [
+            11.356277288938573,
+            2.2225836057680524,
+            0.49462028146923537
+          ]
+        }
+      },
+      {
+        "t": 84.55199999998435,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_shoulder_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.918209963991456,
+            2.2110764445091853,
+            0.06643313517471607
+          ],
+          "g1/right_ankle_roll_link": [
+            10.815504979138053,
+            2.0464385537950247,
+            0.07065810528390976
+          ],
+          "moving_goalkeeper": [
+            11.264367734072533,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.1099305293220191
+          ],
+          "g1/pelvis": [
+            11.288425004909595,
+            2.081150472554186,
+            0.5008582400692569
+          ]
+        }
+      },
+      {
+        "t": 84.57799999998429,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_elbow_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.89081826977638,
+            2.213778356588452,
+            0.11568612051956903
+          ],
+          "g1/right_ankle_roll_link": [
+            10.819157114047032,
+            2.029423409350652,
+            0.0806208637524508
+          ],
+          "moving_goalkeeper": [
+            11.31019531809099,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.1099305293220191
+          ],
+          "g1/pelvis": [
+            11.285570114675185,
+            2.069359929393174,
+            0.501137400959115
+          ]
+        }
+      },
+      {
+        "t": 84.62999999998416,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_wrist_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.82732046620547,
+            2.208934610863248,
+            0.12622218811563019
+          ],
+          "g1/right_ankle_roll_link": [
+            10.815513575597217,
+            2.015254498365713,
+            0.061381841296594596
+          ],
+          "moving_goalkeeper": [
+            11.3834101703024,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.1099305293220191
+          ],
+          "g1/pelvis": [
+            11.305816497363518,
+            2.0749854453141605,
+            0.461803691495703
+          ]
+        }
+      },
+      {
+        "t": 84.62999999998416,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_wrist_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.82732046620547,
+            2.208934610863248,
+            0.12622218811563019
+          ],
+          "g1/right_ankle_roll_link": [
+            10.815513575597217,
+            2.015254498365713,
+            0.061381841296594596
+          ],
+          "moving_goalkeeper": [
+            11.3834101703024,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.435181012629576,
+            0.7893487943348741,
+            0.1099305293220191
+          ],
+          "g1/pelvis": [
+            11.305816497363518,
+            2.0749854453141605,
+            0.461803691495703
+          ]
+        }
+      }
+    ],
+    "events": [
+      "[M6] Keeper period=3.00s, arrival delay=1.51s, launch=81.74",
+      "[M6] Keeper timed start: t=81.75",
+      "[M6] Keeper contact stopped: target=(10.602035397086478, 3.4726775923803013), pose=(10.613670906953345, 3.3110233463909964, -1.543659078174532), completed=True",
+      "[M6] Keeper braking retreat: target=(10.602477195821221, 3.922579007696345), pose=(11.184478043722104, 2.190351581438062, 0.02071304037310848), completed=False"
+    ]
+  },
+  {
+    "case": "contact-right-early-01",
+    "kind": "instrumented diagnostic; excluded from clean official validation",
+    "metadata": {
+      "kind": "instrumented diagnostic, excluded from final validation",
+      "original_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "instrumented_sha256": "898a27283f55649439e1dcad0c3bc385556cc383ed82fb79219507f0a7f6b5a5",
+      "exit_code": 0,
+      "restored_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "restored": true
+    },
+    "official": {
+      "run": {
+        "started_at": "2026-12-09T22:57:04+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/config.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/contact-right-early-01/scenario.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.5,
+            18.0,
+            90.0
+          ],
+          "m2_color": "green"
+        },
+        "plans": [],
+        "ended_at": "2026-12-09T22:59:00+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 114.21,
+          "started_at": "2026-12-09T22:57:04+09:00",
+          "ended_at": "2026-12-09T22:58:58+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (12.77, 2.50) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Cannot recover a clear contact stance"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              10.491,
+              5.305,
+              0.779
+            ],
+            "success": false,
+            "summary": "ball (12.77, 2.50) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              12.768,
+              2.501,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 114.21,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 114.21,
+        "run_seconds": 116.24,
+        "by_mission": [
+          "6 FAIL 114.2s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-09T22:59:00+09:00"
+      }
+    },
+    "contacts": [
+      {
+        "t": 74.4900000000078,
+        "bodies": [
+          "editor/soccer_ball_center/soccer_ball",
+          "g1/right_ankle_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.66459616269057,
+            3.072674744261864,
+            0.035826868387137056
+          ],
+          "g1/right_ankle_roll_link": [
+            10.452589228452451,
+            3.266173753937503,
+            0.13045911679138833
+          ],
+          "moving_goalkeeper": [
+            7.3133111221743485,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.491763971155606,
+            3.073786103698522,
+            0.10995138826258873
+          ],
+          "g1/pelvis": [
+            10.573166165821329,
+            3.1460279068588712,
+            0.7791165057969994
+          ]
+        }
+      },
+      {
+        "t": 75.16600000000622,
+        "bodies": [
+          "editor/soccer_ball_center/soccer_ball",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.641884284774035,
+            3.2016830811744144,
+            0.06151490168774683
+          ],
+          "g1/right_ankle_roll_link": [
+            10.413808758674913,
+            3.2111308595986294,
+            0.0342801115901135
+          ],
+          "moving_goalkeeper": [
+            9.992570358928509,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.421533021193682,
+            2.5469866746512166,
+            0.11086701305594483
+          ],
+          "g1/pelvis": [
+            10.512104888069716,
+            3.1999357997134488,
+            0.7883751734749904
+          ]
+        }
+      }
+    ],
+    "events": [
+      "[M6] Keeper period=3.00s, arrival delay=1.51s, launch=72.73",
+      "[M6] Keeper timed start: t=72.75",
+      "[M6] Keeper contact stopped: target=(10.602575015328002, 3.8), pose=(10.620426319206675, 3.691049828581189, -1.5438253423078048), completed=True"
+    ]
+  },
+  {
+    "case": "contact-right-fast-01",
+    "kind": "instrumented diagnostic; excluded from clean official validation",
+    "metadata": {
+      "kind": "instrumented diagnostic, excluded from final validation",
+      "original_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "instrumented_sha256": "898a27283f55649439e1dcad0c3bc385556cc383ed82fb79219507f0a7f6b5a5",
+      "exit_code": 0,
+      "restored_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "restored": true
+    },
+    "official": {
+      "run": {
+        "started_at": "2026-12-09T22:47:54+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/config.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/contact-right-fast-01/scenario.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.5,
+            18.0,
+            90.0
+          ],
+          "m2_color": "green"
+        },
+        "plans": [],
+        "ended_at": "2026-12-09T22:50:58+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "FAIL",
+          "success": false,
+          "seconds": 182.18,
+          "started_at": "2026-12-09T22:47:54+09:00",
+          "ended_at": "2026-12-09T22:50:56+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": false,
+              "summary": "ball (9.25, 8.15) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "fail",
+            "detail": "Cannot regain observation stance"
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              16.503,
+              11.232,
+              0.779
+            ],
+            "success": false,
+            "summary": "ball (9.25, 8.15) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              9.25,
+              8.15,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_judged": 0,
+        "mission_seconds": 182.18,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 182.18,
+        "run_seconds": 184.19,
+        "by_mission": [
+          "6 FAIL 182.2s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-09T22:50:58+09:00"
+      }
+    },
+    "contacts": [
+      {
+        "t": 74.02200000000889,
+        "bodies": [
+          "editor/soccer_ball_center/soccer_ball",
+          "g1/right_ankle_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.681495631131396,
+            3.0945335233038747,
+            0.04463847145137281
+          ],
+          "g1/right_ankle_roll_link": [
+            10.51723660601589,
+            3.1967484614975774,
+            0.19644924133614963
+          ],
+          "moving_goalkeeper": [
+            7.295921107776152,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.506384162259195,
+            3.031614238175211,
+            0.11076422182295967
+          ],
+          "g1/pelvis": [
+            10.601252745283515,
+            2.990104678195785,
+            0.7762072927935876
+          ]
+        }
+      },
+      {
+        "t": 75.16600000000622,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_shoulder_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.670844345309751,
+            2.435312325086969,
+            0.037305256550775684
+          ],
+          "g1/right_ankle_roll_link": [
+            10.461760741578939,
+            2.493067579333947,
+            0.03424566676594268
+          ],
+          "moving_goalkeeper": [
+            9.992570358928509,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.54380549654423,
+            0.7887824182594294,
+            0.10995320871825917
+          ],
+          "g1/pelvis": [
+            10.55199572393821,
+            2.4367244486112747,
+            0.7879387008667473
+          ]
+        }
+      },
+      {
+        "t": 75.16600000000622,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_elbow_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.670844345309751,
+            2.435312325086969,
+            0.037305256550775684
+          ],
+          "g1/right_ankle_roll_link": [
+            10.461760741578939,
+            2.493067579333947,
+            0.03424566676594268
+          ],
+          "moving_goalkeeper": [
+            9.992570358928509,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.54380549654423,
+            0.7887824182594294,
+            0.10995320871825917
+          ],
+          "g1/pelvis": [
+            10.55199572393821,
+            2.4367244486112747,
+            0.7879387008667473
+          ]
+        }
+      },
+      {
+        "t": 75.16600000000622,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_wrist_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.670844345309751,
+            2.435312325086969,
+            0.037305256550775684
+          ],
+          "g1/right_ankle_roll_link": [
+            10.461760741578939,
+            2.493067579333947,
+            0.03424566676594268
+          ],
+          "moving_goalkeeper": [
+            9.992570358928509,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.54380549654423,
+            0.7887824182594294,
+            0.10995320871825917
+          ],
+          "g1/pelvis": [
+            10.55199572393821,
+            2.4367244486112747,
+            0.7879387008667473
+          ]
+        }
+      },
+      {
+        "t": 75.16600000000622,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_wrist_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.670844345309751,
+            2.435312325086969,
+            0.037305256550775684
+          ],
+          "g1/right_ankle_roll_link": [
+            10.461760741578939,
+            2.493067579333947,
+            0.03424566676594268
+          ],
+          "moving_goalkeeper": [
+            9.992570358928509,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.54380549654423,
+            0.7887824182594294,
+            0.10995320871825917
+          ],
+          "g1/pelvis": [
+            10.55199572393821,
+            2.4367244486112747,
+            0.7879387008667473
+          ]
+        }
+      },
+      {
+        "t": 75.16600000000622,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_wrist_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.670844345309751,
+            2.435312325086969,
+            0.037305256550775684
+          ],
+          "g1/right_ankle_roll_link": [
+            10.461760741578939,
+            2.493067579333947,
+            0.03424566676594268
+          ],
+          "moving_goalkeeper": [
+            9.992570358928509,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.54380549654423,
+            0.7887824182594294,
+            0.10995320871825917
+          ],
+          "g1/pelvis": [
+            10.55199572393821,
+            2.4367244486112747,
+            0.7879387008667473
+          ]
+        }
+      },
+      {
+        "t": 75.19200000000616,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_hip_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.672442585791446,
+            2.430905417657375,
+            0.03522790522383375
+          ],
+          "g1/right_ankle_roll_link": [
+            10.462508024992955,
+            2.4934248292452597,
+            0.0339073565418431
+          ],
+          "moving_goalkeeper": [
+            10.10447186815314,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811464568094,
+            0.7888381505817426,
+            0.10993451060290267
+          ],
+          "g1/pelvis": [
+            10.560924970271062,
+            2.4372508462356457,
+            0.7874890512024972
+          ]
+        }
+      },
+      {
+        "t": 75.19200000000616,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_hip_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.672442585791446,
+            2.430905417657375,
+            0.03522790522383375
+          ],
+          "g1/right_ankle_roll_link": [
+            10.462508024992955,
+            2.4934248292452597,
+            0.0339073565418431
+          ],
+          "moving_goalkeeper": [
+            10.10447186815314,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811464568094,
+            0.7888381505817426,
+            0.10993451060290267
+          ],
+          "g1/pelvis": [
+            10.560924970271062,
+            2.4372508462356457,
+            0.7874890512024972
+          ]
+        }
+      },
+      {
+        "t": 75.19200000000616,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_hip_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.672442585791446,
+            2.430905417657375,
+            0.03522790522383375
+          ],
+          "g1/right_ankle_roll_link": [
+            10.462508024992955,
+            2.4934248292452597,
+            0.0339073565418431
+          ],
+          "moving_goalkeeper": [
+            10.10447186815314,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811464568094,
+            0.7888381505817426,
+            0.10993451060290267
+          ],
+          "g1/pelvis": [
+            10.560924970271062,
+            2.4372508462356457,
+            0.7874890512024972
+          ]
+        }
+      },
+      {
+        "t": 75.19200000000616,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_knee_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.672442585791446,
+            2.430905417657375,
+            0.03522790522383375
+          ],
+          "g1/right_ankle_roll_link": [
+            10.462508024992955,
+            2.4934248292452597,
+            0.0339073565418431
+          ],
+          "moving_goalkeeper": [
+            10.10447186815314,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811464568094,
+            0.7888381505817426,
+            0.10993451060290267
+          ],
+          "g1/pelvis": [
+            10.560924970271062,
+            2.4372508462356457,
+            0.7874890512024972
+          ]
+        }
+      },
+      {
+        "t": 75.19200000000616,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/right_ankle_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.672442585791446,
+            2.430905417657375,
+            0.03522790522383375
+          ],
+          "g1/right_ankle_roll_link": [
+            10.462508024992955,
+            2.4934248292452597,
+            0.0339073565418431
+          ],
+          "moving_goalkeeper": [
+            10.10447186815314,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811464568094,
+            0.7888381505817426,
+            0.10993451060290267
+          ],
+          "g1/pelvis": [
+            10.560924970271062,
+            2.4372508462356457,
+            0.7874890512024972
+          ]
+        }
+      },
+      {
+        "t": 75.19200000000616,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/torso_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.672442585791446,
+            2.430905417657375,
+            0.03522790522383375
+          ],
+          "g1/right_ankle_roll_link": [
+            10.462508024992955,
+            2.4934248292452597,
+            0.0339073565418431
+          ],
+          "moving_goalkeeper": [
+            10.10447186815314,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811464568094,
+            0.7888381505817426,
+            0.10993451060290267
+          ],
+          "g1/pelvis": [
+            10.560924970271062,
+            2.4372508462356457,
+            0.7874890512024972
+          ]
+        }
+      },
+      {
+        "t": 75.19200000000616,
+        "bodies": [
+          "g1/right_shoulder_pitch_link",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.672442585791446,
+            2.430905417657375,
+            0.03522790522383375
+          ],
+          "g1/right_ankle_roll_link": [
+            10.462508024992955,
+            2.4934248292452597,
+            0.0339073565418431
+          ],
+          "moving_goalkeeper": [
+            10.10447186815314,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811464568094,
+            0.7888381505817426,
+            0.10993451060290267
+          ],
+          "g1/pelvis": [
+            10.560924970271062,
+            2.4372508462356457,
+            0.7874890512024972
+          ]
+        }
+      },
+      {
+        "t": 75.19200000000616,
+        "bodies": [
+          "g1/right_shoulder_roll_link",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.672442585791446,
+            2.430905417657375,
+            0.03522790522383375
+          ],
+          "g1/right_ankle_roll_link": [
+            10.462508024992955,
+            2.4934248292452597,
+            0.0339073565418431
+          ],
+          "moving_goalkeeper": [
+            10.10447186815314,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811464568094,
+            0.7888381505817426,
+            0.10993451060290267
+          ],
+          "g1/pelvis": [
+            10.560924970271062,
+            2.4372508462356457,
+            0.7874890512024972
+          ]
+        }
+      },
+      {
+        "t": 75.2180000000061,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/pelvis"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.67076937085577,
+            2.4274273290968758,
+            0.03764042018038163
+          ],
+          "g1/right_ankle_roll_link": [
+            10.472471324705646,
+            2.4927676655268485,
+            0.035321787924480846
+          ],
+          "moving_goalkeeper": [
+            10.213840265490674,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811465896821,
+            0.788838162990052,
+            0.1099310233697492
+          ],
+          "g1/pelvis": [
+            10.622030418416294,
+            2.4365309477698927,
+            0.7879172703573462
+          ]
+        }
+      },
+      {
+        "t": 75.24400000000604,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_knee_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.690117771722093,
+            2.4288899717480295,
+            0.05206188004432121
+          ],
+          "g1/right_ankle_roll_link": [
+            10.51362687352338,
+            2.485900614543484,
+            0.034777177301171885
+          ],
+          "moving_goalkeeper": [
+            10.320351324482997,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811465896901,
+            0.788838162990802,
+            0.10993059023683309
+          ],
+          "g1/pelvis": [
+            10.735970664435174,
+            2.438840294495952,
+            0.7822920217395902
+          ]
+        }
+      },
+      {
+        "t": 75.24400000000604,
+        "bodies": [
+          "g1/left_ankle_roll_link",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.690117771722093,
+            2.4288899717480295,
+            0.05206188004432121
+          ],
+          "g1/right_ankle_roll_link": [
+            10.51362687352338,
+            2.485900614543484,
+            0.034777177301171885
+          ],
+          "moving_goalkeeper": [
+            10.320351324482997,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811465896901,
+            0.788838162990802,
+            0.10993059023683309
+          ],
+          "g1/pelvis": [
+            10.735970664435174,
+            2.438840294495952,
+            0.7822920217395902
+          ]
+        }
+      },
+      {
+        "t": 75.27000000000598,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_hip_yaw_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.730404832178838,
+            2.4273579481203824,
+            0.03788383616347844
+          ],
+          "g1/right_ankle_roll_link": [
+            10.588346072492858,
+            2.487085893230063,
+            0.03526138010237741
+          ],
+          "moving_goalkeeper": [
+            10.423689289351957,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811465896901,
+            0.788838162990802,
+            0.1099305368312105
+          ],
+          "g1/pelvis": [
+            10.849484293097976,
+            2.4412971693344407,
+            0.7635380486011717
+          ]
+        }
+      },
+      {
+        "t": 75.27000000000598,
+        "bodies": [
+          "moving_goalkeeper",
+          "g1/left_ankle_pitch_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.730404832178838,
+            2.4273579481203824,
+            0.03788383616347844
+          ],
+          "g1/right_ankle_roll_link": [
+            10.588346072492858,
+            2.487085893230063,
+            0.03526138010237741
+          ],
+          "moving_goalkeeper": [
+            10.423689289351957,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811465896901,
+            0.788838162990802,
+            0.1099305368312105
+          ],
+          "g1/pelvis": [
+            10.849484293097976,
+            2.4412971693344407,
+            0.7635380486011717
+          ]
+        }
+      },
+      {
+        "t": 75.37400000000574,
+        "bodies": [
+          "g1/right_ankle_roll_link",
+          "moving_goalkeeper"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.936157423565252,
+            2.416562336410516,
+            0.005948112372154368
+          ],
+          "g1/right_ankle_roll_link": [
+            10.952980209956648,
+            2.505289845757216,
+            0.03918675417563544
+          ],
+          "moving_goalkeeper": [
+            10.799343183425318,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.543811465896901,
+            0.788838162990802,
+            0.10993052932375313
+          ],
+          "g1/pelvis": [
+            11.350962108307828,
+            2.533091819597143,
+            0.6363717216709556
+          ]
+        }
+      }
+    ],
+    "events": [
+      "[M6] Keeper period=3.00s, arrival delay=1.51s, launch=72.74",
+      "[M6] Keeper timed start: t=72.85",
+      "[M6] Keeper contact stopped: target=(10.602146784929491, 3.472930394100043), pose=(10.604483012129494, 3.4789491764672986, -1.5523029309383651), completed=True",
+      "WARNING: Nan, Inf or huge value in QACC at DOF 24. The simulation is unstable. Time = 75.4700."
+    ]
+  },
+  {
+    "case": "contact-right-phase-01",
+    "kind": "instrumented diagnostic; excluded from clean official validation",
+    "metadata": {
+      "kind": "instrumented diagnostic, excluded from final validation",
+      "original_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "instrumented_sha256": "898a27283f55649439e1dcad0c3bc385556cc383ed82fb79219507f0a7f6b5a5",
+      "exit_code": 0,
+      "restored_sha256": "3c70d2f68bf30bc8f7f474cc02a9ad41b3f0aec0936d38829b1cd00d619a3da9",
+      "restored": true
+    },
+    "official": {
+      "run": {
+        "started_at": "2026-12-09T22:59:55+09:00",
+        "package": "m6-v3",
+        "mode": "auto",
+        "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/config.yaml",
+        "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-v3/m6-runs/keeper-trace-20261209/contact-right-phase-01/scenario.yaml",
+        "referee": {
+          "goal_radius_m": 0.5,
+          "cone_box_m": 0.5,
+          "cone_box_offset_m": 0.75,
+          "m4_room": "classroom",
+          "m1_goal": [
+            15.5,
+            18.0,
+            90.0
+          ],
+          "m2_color": "green"
+        },
+        "plans": [],
+        "ended_at": "2026-12-09T23:01:30+09:00"
+      },
+      "missions": [
+        {
+          "mission": 6,
+          "label": "Soccer goal scoring",
+          "verdict": "PASS",
+          "success": true,
+          "seconds": 93.63,
+          "started_at": "2026-12-09T22:59:55+09:00",
+          "ended_at": "2026-12-09T23:01:28+09:00",
+          "checks": [
+            {
+              "name": "check",
+              "ok": true,
+              "summary": "ball (10.41, 1.19) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+            }
+          ],
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "referee": {
+            "mission": 6,
+            "pelvis": [
+              10.507,
+              5.254,
+              0.775
+            ],
+            "success": true,
+            "summary": "ball (10.41, 1.19) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+            "ball": [
+              10.405,
+              1.194,
+              0.11
+            ],
+            "goal_box": [
+              6.82,
+              11.68,
+              0.66,
+              1.96,
+              1.93
+            ]
+          },
+          "data": {}
+        }
+      ],
+      "total": {
+        "missions": 1,
+        "passed": 1,
+        "failed": 0,
+        "not_judged": 0,
+        "mission_seconds": 93.63,
+        "respawns": 0,
+        "penalty_seconds": 0.0,
+        "total_seconds": 93.63,
+        "run_seconds": 95.64,
+        "by_mission": [
+          "6 PASS 93.6s"
+        ],
+        "complete": true,
+        "updated_at": "2026-12-09T23:01:30+09:00"
+      }
+    },
+    "contacts": [
+      {
+        "t": 73.6320000000098,
+        "bodies": [
+          "editor/soccer_ball_center/soccer_ball",
+          "g1/right_ankle_roll_link"
+        ],
+        "positions": {
+          "g1/left_ankle_roll_link": [
+            10.635119838732331,
+            3.117333933468524,
+            0.036584554208941425
+          ],
+          "g1/right_ankle_roll_link": [
+            10.438660494759764,
+            3.252773189933426,
+            0.14904469745062132
+          ],
+          "moving_goalkeeper": [
+            8.657031795499725,
+            2.4,
+            0.015
+          ],
+          "editor/soccer_ball_center/soccer_ball": [
+            10.491260046279825,
+            3.0681948658890548,
+            0.11154963229304776
+          ],
+          "g1/pelvis": [
+            10.546707339749984,
+            3.1183694107457227,
+            0.7807488128514192
+          ]
+        }
+      }
+    ],
+    "events": [
+      "[M6] Keeper period=3.00s, arrival delay=2.36s, launch=71.89",
+      "[M6] Keeper timed start: t=71.90",
+      "[M6] Keeper contact stopped: target=(10.602625510401266, 3.8), pose=(10.609694759543743, 3.6799857398975924, -1.5542937891895807), completed=True"
+    ]
+  }
+]
