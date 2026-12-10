@@ -6,3 +6,4 @@ __pycache__/
 /src/haic_rsp_*.yaml
 /src/MUJOCO_LOG.TXT
 /src/environment/test_zone/texture_cache/*.png
+src/custom/mission_5/dataset/
