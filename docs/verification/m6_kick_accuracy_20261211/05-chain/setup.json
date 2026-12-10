@@ -1,0 +1,24 @@
+{
+  "label": "05-chain",
+  "variant": "B",
+  "case": 9,
+  "commit": "74df597b8017a641704c5c3005c578e98377252c",
+  "started": "2026-12-11T01:22:13+0900",
+  "instruction": "Do missions 1, 2, 3, 4, 6 in this order. Mission 1 goal is (15.3626, 4.611). Mission 2 color is blue.",
+  "request_id": "05-chain-1796919733002303249",
+  "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+  "domain": 93,
+  "port": 36091,
+  "start_pose": [
+    16.0,
+    11.0,
+    0
+  ],
+  "ball_xy": [
+    9.3209,
+    8.2942
+  ],
+  "goalkeeper_period_s": 3.0,
+  "pitch": 35,
+  "limit": 1800
+}

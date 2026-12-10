@@ -1,0 +1,112 @@
+[
+  {
+    "policy": "old",
+    "forward_error_m": 0,
+    "right_error_m": 0,
+    "first_contact_s": 1.5700000000000012,
+    "peak_horizontal_mps": 2.5507,
+    "ball_start_xy": [
+      9.249988390779095,
+      7.0
+    ]
+  },
+  {
+    "policy": "old",
+    "forward_error_m": 0.02,
+    "right_error_m": 0,
+    "first_contact_s": 1.5740000000000012,
+    "peak_horizontal_mps": 2.7286,
+    "ball_start_xy": [
+      9.23953464620048,
+      6.98294950955881
+    ]
+  },
+  {
+    "policy": "old",
+    "forward_error_m": -0.02,
+    "right_error_m": 0,
+    "first_contact_s": 1.5680000000000012,
+    "peak_horizontal_mps": 2.6115,
+    "ball_start_xy": [
+      9.260442135357708,
+      7.01705049044119
+    ]
+  },
+  {
+    "policy": "old",
+    "forward_error_m": 0,
+    "right_error_m": 0.02,
+    "first_contact_s": 1.5680000000000012,
+    "peak_horizontal_mps": 2.8048,
+    "ball_start_xy": [
+      9.232937900337904,
+      7.010453744578613
+    ]
+  },
+  {
+    "policy": "old",
+    "forward_error_m": 0,
+    "right_error_m": -0.02,
+    "first_contact_s": 1.5740000000000012,
+    "peak_horizontal_mps": 2.1314,
+    "ball_start_xy": [
+      9.267038881220286,
+      6.989546255421387
+    ]
+  },
+  {
+    "policy": "new",
+    "forward_error_m": 0,
+    "right_error_m": 0,
+    "first_contact_s": 0.8720000000000007,
+    "peak_horizontal_mps": 8.1025,
+    "ball_start_xy": [
+      9.249988390779095,
+      7.0
+    ]
+  },
+  {
+    "policy": "new",
+    "forward_error_m": 0.02,
+    "right_error_m": 0,
+    "first_contact_s": 0.8760000000000007,
+    "peak_horizontal_mps": 8.0935,
+    "ball_start_xy": [
+      9.25035847344567,
+      6.9800034243226525
+    ]
+  },
+  {
+    "policy": "new",
+    "forward_error_m": -0.02,
+    "right_error_m": 0,
+    "first_contact_s": 0.8660000000000007,
+    "peak_horizontal_mps": 8.0649,
+    "ball_start_xy": [
+      9.249618308112519,
+      7.0199965756773475
+    ]
+  },
+  {
+    "policy": "new",
+    "forward_error_m": 0,
+    "right_error_m": 0.02,
+    "first_contact_s": 0.8700000000000007,
+    "peak_horizontal_mps": 7.5711,
+    "ball_start_xy": [
+      9.229991815101746,
+      6.999629917333424
+    ]
+  },
+  {
+    "policy": "new",
+    "forward_error_m": 0,
+    "right_error_m": -0.02,
+    "first_contact_s": 0.8740000000000007,
+    "peak_horizontal_mps": 7.6429,
+    "ball_start_xy": [
+      9.269984966456443,
+      7.000370082666576
+    ]
+  }
+]

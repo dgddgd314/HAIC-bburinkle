@@ -1,0 +1,24 @@
+{
+  "label": "07-case03",
+  "variant": "B",
+  "case": 3,
+  "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+  "started": "2026-12-11T01:30:02+0900",
+  "instruction": "Do mission 6 only.",
+  "request_id": "07-case03-1796920202967282472",
+  "scenario_sha256": "e43a1a0a3ff2186a301de711f9ee760a5afbc6137df076c831cdc726ea30be85",
+  "domain": 93,
+  "port": 58637,
+  "start_pose": [
+    16.0,
+    11.0,
+    0
+  ],
+  "ball_xy": [
+    8.0293,
+    5.7812
+  ],
+  "goalkeeper_period_s": 3.0,
+  "pitch": 35,
+  "limit": 900
+}

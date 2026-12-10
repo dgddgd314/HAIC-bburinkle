@@ -1,0 +1,304 @@
+{
+  "baseline": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+  "source": "25952f2e7738e2a15f082d7547ca9f682f1ad323",
+  "trials": [
+    {
+      "label": "01-chain",
+      "stage": "entry",
+      "commit": "74df597b8017a641704c5c3005c578e98377252c",
+      "case": 9,
+      "passed": 5,
+      "count": 5,
+      "m6_verdict": "PASS",
+      "m6_s": 162.09,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "1 PASS 16.1s",
+        "2 PASS 52.9s",
+        "3 PASS 69.4s",
+        "4 PASS 132.7s",
+        "6 PASS 162.1s"
+      ],
+      "web_s": 440.1,
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "id": "01-chain-1796918867371960913",
+      "digests": {
+        "referee.json": "d6bc561c9596c548f9de7ca0600adf3dd47d3f81f2132cc375c727b4614e8a3a",
+        "web.json": "7cd0b8316450fea87822e322a01c45dd2b7e0ae97959d7503780eea6be42409a",
+        "setup.json": "9489c7111df3d7f762fa2391b609b2585a0b3cc749fa5b9bfde2fbdee2198667"
+      },
+      "attempts": 3,
+      "kicks": 1,
+      "stance_failures": 2
+    },
+    {
+      "label": "02-case09",
+      "stage": "entry",
+      "commit": "74df597b8017a641704c5c3005c578e98377252c",
+      "case": 9,
+      "passed": 1,
+      "count": 1,
+      "m6_verdict": "PASS",
+      "m6_s": 33.96,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "6 PASS 34.0s"
+      ],
+      "web_s": 35.5,
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "id": "02-case09-1796919323004183318",
+      "digests": {
+        "referee.json": "28bc6d093042085f3d01388d953158303d0b64069f5e3cffc19e51513dc163fb",
+        "web.json": "86fbd4da92944523b6cb09d20855119ec62798ff3134068a8fec3ba667734115",
+        "setup.json": "d37a6fd0a3934198fc12d3f1fe21b1193d9b7493bab3ba5bb76952457a3c1135"
+      },
+      "attempts": 1,
+      "kicks": 1,
+      "stance_failures": 0
+    },
+    {
+      "label": "03-case03",
+      "stage": "entry",
+      "commit": "74df597b8017a641704c5c3005c578e98377252c",
+      "case": 3,
+      "passed": 1,
+      "count": 1,
+      "m6_verdict": "PASS",
+      "m6_s": 181.75,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "6 PASS 181.8s"
+      ],
+      "web_s": 183.2,
+      "scenario_sha256": "e43a1a0a3ff2186a301de711f9ee760a5afbc6137df076c831cdc726ea30be85",
+      "id": "03-case03-1796919371253123471",
+      "digests": {
+        "referee.json": "5216367e4aa351e653747fda6f7e2344057baf6028b5288c7b45aa6d46e18288",
+        "web.json": "51129579a86fc3b78f6b8143b46654789cd0eb9a4964b94c55ad043d9ae62cbe",
+        "setup.json": "26e55adfd788d19ab080da2cb046ccfa72d7ecea4b4fed331bfa0cb09960c328"
+      },
+      "attempts": 2,
+      "kicks": 1,
+      "stance_failures": 1
+    },
+    {
+      "label": "04-case12",
+      "stage": "entry",
+      "commit": "74df597b8017a641704c5c3005c578e98377252c",
+      "case": 12,
+      "passed": 0,
+      "count": 1,
+      "m6_verdict": "FAIL",
+      "m6_s": 150.48,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "6 FAIL 150.5s"
+      ],
+      "web_s": 152.1,
+      "scenario_sha256": "b1e95b0e6dd6fa67cf046b46ea8289bd620653961060dcabc9c0082f4f8c0317",
+      "id": "04-case12-1796919567457647193",
+      "digests": {
+        "referee.json": "b7558625776e1bb6e36a0e1118781273592969148faad5f4bc5c3ea34250b59f",
+        "web.json": "7055ec9c8ec637049ac47388a1610c75f35f2601aa96a6f961dcf5692855ed4d",
+        "setup.json": "f40632c2c5fd500873843d75a7ed0ed9f3aed8a259e7ab9b3d333c8fd4d61b86"
+      },
+      "attempts": 2,
+      "kicks": 2,
+      "stance_failures": 0
+    },
+    {
+      "label": "05-chain",
+      "stage": "entry",
+      "commit": "74df597b8017a641704c5c3005c578e98377252c",
+      "case": 9,
+      "passed": 5,
+      "count": 5,
+      "m6_verdict": "PASS",
+      "m6_s": 106.61,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "1 PASS 13.3s",
+        "2 PASS 52.4s",
+        "3 PASS 67.4s",
+        "4 PASS 139.8s",
+        "6 PASS 106.6s"
+      ],
+      "web_s": 386.6,
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "id": "05-chain-1796919733002303249",
+      "digests": {
+        "referee.json": "8ac5994cb2f33e4d5e4e1c446f9ad4d53f02d0a2c056d2a5a26fbd97746ddb25",
+        "web.json": "741f602d496b8959bb216ec5d7324d980734937890459e55a27ecf5ae5df73dd",
+        "setup.json": "2ecdecb94a20340322d8fba305d0b3af0fc750618fa870de313d327a29410932"
+      },
+      "attempts": 1,
+      "kicks": 1,
+      "stance_failures": 0
+    },
+    {
+      "label": "06-case09",
+      "stage": "stance",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "case": 9,
+      "passed": 1,
+      "count": 1,
+      "m6_verdict": "PASS",
+      "m6_s": 47.74,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "6 PASS 47.7s"
+      ],
+      "web_s": 49.3,
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "id": "06-case09-1796920137844297344",
+      "digests": {
+        "referee.json": "a67b6e53a9090e32a8d4b05a22a42a3f0c6c0da9df28932cfa1163aeffe2e7e9",
+        "web.json": "0c324ef90f91376770f7f5cc4e2709bce7210d5d61b9b727d2a49c941d107049",
+        "setup.json": "c61af5cb7a3fca08bbf426a6bf251eb00830ea48c846f5eceb97cf4519976d25"
+      },
+      "attempts": 1,
+      "kicks": 1,
+      "stance_failures": 0
+    },
+    {
+      "label": "07-case03",
+      "stage": "stance",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "case": 3,
+      "passed": 1,
+      "count": 1,
+      "m6_verdict": "PASS",
+      "m6_s": 59.87,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "6 PASS 59.9s"
+      ],
+      "web_s": 61.3,
+      "scenario_sha256": "e43a1a0a3ff2186a301de711f9ee760a5afbc6137df076c831cdc726ea30be85",
+      "id": "07-case03-1796920202967282472",
+      "digests": {
+        "referee.json": "d5c13d41ae364088d7ad1342d5802549c6476955179a15b700548ff473f85c46",
+        "web.json": "f8db0edd4eb367e02924af1df64baeb6faf1a5206573fbf9a8c6194c67551624",
+        "setup.json": "d6c621c002202ac109a60f9431c8c9adfc19afb4d26a224f57ac05c08f122798"
+      },
+      "attempts": 1,
+      "kicks": 1,
+      "stance_failures": 0
+    },
+    {
+      "label": "08-case12",
+      "stage": "stance",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "case": 12,
+      "passed": 1,
+      "count": 1,
+      "m6_verdict": "PASS",
+      "m6_s": 31.99,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "6 PASS 32.0s"
+      ],
+      "web_s": 33.5,
+      "scenario_sha256": "b1e95b0e6dd6fa67cf046b46ea8289bd620653961060dcabc9c0082f4f8c0317",
+      "id": "08-case12-1796920277282704362",
+      "digests": {
+        "referee.json": "ea9001c541d2156c85ff04384f3e877f3dad03d12ce531e99b8ea3f54872e854",
+        "web.json": "28e8519c185432d8d8cb5d9c77db7a2f782c79ab471bc6c4ec922f04359db16f",
+        "setup.json": "9dcb2a757dc5a6be40299106613a1a17346880a7fffa20495aba8d1c703384ab"
+      },
+      "attempts": 1,
+      "kicks": 1,
+      "stance_failures": 0
+    },
+    {
+      "label": "09-chain",
+      "stage": "stance",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "case": 9,
+      "passed": 5,
+      "count": 5,
+      "m6_verdict": "PASS",
+      "m6_s": 110.53,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "1 PASS 12.9s",
+        "2 PASS 54.9s",
+        "3 PASS 72.2s",
+        "4 PASS 138.0s",
+        "6 PASS 110.5s"
+      ],
+      "web_s": 395.5,
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "id": "09-chain-1796920323957820337",
+      "digests": {
+        "referee.json": "20aabb424621ba258e102cd86b07ced37b1a365082a9f732e347b2947b0ca3b0",
+        "web.json": "206d614c727630dd19c9ae3c2535bb639a17a9940ff4c16c53f1d8e1b346fe92",
+        "setup.json": "2fbe084c8ead8238dd342a8c2793d3051a984d2d2fb8d939fbac0e428dff710e"
+      },
+      "attempts": 2,
+      "kicks": 2,
+      "stance_failures": 0
+    },
+    {
+      "label": "10-case12",
+      "stage": "stance",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "case": 12,
+      "passed": 1,
+      "count": 1,
+      "m6_verdict": "PASS",
+      "m6_s": 78.82,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "6 PASS 78.8s"
+      ],
+      "web_s": 80.4,
+      "scenario_sha256": "b1e95b0e6dd6fa67cf046b46ea8289bd620653961060dcabc9c0082f4f8c0317",
+      "id": "10-case12-1796920732460700330",
+      "digests": {
+        "referee.json": "5fbe7e20738f084561a4724355a04b6d61905941f3a173170d8e243a004ad52e",
+        "web.json": "469fc105b5cc3b8bb7b05efd02c3121cf63ebf7f8e2c67ef028d557ccb5e9f90",
+        "setup.json": "236dc27200f3364932cc62d173f3df973f201afec61fb7b8d36f56aac4ae7d10"
+      },
+      "attempts": 2,
+      "kicks": 1,
+      "stance_failures": 1
+    },
+    {
+      "label": "11-case12",
+      "stage": "stance",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "case": 12,
+      "passed": 1,
+      "count": 1,
+      "m6_verdict": "PASS",
+      "m6_s": 81.95,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "by_mission": [
+        "6 PASS 82.0s"
+      ],
+      "web_s": 83.5,
+      "scenario_sha256": "b1e95b0e6dd6fa67cf046b46ea8289bd620653961060dcabc9c0082f4f8c0317",
+      "id": "11-case12-1796920825563219372",
+      "digests": {
+        "referee.json": "824663487cee3a7726a202d8eaf01399759bc5c73e021196436ebd3be581bb5b",
+        "web.json": "cfef351b8fdc07f6664196f406f3eff763f07a08172ed9b55d7e1f65d5ffe58c",
+        "setup.json": "4ea792f68e99640b1c323f9dee0914bb635292a18177b1f2706c374dd78c1810"
+      },
+      "attempts": 2,
+      "kicks": 1,
+      "stance_failures": 0
+    }
+  ]
+}

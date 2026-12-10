@@ -1,0 +1,172 @@
+{
+  "id": "09-chain-1796920323957820337",
+  "instruction": "Do missions 1, 2, 3, 4, 6 in this order. Mission 1 goal is (15.3626, 4.611). Mission 2 color is blue.",
+  "plan": [
+    "mission 1 {'goal': [15.3626, 4.611]}",
+    "mission 2 {'color': 'blue'}",
+    "mission 3",
+    "mission 4",
+    "mission 6"
+  ],
+  "records": [
+    {
+      "step": 1,
+      "mission": 1,
+      "label": "Point-goal navigation",
+      "verdict": "PASS",
+      "seconds": 12.93,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "0.01 m < 0.50 m from goal world (15.36, 4.61)"
+        }
+      ],
+      "rooms": null,
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    },
+    {
+      "step": 2,
+      "mission": 2,
+      "label": "Cone colour navigation",
+      "verdict": "PASS",
+      "seconds": 54.91,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "blue cone box: |dx| 0.01 < 0.25, |dy| 0.06 < 0.25 m"
+        }
+      ],
+      "rooms": null,
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    },
+    {
+      "step": 3,
+      "mission": 3,
+      "label": "Cliff crossing",
+      "verdict": "PASS",
+      "seconds": 72.25,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "crossed entrance -> exit; pelvis (13.59, 11.43) inside the exit zone x 13.00..14.20, y 10.78..11.97"
+        }
+      ],
+      "rooms": null,
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    },
+    {
+      "step": 4,
+      "mission": 4,
+      "label": "Semantic delivery",
+      "verdict": "PASS",
+      "seconds": 137.97,
+      "checks": [
+        {
+          "name": "rooms",
+          "ok": true,
+          "summary": "3/3 rooms right"
+        },
+        {
+          "name": "delivery",
+          "ok": true,
+          "summary": "pelvis (18.84, 17.49) in classroom; target classroom x 18.25..23.00, y 14.10..20.90"
+        }
+      ],
+      "rooms": {
+        "ok": true,
+        "correct": 3,
+        "total": 3,
+        "truth": "north classroom | middle cafeteria | south medical",
+        "answer": "north classroom | middle cafeteria | south medical",
+        "rows": [
+          {
+            "room": "classroom",
+            "slot": "north",
+            "answer_xy": [
+              20.625,
+              17.5
+            ],
+            "answer_in": "classroom",
+            "ok": true
+          },
+          {
+            "room": "cafeteria",
+            "slot": "middle",
+            "answer_xy": [
+              20.625,
+              10.5
+            ],
+            "answer_in": "cafeteria",
+            "ok": true
+          },
+          {
+            "room": "medical",
+            "slot": "south",
+            "answer_xy": [
+              20.625,
+              3.5
+            ],
+            "answer_in": "medical",
+            "ok": true
+          }
+        ],
+        "given": {
+          "classroom": [
+            20.625,
+            17.5
+          ],
+          "cafeteria": [
+            20.625,
+            10.5
+          ],
+          "medical": [
+            20.625,
+            3.5
+          ]
+        }
+      },
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    },
+    {
+      "step": 5,
+      "mission": 6,
+      "label": "Soccer goal scoring",
+      "verdict": "PASS",
+      "seconds": 110.53,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (11.58, 1.22) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "rooms": null,
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    }
+  ],
+  "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-kick-accuracy-20261211-stance/B/src/results/run_20261211-013214.json",
+  "state": "done",
+  "total": {
+    "passed": 5,
+    "missions": 5,
+    "seconds": 395.5
+  }
+}

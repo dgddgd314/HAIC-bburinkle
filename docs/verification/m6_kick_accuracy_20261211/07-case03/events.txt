@@ -1,0 +1,17 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/m6-kick-accuracy-20261211-stance/B/src/results/run_20261211-013013.json
+[planner] LLM plan: [6]
+[nav] path 3 pts: (16.1,11.0) -> (12.9,9.2) -> (12.0,9.0)  [t+2.8s]
+[M6] ball seen at (8.04, 5.77)  [t+16.1s]
+[M6] attempt 1: ball (8.02, 5.78), 4.55 m to the goal, 33 s  [t+33.0s]
+[nav] path 2 pts: (11.9,8.8) -> (7.6,8.1)  [t+33.0s]
+[M6] ball re-measured (8.03, 5.78), moved 0.01 m  [t+41.0s]
+[nav] path 2 pts: (7.3,8.1) -> (8.2,6.2)  [t+41.0s]
+[M6] align 1: position error 0.039 m, aim x 9.95, yaw off centre +8.1 deg  [t+48.8s]
+[M6] keeper: 9 samples, amplitude 2.2, kick at sim 46.12 (wait 0.15 s)  [t+53.5s]
+[M6] kick start: sim 46.12, speed 8.0 m/s, joint error to start pose 4.3 deg  [t+53.7s]
+[M6] kick done: 2.58 s, max tilt 25.3 deg  [t+57.5s]
+[M6] ball in the goal, 60 s  [t+59.7s]
+[referee] ===== mission 6 (step 1/1) Soccer goal scoring: PASS in 59.9 s =====
+[referee]   check     ball (11.59, 1.17) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 61.3 s (planning + missions + judging)

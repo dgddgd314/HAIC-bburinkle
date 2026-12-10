@@ -1,0 +1,112 @@
+test_aligned_ball_advances_down_its_chosen_goal_side (test_approach.ApproachTests.test_aligned_ball_advances_down_its_chosen_goal_side)
+After side alignment, the shot stays outside the goal centre. ... ok
+test_approach_and_retreat_receive_live_status (test_approach.ApproachTests.test_approach_and_retreat_receive_live_status)
+접근·후퇴 중에도 구독 콜백이 갱신한 위치 상태를 즉시 읽어야 한다. ... ok
+test_configured_camera_pitch_matches_real_rgbd (test_approach.ApproachTests.test_configured_camera_pitch_matches_real_rgbd)
+35도 센서 영상은 기본 고정 TF를 보정해야 알려진 초기 공을 복원한다. ... ok
+test_goal_confirmation_moves_closer_without_entering_the_keeper_corridor (test_approach.ApproachTests.test_goal_confirmation_moves_closer_without_entering_the_keeper_corridor)
+골 뒤쪽 공도 가까운 공개 영상으로 확인하고 로봇은 골키퍼 통로 밖에 둔다. ... ok
+test_goal_front_alignment_keeps_stance_in_front_of_keeper (test_approach.ApproachTests.test_goal_front_alignment_keeps_stance_in_front_of_keeper)
+A sideways correction must not require standing behind the ball at the keeper. ... ok
+test_goal_line_push_takes_short_path_inside_posts (test_approach.ApproachTests.test_goal_line_push_takes_short_path_inside_posts)
+양쪽 골선 앞에서 보행 마무리는 통로를 비스듬하게 횡단하지 않는다. ... ok
+test_interior_stance_does_not_accept_unresolved_stopping_drift (test_approach.ApproachTests.test_interior_stance_does_not_accept_unresolved_stopping_drift)
+벽에서 먼 준비점도 정지 후 공 관측 거리를 벗어나면 접촉을 시작하지 않는다. ... ok
+test_keeper_does_not_launch_in_a_missed_window (test_approach.ApproachTests.test_keeper_does_not_launch_in_a_missed_window)
+영상보다 현재 시계가 앞서거나 시작 시점을 놓치면 다음 왕복까지 기다린다. ... ok
+test_keeper_phase_with_partial_visibility (test_approach.ApproachTests.test_keeper_phase_with_partial_visibility)
+왕복 끝이 시야 밖이어도 가시 구간 길이를 주기로 오인하지 않는다. ... ok
+test_keeper_stage_leaves_a_step_before_the_early_contact_stop (test_approach.ApproachTests.test_keeper_stage_leaves_a_step_before_the_early_contact_stop)
+조기 정지 끝점에 이미 도착한 채 시작하지 않도록 보행 준비 거리를 둔다. ... ok
+test_kick_alignment_measures_stopped_pose_before_accepting_target (test_approach.ApproachTests.test_kick_alignment_measures_stopped_pose_before_accepting_target)
+이동 중 목표에 들어와도 실제 정지 후 밀린 위치를 다시 보정한다. ... ok
+test_near_wall_approach_checks_stopped_pose_after_turning (test_approach.ApproachTests.test_near_wall_approach_checks_stopped_pose_after_turning)
+준비점에 들어온 뒤 벽 쪽 밀림을 보정하지 못하면 접촉을 시작하지 않는다. ... ok
+test_north_close_stance_keeps_posture_room_or_requests_recovery (test_approach.ApproachTests.test_north_close_stance_keeps_posture_room_or_requests_recovery)
+북쪽 공의 짧은 접근에서도 자세 보정 여유가 없는 지점은 선택하지 않는다. ... ok
+test_retreat_keeps_endpoint_visible_after_contact_drift (test_approach.ApproachTests.test_retreat_keeps_endpoint_visible_after_contact_drift)
+접촉 후 옆으로 밀린 자세에서도 확인된 직선 후퇴의 끝점을 유지한다. ... ok
+test_second_goal_view_keeps_robot_on_goal_side (test_approach.ApproachTests.test_second_goal_view_keeps_robot_on_goal_side)
+골 안의 공을 재확인할 때에도 골키퍼 통로 밖에서 공을 향한다. ... ok
+test_small_side_error_does_not_trigger_a_full_lateral_push (test_approach.ApproachTests.test_small_side_error_does_not_trigger_a_full_lateral_push)
+A sub-step correction must keep progressing into the goal instead of overshooting. ... ok
+test_stalled_turn_increases_input_and_stops_at_goal (test_approach.ApproachTests.test_stalled_turn_increases_input_and_stops_at_goal)
+정상 위치 피드백 속 회전이 멎으면 입력을 올리고 목표에서 정지한다. ... ok
+test_stopping_tolerance_stays_in_free_cells (test_approach.ApproachTests.test_stopping_tolerance_stays_in_free_cells)
+A valid stop near the north wall must allow the next approach to start. ... ok
+test_sub_step_side_errors_keep_advancing_toward_the_goal (test_approach.ApproachTests.test_sub_step_side_errors_keep_advancing_toward_the_goal)
+한 번 밀기보다 작은 가로 오차에서는 좌우 왕복 대신 골대로 계속 전진한다. ... ok
+test_turn_rechecks_heading_after_stopping (test_approach.ApproachTests.test_turn_rechecks_heading_after_stopping)
+목표를 통과한 뒤 관성으로 더 돌면 정렬 성공으로 보고하지 않는다. ... ok
+test_turn_recovery_respects_placement_interrupt (test_approach.ApproachTests.test_turn_recovery_respects_placement_interrupt)
+배치가 초기화되면 추가 회전 없이 정지한다. ... ok
+test_waiting_stance_stays_in_front_of_keeper_for_a_ball_at_goal_line (test_approach.ApproachTests.test_waiting_stance_stays_in_front_of_keeper_for_a_ball_at_goal_line)
+골선 직전 공을 다시 밀 때 골키퍼 통로 안으로 먼저 들어가지 않는다. ... ok
+test_blocked_contact_never_starts (test_ball_action.ContactTests.test_blocked_contact_never_starts)
+벽을 가로지르는 접촉 경로에는 속도 명령을 보내지 않는다. ... ok
+test_completed_wall_contact_allows_visual_search_after_view_turn_failure (test_ball_action.ContactTests.test_completed_wall_contact_allows_visual_search_after_view_turn_failure)
+회수와 탈출을 마쳤으면 관측 방향 회전 실패는 후속 탐색으로 넘긴다. ... ok
+test_contact_does_not_continue_with_persistently_blocked_pose (test_ball_action.ContactTests.test_contact_does_not_continue_with_persistently_blocked_pose)
+정지 후에도 위치가 막힌 셀이면 추가 보행 없이 실패한다. ... ok
+test_contact_keeps_speed_until_the_endpoint (test_ball_action.ContactTests.test_contact_keeps_speed_until_the_endpoint)
+공을 치기 직전에도 지정 속도를 유지하고 끝점을 지나면 정지한다. ... ok
+test_contact_rechecks_initial_wall_pose_before_rejecting_segment (test_ball_action.ContactTests.test_contact_rechecks_initial_wall_pose_before_rejecting_segment)
+접촉 시작 직전의 일시적 경계 이탈도 정지 관측으로 확인한다. ... ok
+test_contact_rechecks_transient_wall_pose_without_moving_outside (test_ball_action.ContactTests.test_contact_rechecks_transient_wall_pose_without_moving_outside)
+벽 쪽 위치 추정이 순간적으로 벗어나면 먼저 정지하고 새 관측을 확인한다. ... ok
+test_learned_wall_contact_keeps_body_inside_and_wall_on_right (test_ball_action.ContactTests.test_learned_wall_contact_keeps_body_inside_and_wall_on_right)
+양쪽 벽에서 몸은 경기장 안쪽에 두고 벽 쪽 오른발로 접촉한다. ... ok
+test_north_boundary_escape_moves_only_south_without_turning (test_ball_action.ContactTests.test_north_boundary_escape_moves_only_south_without_turning)
+북쪽 경계 직후에는 벽 평행 보행을 반복하지 않고 남쪽 안쪽으로만 복귀한다. ... ok
+test_north_corner_preparation_leaves_room_for_turning_and_walking (test_ball_action.ContactTests.test_north_corner_preparation_leaves_room_for_turning_and_walking)
+구석에서 회수 준비 간격을 줄여 위 벽과 몸 사이에 여유를 남긴다. ... ok
+test_north_corner_selects_the_side_with_preparation_room (test_ball_action.ContactTests.test_north_corner_selects_the_side_with_preparation_room)
+북서 구석에서 옆 벽을 가로지르는 대칭 스캔이나 막힌 준비 방향을 피한다. ... ok
+test_north_wall_recovery_faces_south_and_leaves_the_ball_toward_the_goal (test_ball_action.ContactTests.test_north_wall_recovery_faces_south_and_leaves_the_ball_toward_the_goal)
+북쪽 벽의 양쪽 공은 옆 벽 회수 대신 남향 정렬·탈출을 선택한다. ... ok
+test_recovered_wall_pose_needs_no_extra_escape_command (test_ball_action.ContactTests.test_recovered_wall_pose_needs_no_extra_escape_command)
+실패 직후 새 위치가 원래 경계 안으로 갱신되면 추가 탈출 보행을 생략한다. ... ok
+test_respawn_interrupt_stops_contact (test_ball_action.ContactTests.test_respawn_interrupt_stops_contact)
+리스폰 알림이 오면 예전 공 위치를 향한 접촉을 중단한다. ... ok
+test_shot_stops_the_robot_before_the_keeper_corridor (test_ball_action.ContactTests.test_shot_stops_the_robot_before_the_keeper_corridor)
+공을 보낸 뒤 골키퍼가 돌아올 구역에 발을 남기지 않도록 끝점을 제한한다. ... ok
+test_wall_boundary_escape_moves_only_inward_and_preserves_the_tracking_grid (test_ball_action.ContactTests.test_wall_boundary_escape_moves_only_inward_and_preserves_the_tracking_grid)
+경계 한 셀 밖에서는 안쪽 탈출만 허용하고 원래 추종 경계를 넓히지 않는다. ... ok
+test_wall_boundary_escape_rejects_deeper_or_misaligned_poses (test_ball_action.ContactTests.test_wall_boundary_escape_rejects_deeper_or_misaligned_poses)
+벽 안쪽으로 더 벗어났거나 방향이 틀어졌으면 탈출 보행도 보내지 않는다. ... ok
+test_wall_recovery_reverses_before_the_north_corner (test_ball_action.ContactTests.test_wall_recovery_reverses_before_the_north_corner)
+북쪽에 공의 굴림 여유가 없으면 남쪽으로 훑어 구석에 몰지 않는다. ... ok
+test_wall_route_keeps_clearance_for_observed_lateral_drift (test_ball_action.ContactTests.test_wall_route_keeps_clearance_for_observed_lateral_drift)
+벽 쪽 7.4cm 편차가 있어도 회수 구간의 안전 경계를 넘지 않아야 한다. ... ok
+test_wall_tracking_corrects_both_sides_of_the_fixed_line (test_ball_action.ContactTests.test_wall_tracking_corrects_both_sides_of_the_fixed_line)
+접근 오차가 있어도 비스듬한 새 선을 만들지 않고 벽 평행선으로 복귀한다. ... ok
+test_ball_remains_detectable (test_ball_vision.BallVisionTests.test_ball_remains_detectable)
+The actual ball remains detectable before the first push. ... ok
+test_ball_touching_wall_at_near_and_far_views (test_ball_vision.BallVisionTests.test_ball_touching_wall_at_near_and_far_views)
+RGB separation and interior depth preserve a ball touching the green wall. ... ok
+test_goal_structure_is_not_a_ball (test_ball_vision.BallVisionTests.test_goal_structure_is_not_a_ball)
+The goal-base crop must not become a ball when its upper part is visible. ... ok
+test_scored_ball_separates_from_projected_goal_net (test_ball_vision.BallVisionTests.test_scored_ball_separates_from_projected_goal_net)
+Depth boundaries separate a scored ball from touching net pixels at three views. ... ok
+test_sparse_net_with_height_error_is_not_a_ball (test_ball_vision.BallVisionTests.test_sparse_net_with_height_error_is_not_a_ball)
+Centimetre-scale camera-height errors must not turn goal mesh into a sphere. ... ok
+test_visible_keeper_motion_and_empty_goal_front (test_ball_vision.BallVisionTests.test_visible_keeper_motion_and_empty_goal_front)
+Near-ball depth resolves lateral motion without mistaking net or posts for a keeper. ... ok
+test_blocked_exit_reports_failure_before_ball_search (test_delivery_entry.DeliveryEntryTests.test_blocked_exit_reports_failure_before_ball_search)
+Stopping at the doorway must never be reported as a completed kick. ... ok
+test_corridor_spawn_does_not_retrace_a_delivery_exit (test_delivery_entry.DeliveryEntryTests.test_corridor_spawn_does_not_retrace_a_delivery_exit)
+An M6-only run from the public spawn should keep its original approach. ... ok
+test_delivery_rooms_exit_through_their_door_before_turning (test_delivery_entry.DeliveryEntryTests.test_delivery_rooms_exit_through_their_door_before_turning)
+Each room must reach the corridor along its doorway centre line. ... ok
+test_no_ball_does_not_report_a_goal (test_delivery_entry.DeliveryEntryTests.test_no_ball_does_not_report_a_goal)
+A camera search that sees no ball should report failure to the runner. ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.360s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.720s
+
+OK

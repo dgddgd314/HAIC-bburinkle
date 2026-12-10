@@ -1,0 +1,27 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/m6-kick-accuracy-20261211-stance/B/src/results/run_20261211-014036.json
+[planner] LLM plan: [6]
+[nav] path 3 pts: (16.1,11.0) -> (12.9,9.2) -> (12.0,9.0)  [t+3.0s]
+[M6] ball seen while walking at (11.29, 6.68)  [t+8.7s]
+[M6] attempt 1: ball (11.17, 6.66), 5.60 m to the goal, 11 s  [t+11.1s]
+[nav] path 2 pts: (12.8,8.8) -> (12.2,8.8)  [t+11.1s]
+[M6] ball re-measured (11.19, 6.68), moved 0.03 m  [t+18.3s]
+[nav] path 2 pts: (12.1,8.8) -> (11.7,6.8)  [t+18.3s]
+[M6] align 1: position error 0.033 m, aim x 10.14, yaw off centre +8.9 deg  [t+25.7s]
+[M6] keeper: 2 samples, amplitude None  [t+34.5s]
+[M6] keeper window unavailable; observing again before shooting  [t+34.5s]
+[M6] no ball from (11.43, 6.83)  [t+41.8s]
+[nav] path 2 pts: (11.4,6.9) -> (12.3,6.5)  [t+41.8s]
+[M6] ball seen at (11.17, 6.59)  [t+52.4s]
+[M6] attempt 2: ball (11.18, 6.68), 5.62 m to the goal, 54 s  [t+54.4s]
+[nav] path 2 pts: (12.4,6.5) -> (12.2,8.9)  [t+54.4s]
+[M6] ball re-measured (11.19, 6.68), moved 0.00 m  [t+63.5s]
+[nav] path 2 pts: (12.2,8.8) -> (11.7,6.8)  [t+63.5s]
+[M6] align 1: position error 0.040 m, aim x 9.95, yaw off centre +6.9 deg  [t+71.3s]
+[M6] keeper: 9 samples, amplitude 2.21, kick at sim 64.09 (wait 0.15 s)  [t+77.2s]
+[M6] kick start: sim 64.09, speed 8.0 m/s, joint error to start pose 2.7 deg  [t+77.4s]
+[M6] kick done: 2.59 s, max tilt 25.1 deg  [t+80.4s]
+[M6] ball in the goal, 82 s  [t+81.8s]
+[referee] ===== mission 6 (step 1/1) Soccer goal scoring: PASS in 82.0 s =====
+[referee]   check     ball (10.20, 1.06) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 83.5 s (planning + missions + judging)

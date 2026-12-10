@@ -1,0 +1,35 @@
+{
+  "id": "08-case12-1796920277282704362",
+  "instruction": "Do mission 6 only.",
+  "plan": [
+    "mission 6"
+  ],
+  "records": [
+    {
+      "step": 1,
+      "mission": 6,
+      "label": "Soccer goal scoring",
+      "verdict": "PASS",
+      "seconds": 31.99,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (9.93, 1.06) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "rooms": null,
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    }
+  ],
+  "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-kick-accuracy-20261211-stance/B/src/results/run_20261211-013128.json",
+  "state": "done",
+  "total": {
+    "passed": 1,
+    "missions": 1,
+    "seconds": 33.5
+  }
+}
