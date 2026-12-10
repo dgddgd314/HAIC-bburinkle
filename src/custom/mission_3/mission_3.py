@@ -332,13 +332,11 @@ class Mission3(Mission):
                 # step east and on without stopping (a waypoint 0.3 m south, same strip)
                 if not self.drive(WALK_X, p[1] - 0.3, SOUTH, tol=0.15, vmax=0.5, through=True):
                     return "respawned" if fell() else "failed"
-            # one walk to the take-off point, facing south. The policy ignores small turns while
-            # STANDING (< 0.8 rad/s) but follows them while walking, so the heading is set on the
-            # way and not adjusted after the stop (that overshot back and forth and left G1 still
-            # turning at take-off). Aim 5 cm behind: G1 drifts on a little after the stop.
-            if not self.drive(jx, ty + 0.05, SOUTH, tol=0.08, vmax=V_COLUMN, yaw_tol=YAW_TOL):
+            # End the continuous walk well behind the edge. Waiting for perfect heading
+            # while moving can carry G1 past the edge before its first stopped measurement.
+            if not self.drive(jx, ty + 0.32, SOUTH, tol=0.12, vmax=V_COLUMN, yaw_tol=math.pi):
                 return "respawned" if fell() else "failed"
-            self.nav.settle(0.8)                     # fully at rest: no turn left in the body
+            self.nav.settle(0.8)
             # the jump makes up a far stand only up to MAX_TARGET (gap 5 stood 0.45 m back, jumped
             # the capped 1.75 m and landed 0.14 m past the edge)
             tol_far = max(0.04, min(POS_TOL, MAX_TARGET - (BEFORE + (hi - lo) + PAST + bias) - 0.02)) + 0.05
