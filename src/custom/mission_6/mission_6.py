@@ -334,33 +334,27 @@ class Mission6(Mission):
             return False
         _, yaw, aim_x = al
         self.kick.wait_still()
-        # 골키퍼 위상: 걸어오며 모은 표본 + 모자라면 여기서 더(최대 2.5 s)
-        t_end = time.monotonic() + 2.5
+        # Allow two keeper cycles plus camera latency when the approach yielded few samples.
+        t_end = time.monotonic() + 2 * KEEPER_PERIOD + 2.0
         while time.monotonic() < t_end and len(self.keeper_samples) < MIN_KEEPER:
             time.sleep(0.05)
         self.watch_keeper(False)
         samples = list(self.keeper_samples)
+        if not self.kick.wait_still(timeout=1.0, min_rest=0.0):
+            self.log("[M6] stance still moving; rechecking before shooting")
+            return False
         now = self.kick.now()
+        if now is None:
+            self.log("[M6] no simulation clock for the keeper window; observing again")
+            return False
         cross = t_cross(math.dist(ball, (aim_x, GOAL[1])))
         kx = keeper_line_x(ball, aim_x)
         start, amp = keeper_start(samples, now + 0.15, cross, kx)
         self.log(f"[M6] keeper: {len(samples)} samples, amplitude {amp if amp is None else round(amp, 2)}"
                  + ("" if start is None else f", kick at sim {start:.2f} (wait {start - now:.2f} s)"))
-        if not self.kick.wait_still(timeout=1.0, min_rest=0.0):
-            self.log("[M6] not fully still before the kick")
-        t_kick = start if start is not None else self.kick.now()
-        if DEBUG and t_kick is not None:
-            # 디버그 전용(M6_DEBUG=1): 골키퍼 실제 운동식(hidden/goalkeeper.py, sim 시각 기준)으로 검증. 결정에는 안 씀.
-            truth = GOAL[0] + 2.205 * math.sin(2 * math.pi * (t_kick + cross) / KEEPER_PERIOD)
-            fit = None
-            if len(samples) >= 5:
-                w = 2 * math.pi / KEEPER_PERIOD
-                t = np.array([q[0] for q in samples]); x = np.array([q[1] for q in samples]) - GOAL[0]
-                (a, b), *_ = np.linalg.lstsq(np.column_stack((np.sin(w * t), np.cos(w * t))), x, rcond=None)
-                fit = GOAL[0] + a * math.sin(w * (t_kick + cross)) + b * math.cos(w * (t_kick + cross))
-            self.log(f"[M6] debug keeper at crossing: truth x {truth:.2f}, fit x {'-' if fit is None else f'{fit:.2f}'}, "
-                     f"aim x {aim_x:.2f}, ball at keeper line x {kx:.2f}, gap {abs(truth - kx):.2f} m "
-                     f"({'clear' if abs(truth - kx) > 0.46 else 'BLOCKED'})")
+        if start is None:
+            self.log("[M6] keeper window unavailable; observing again before shooting")
+            return False
         return self.kick.run(speed=KICK_SPEED, start_at=start)
 
     def in_goal(self):
