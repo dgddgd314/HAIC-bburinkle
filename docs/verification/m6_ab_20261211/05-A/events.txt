@@ -1,0 +1,45 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/m6-ab-20261211-case09/A/src/results/run_20261211-003932.json
+[planner] LLM plan: [6]
+[nav] path 3 pts: (16.1,11.0) -> (12.9,9.2) -> (12.1,9.1)
+[M6] Search heading -145 deg at (12.1, 9.1)
+[M6] Goal-side lane x=10.50
+[M6] Approach 1: ball (9.32, 8.29)
+[M6] Contact WalkingPush: ball=(9.325274110694345, 8.292010277486416), direction=(0.7614647486640962, -0.6482063225099898)
+[M6] Contact mode: advance
+[M6] Advance segment: start=(7.634018555661148, 9.626757962256256), end=(9.553713535293573, 8.097548380733418)
+[M6] Reobserved (10.12, 7.55), goal distance 6.89 -> 6.21 m
+[M6] Approach 2: ball (10.12, 7.55)
+[M6] Contact WalkingPush: ball=(10.120903986705217, 7.549923266704266), direction=(0.061525616057452465, -0.9981055047282081)
+[M6] Contact mode: advance
+[M6] Advance segment: start=(10.102203080437096, 9.672379177887262), end=(10.139361671522453, 7.250491615285804)
+[M6] Reobserved (10.24, 5.92), goal distance 6.21 -> 4.63 m
+[M6] Approach 3: ball (10.24, 5.92)
+[M6] Contact WalkingPush: ball=(10.240346670427497, 5.922331021493939), direction=(0.05732141237157055, -0.9983557761057571)
+[M6] Contact mode: advance
+[M6] Advance segment: start=(10.128638890753695, 7.948301504155016), end=(10.257543094138969, 5.622824288662212)
+[M6] Reobserved (10.07, 4.80), goal distance 4.63 -> 3.50 m
+[M6] Approach 4: ball (10.07, 4.80)
+[M6] Contact WalkingPush: ball=(10.072730204965259, 4.800486298735238), direction=(0.1246693402680348, -0.9921983448873178)
+[M6] Contact mode: setup
+[M6] Reobserved (10.34, 3.80), goal distance 3.50 -> 2.63 m
+[M6] Approach 5: ball (10.34, 3.80)
+[M6] Contact WalkingPush: ball=(10.343026935217763, 3.7972229151293324), direction=(0.06534127822156663, -0.9978629752427794)
+[M6] Contact mode: setup
+[M6] Reobserved (10.23, 3.59), goal distance 2.63 -> 2.39 m
+[M6] Approach 6: ball (10.23, 3.59)
+[M6] Contact WalkingPush: ball=(10.22553475527568, 3.5847620678554684), direction=(0.12464731291718681, -0.9922011123671071)
+[M6] Contact mode: setup
+[M6] Reobserved (10.22, 3.38), goal distance 2.39 -> 2.21 m
+[M6] Approach 7: ball (10.22, 3.38)
+[M6] Contact WalkingPush: ball=(10.218155328533149, 3.382124798741275), direction=(0.14077714378666922, -0.9900413101417876)
+[M6] Contact mode: cross
+[nav] path 2 pts: (9.9,5.5) -> (10.1,4.6)
+[M6] Waiting for keeper from (10.159428540501668, 4.536618721391129, -1.387594448031243)
+[M6] Keeper period=3.00s, arrival delay=2.60s, launch=170.65
+[M6] Keeper timed start: t=170.65
+[M6] Keeper contact stopped: target=(10.259742202015852, 3.8), pose=(10.281123782542638, 3.8096538156366346, -1.411811598772434), completed=True
+[M6] Reobserved (10.49, 0.96), goal distance 2.21 -> 1.31 m
+[referee] ===== mission 6 (step 1/1) Soccer goal scoring: PASS in 205.5 s =====
+[referee]   check     ball (10.48, 0.97) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 206.9 s (planning + missions + judging)

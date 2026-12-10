@@ -1,0 +1,35 @@
+{
+  "id": "07-extra-A-1796917452656307607",
+  "instruction": "Do mission 6 only.",
+  "plan": [
+    "mission 6"
+  ],
+  "records": [
+    {
+      "step": 1,
+      "mission": 6,
+      "label": "Soccer goal scoring",
+      "verdict": "PASS",
+      "seconds": 207.64,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (10.12, 0.86) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "rooms": null,
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    }
+  ],
+  "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-ab-20261211-case09/A/src/results/run_20261211-004423.json",
+  "state": "done",
+  "total": {
+    "passed": 1,
+    "missions": 1,
+    "seconds": 209.1
+  }
+}

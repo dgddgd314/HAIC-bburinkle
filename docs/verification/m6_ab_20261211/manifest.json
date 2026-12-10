@@ -1,0 +1,634 @@
+{
+  "protocol": {
+    "order": "AB, BA, AB",
+    "primary_case": "case-09",
+    "time_limit_wall_s": 900,
+    "initial_ball_tolerance_m": 0.25,
+    "strategy_A": "walking push",
+    "strategy_B": "timed learned kick",
+    "strict_llm": true,
+    "metric": "official M6 seconds; respawns and penalty shown separately",
+    "shadow_size": 2048,
+    "official_request": "Do mission 6 only.",
+    "evidence": "referee.json and web.json copied byte for byte at request completion before stopping web service"
+  },
+  "comparison": {
+    "stats": {
+      "A": {
+        "pass_count": 3,
+        "respawns": 0,
+        "median": 205.46
+      },
+      "B": {
+        "pass_count": 3,
+        "respawns": 0,
+        "median": 88.56
+      }
+    },
+    "expand": true,
+    "order": "ABBAAB"
+  },
+  "preflight": [
+    {
+      "label": "00-preflight",
+      "source": "9f3b0dc26be0081a4f65b390909e97f0d318dd7d",
+      "logged": "[M6] attempt 1: ball (9.31, 8.62), 7.22 m to the goal, 11 s  [t+11.2s]",
+      "observed": [
+        9.31,
+        8.62
+      ],
+      "actual": [
+        9.3209,
+        8.2942
+      ],
+      "error_m": 0.326,
+      "accepted": false
+    },
+    {
+      "label": "00-preflight-settled",
+      "source": "ed4b897af5680bafc37ec5c4eae6be73d7ab5f3b",
+      "logged": "[M6] attempt 1: ball (9.32, 8.29), 6.89 m to the goal, 11 s  [t+11.3s]",
+      "observed": [
+        9.32,
+        8.29
+      ],
+      "actual": [
+        9.3209,
+        8.2942
+      ],
+      "error_m": 0.0043,
+      "accepted": true
+    }
+  ],
+  "trials": [
+    {
+      "label": "01-A",
+      "variant": "A",
+      "case": 9,
+      "commit": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+      "started": "2026-12-11T00:28:13+0900",
+      "instruction": "Do mission 6 only.",
+      "request_id": "01-A-1796916493191530181",
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "domain": 93,
+      "port": 45673,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        9.3209,
+        8.2942
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 900,
+      "status": "judged",
+      "verdict": "PASS",
+      "seconds": 233.77,
+      "respawns": 0,
+      "passed": 1,
+      "count": 1,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (10.39, 0.86) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 235.2,
+      "ended": "2026-12-11T00:32:23+0900",
+      "sha256": {
+        "referee.json": "7d98502ea6e2b0766c8c6672b5c27430be542ff7ccefc908b5e83363f4a7b26b",
+        "web.json": "a3580a4524ec46625321d8ac17d9af3bcf62f8296b0e0223f89d1a7315479ebe"
+      },
+      "final_ball": [
+        10.393,
+        0.859,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "6 PASS 233.8s"
+      ],
+      "events_tail": [
+        "[M6] Waiting for keeper from (10.742023873321216, 4.631636645657666, -1.560612559124737)",
+        "[M6] Keeper period=3.00s, arrival delay=2.67s, launch=194.58",
+        "[M6] Keeper timed start: t=194.60",
+        "[M6] Keeper contact stopped: target=(10.6998469099919, 3.8), pose=(10.703636382203033, 3.7749371500132405, -1.6109793549475264), completed=True",
+        "[M6] Reobserved (10.40, 0.85), goal distance 2.46 -> 1.27 m"
+      ]
+    },
+    {
+      "label": "02-B",
+      "variant": "B",
+      "case": 9,
+      "commit": "ed4b897af5680bafc37ec5c4eae6be73d7ab5f3b",
+      "started": "2026-12-11T00:32:23+0900",
+      "instruction": "Do mission 6 only.",
+      "request_id": "02-B-1796916743932673438",
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "domain": 93,
+      "port": 36517,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        9.3209,
+        8.2942
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 900,
+      "status": "judged",
+      "verdict": "PASS",
+      "seconds": 90.05,
+      "respawns": 0,
+      "passed": 1,
+      "count": 1,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (8.75, 0.99) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 91.5,
+      "ended": "2026-12-11T00:34:08+0900",
+      "sha256": {
+        "referee.json": "5cbd02d1b9d800d3fd2345e807cd17f33a0aedd6a8243a80cc0cb3dcea900546",
+        "web.json": "65f0574d1f47ffd86c5f776abd13a16029383c628de0633461a7b556d5024f54"
+      },
+      "final_ball": [
+        8.75,
+        0.99,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "6 PASS 90.0s"
+      ],
+      "events_tail": [
+        "[M6] keeper: 8 samples, amplitude 2.21, kick at sim 73.55 (wait 0.15 s)  [t+79.0s]",
+        "[M6] kick start: sim 73.56, speed 8.0 m/s, joint error to start pose 4.4 deg  [t+79.1s]",
+        "[M6] kick done: 2.59 s, max tilt 24.2 deg  [t+81.9s]",
+        "[M6] no ball in the goal (10 frames)  [t+85.3s]",
+        "[M6] ball in the goal (seen from the goal view), 90 s  [t+89.9s]"
+      ]
+    },
+    {
+      "label": "03-B",
+      "variant": "B",
+      "case": 9,
+      "commit": "ed4b897af5680bafc37ec5c4eae6be73d7ab5f3b",
+      "started": "2026-12-11T00:34:08+0900",
+      "instruction": "Do mission 6 only.",
+      "request_id": "03-B-1796916848398384218",
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "domain": 93,
+      "port": 51117,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        9.3209,
+        8.2942
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 900,
+      "status": "judged",
+      "verdict": "PASS",
+      "seconds": 88.56,
+      "respawns": 0,
+      "passed": 1,
+      "count": 1,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (10.10, 0.97) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 90.0,
+      "ended": "2026-12-11T00:35:51+0900",
+      "sha256": {
+        "referee.json": "ce83b2abac9073532980c2e1f40287753676b28a9e3cf541d04e3e38e170cc69",
+        "web.json": "6081d01fb73a03d596aad9b0ee9fd1abbb2e9935abc09ea3ff62e23927ffe111"
+      },
+      "final_ball": [
+        10.1,
+        0.974,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "6 PASS 88.6s"
+      ],
+      "events_tail": [
+        "[M6] align 3: position error 0.041 m, aim x 8.41, yaw off centre -7.0 deg  [t+81.2s]",
+        "[M6] keeper: 1 samples, amplitude None  [t+84.4s]",
+        "[M6] kick start: sim 78.09, speed 8.0 m/s, joint error to start pose 2.7 deg  [t+84.4s]",
+        "[M6] kick done: 2.59 s, max tilt 24.9 deg  [t+87.0s]",
+        "[M6] ball in the goal, 88 s  [t+88.4s]"
+      ]
+    },
+    {
+      "label": "04-A",
+      "variant": "A",
+      "case": 9,
+      "commit": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+      "started": "2026-12-11T00:35:51+0900",
+      "instruction": "Do mission 6 only.",
+      "request_id": "04-A-1796916951075657859",
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "domain": 93,
+      "port": 34175,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        9.3209,
+        8.2942
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 900,
+      "status": "judged",
+      "verdict": "PASS",
+      "seconds": 195.6,
+      "respawns": 0,
+      "passed": 1,
+      "count": 1,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (10.21, 1.11) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 197.1,
+      "ended": "2026-12-11T00:39:21+0900",
+      "sha256": {
+        "referee.json": "d14193040da67a91af072f79a1faf781c0a7030fa1613d33c40b4f289c468b06",
+        "web.json": "cdfb257a8254e580c7eba1bf44e308ad870bbe9d0e910e5eb3a9ee96df5526eb"
+      },
+      "final_ball": [
+        10.214,
+        1.106,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "6 PASS 195.6s"
+      ],
+      "events_tail": [
+        "[M6] Waiting for keeper from (10.451630826151014, 4.482997991362715, -1.4440782524342552)",
+        "[M6] Keeper period=3.00s, arrival delay=2.58s, launch=161.67",
+        "[M6] Keeper timed start: t=161.70",
+        "[M6] Keeper contact stopped: target=(10.479009537004277, 3.8), pose=(10.487294989453321, 3.795648470285477, -1.5199638375421005), completed=True",
+        "[M6] Reobserved (10.22, 1.10), goal distance 2.28 -> 1.01 m"
+      ]
+    },
+    {
+      "label": "05-A",
+      "variant": "A",
+      "case": 9,
+      "commit": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+      "started": "2026-12-11T00:39:21+0900",
+      "instruction": "Do mission 6 only.",
+      "request_id": "05-A-1796917161251759392",
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "domain": 93,
+      "port": 41041,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        9.3209,
+        8.2942
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 900,
+      "status": "judged",
+      "verdict": "PASS",
+      "seconds": 205.46,
+      "respawns": 0,
+      "passed": 1,
+      "count": 1,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (10.48, 0.97) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 206.9,
+      "ended": "2026-12-11T00:43:01+0900",
+      "sha256": {
+        "referee.json": "e356908eecab42baccbf64e6e176056e9855da4fc06c9687d942f9d5d42a6210",
+        "web.json": "8e74c9906b6a19fe605f5330fcfcb1092f022da978c705f27b4884ad994a041f"
+      },
+      "final_ball": [
+        10.485,
+        0.971,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "6 PASS 205.5s"
+      ],
+      "events_tail": [
+        "[M6] Waiting for keeper from (10.159428540501668, 4.536618721391129, -1.387594448031243)",
+        "[M6] Keeper period=3.00s, arrival delay=2.60s, launch=170.65",
+        "[M6] Keeper timed start: t=170.65",
+        "[M6] Keeper contact stopped: target=(10.259742202015852, 3.8), pose=(10.281123782542638, 3.8096538156366346, -1.411811598772434), completed=True",
+        "[M6] Reobserved (10.49, 0.96), goal distance 2.21 -> 1.31 m"
+      ]
+    },
+    {
+      "label": "06-B",
+      "variant": "B",
+      "case": 9,
+      "commit": "ed4b897af5680bafc37ec5c4eae6be73d7ab5f3b",
+      "started": "2026-12-11T00:43:01+0900",
+      "instruction": "Do mission 6 only.",
+      "request_id": "06-B-1796917381510262607",
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "domain": 93,
+      "port": 48867,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        9.3209,
+        8.2942
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 900,
+      "status": "judged",
+      "verdict": "PASS",
+      "seconds": 55.48,
+      "respawns": 0,
+      "passed": 1,
+      "count": 1,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (11.09, 0.95) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 57.2,
+      "ended": "2026-12-11T00:44:12+0900",
+      "sha256": {
+        "referee.json": "5f9e46d87ed72f9fe047cb41ee5482b581e014f78f020982c1813a053ad4c804",
+        "web.json": "09559dd6e4cc2386fcc61e4f298e28e670a59a3217c1b636e336022ad5dee22e"
+      },
+      "final_ball": [
+        11.087,
+        0.95,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "6 PASS 55.5s"
+      ],
+      "events_tail": [
+        "[M6] keeper: 2 samples, amplitude None  [t+43.3s]",
+        "[M6] kick start: sim 39.60, speed 8.0 m/s, joint error to start pose 4.9 deg  [t+43.3s]",
+        "[M6] kick done: 2.59 s, max tilt 23.1 deg  [t+45.9s]",
+        "[M6] no ball in the goal (11 frames)  [t+49.2s]",
+        "[M6] ball in the goal (seen from the goal view), 55 s  [t+55.3s]"
+      ]
+    },
+    {
+      "label": "07-extra-A",
+      "variant": "A",
+      "case": 12,
+      "commit": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+      "started": "2026-12-11T00:44:12+0900",
+      "instruction": "Do mission 6 only.",
+      "request_id": "07-extra-A-1796917452656307607",
+      "scenario_sha256": "b1e95b0e6dd6fa67cf046b46ea8289bd620653961060dcabc9c0082f4f8c0317",
+      "domain": 93,
+      "port": 39885,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        11.1842,
+        6.6803
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 900,
+      "status": "judged",
+      "verdict": "PASS",
+      "seconds": 207.64,
+      "respawns": 0,
+      "passed": 1,
+      "count": 1,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (10.12, 0.86) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 209.1,
+      "ended": "2026-12-11T00:47:54+0900",
+      "sha256": {
+        "referee.json": "267d64f2c5962b70985da5cb738f7de3189e1c5329895df6f98d9bfbf8c5fd3e",
+        "web.json": "df935c20d637a2b47ae57b1369741c959756ed1f78ad17792e13c7e28a472f23"
+      },
+      "final_ball": [
+        10.124,
+        0.86,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "6 PASS 207.6s"
+      ],
+      "events_tail": [
+        "[M6] Keeper timed start: t=152.55",
+        "[M6] Keeper contact stopped: target=(11.047486021274715, 3.8), pose=(11.034638747601658, 3.7958300249902353, -1.7656759927849373), completed=True",
+        "[M6] Reobserved (10.13, 0.85), goal distance 2.65 -> 1.03 m",
+        "[M6] Observation empty: frames=23, transformed=23, reset=False, tf_error=None",
+        "[M6] Goal confirmation view: ball=(10.12641538615845, 0.8504579365519991), view=(10.12641538615845, 4.1)"
+      ]
+    },
+    {
+      "label": "08-extra-B",
+      "variant": "B",
+      "case": 12,
+      "commit": "ed4b897af5680bafc37ec5c4eae6be73d7ab5f3b",
+      "started": "2026-12-11T00:47:54+0900",
+      "instruction": "Do mission 6 only.",
+      "request_id": "08-extra-B-1796917674843736714",
+      "scenario_sha256": "b1e95b0e6dd6fa67cf046b46ea8289bd620653961060dcabc9c0082f4f8c0317",
+      "domain": 93,
+      "port": 50681,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        11.1842,
+        6.6803
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 900,
+      "status": "judged",
+      "verdict": "PASS",
+      "seconds": 86.68,
+      "respawns": 0,
+      "passed": 1,
+      "count": 1,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (11.14, 0.99) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 88.5,
+      "ended": "2026-12-11T00:49:36+0900",
+      "sha256": {
+        "referee.json": "c05269031905bcd8eedad8241c1c2ef952a460283ca9ada3099237ff307d575e",
+        "web.json": "3283bd253383cf0568281540b5dd2d9f666a07ed348021deab4aef84f6ed7d8d"
+      },
+      "final_ball": [
+        11.139,
+        0.994,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "6 PASS 86.7s"
+      ],
+      "events_tail": [
+        "[M6] no ball in the goal (9 frames)  [t+32.3s]",
+        "[M6] no ball in the goal (9 frames)  [t+57.3s]",
+        "[M6] no ball from here  [t+74.0s]",
+        "[M6] no ball from (12.3, 6.5)  [t+86.5s]",
+        "[M6] ball not found  [t+86.5s]"
+      ]
+    },
+    {
+      "label": "09-chain-B",
+      "variant": "B",
+      "case": 9,
+      "commit": "ed4b897af5680bafc37ec5c4eae6be73d7ab5f3b",
+      "started": "2026-12-11T00:49:36+0900",
+      "instruction": "Do missions 1, 2, 3, 4, 6 in this order. Mission 1 goal is (15.3626, 4.611). Mission 2 color is blue.",
+      "request_id": "09-chain-B-1796917776570474428",
+      "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+      "domain": 93,
+      "port": 32785,
+      "start_pose": [
+        16.0,
+        11.0,
+        0
+      ],
+      "ball_xy": [
+        9.3209,
+        8.2942
+      ],
+      "goalkeeper_period_s": 3.0,
+      "pitch": 35,
+      "limit": 1800,
+      "status": "judged",
+      "verdict": "FAIL",
+      "seconds": 32.68,
+      "respawns": 0,
+      "passed": 4,
+      "count": 5,
+      "checks": [
+        {
+          "name": "check",
+          "ok": false,
+          "summary": "ball (9.32, 8.29) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "web_seconds": 301.1,
+      "ended": "2026-12-11T00:54:50+0900",
+      "sha256": {
+        "referee.json": "f979741780537b51bc373ddfc2eaa181d78000ce036dc131784c2717236e41ec",
+        "web.json": "cb979e4da3796493fe6a9edbc2a34776f0a80506f027c5b1c4b2ecc487bae8d2"
+      },
+      "final_ball": [
+        9.321,
+        8.294,
+        0.11
+      ],
+      "penalty_seconds": 0.0,
+      "by_mission": [
+        "1 PASS 12.8s",
+        "2 PASS 52.1s",
+        "3 PASS 61.4s",
+        "4 PASS 135.1s",
+        "6 FAIL 32.7s"
+      ],
+      "events_tail": [
+        "[M6] no ball from here  [t+28.5s]",
+        "[M6] no ball from (12.3, 6.5)  [t+32.6s]",
+        "[M6] ball not found  [t+32.6s]"
+      ]
+    }
+  ]
+}

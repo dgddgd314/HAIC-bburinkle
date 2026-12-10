@@ -1,0 +1,23 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/m6-ab-20261211-case09/B/src/results/run_20261211-004805.json
+[planner] LLM plan: [6]
+[nav] path 3 pts: (16.1,11.0) -> (12.9,9.2) -> (12.0,9.0)  [t+2.3s]
+[M6] ball seen while walking at (11.22, 6.64)  [t+7.3s]
+[M6] attempt 1: ball (11.19, 6.68), 5.62 m to the goal, 10 s  [t+9.7s]
+[nav] path 2 pts: (13.1,9.0) -> (12.2,8.8)  [t+9.7s]
+[M6] ball re-measured (11.17, 6.68), moved 0.01 m  [t+15.2s]
+[nav] path 2 pts: (12.1,8.8) -> (11.7,6.8)  [t+15.2s]
+[M6] align 1: position error 0.041 m, aim x 10.28, yaw off centre +10.4 deg  [t+22.4s]
+[M6] keeper: 6 samples, amplitude 2.21, kick at sim 24.03 (wait 0.23 s)  [t+25.8s]
+[M6] kick start: sim 24.03, speed 8.0 m/s, joint error to start pose 1.5 deg  [t+26.1s]
+[M6] kick done: 2.59 s, max tilt 23.5 deg  [t+28.8s]
+[M6] no ball in the goal (9 frames)  [t+32.3s]
+[M6] no ball in the goal (9 frames)  [t+57.3s]
+[nav] path 2 pts: (11.4,6.7) -> (12.0,9.0)  [t+61.3s]
+[M6] no ball from here  [t+74.0s]
+[nav] path 2 pts: (12.2,9.0) -> (12.3,6.5)  [t+74.0s]
+[M6] no ball from (12.3, 6.5)  [t+86.5s]
+[M6] ball not found  [t+86.5s]
+[referee] ===== mission 6 (step 1/1) Soccer goal scoring: PASS in 86.7 s =====
+[referee]   check     ball (11.14, 0.99) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 88.5 s (planning + missions + judging)
