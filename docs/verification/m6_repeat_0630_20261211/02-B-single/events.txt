@@ -1,0 +1,17 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/B/src/results/run_20261211-063604.json
+[planner] LLM plan: [6]
+[M6] ball seen while walking at (9.35, 8.33)  [t+8.2s]
+[M6] attempt 1: ball (9.32, 8.29), 6.89 m to the goal, 11 s  [t+10.8s]
+[M6] re-measure (9.32, 8.29) ignored (too close: 1.7 m); keeping (9.32, 8.29)  [t+17.2s]
+[M6] Turn coast: target=-89.5, stopped=-85.3  [t+24.8s]
+[M6] align 1: position error 0.030 m, aim x 10.16, yaw off centre +7.5 deg  [t+28.2s]
+[M6] keeper: 8 samples, amplitude 2.21, kick at sim 28.86 (wait 0.41 s)  [t+29.4s]
+[M6] kick start: sim 28.86, speed 8.0 m/s, joint error to start pose 2.4 deg  [t+29.8s]
+[M6] kick done: 2.59 s, max tilt 25.1 deg  [t+32.4s]
+[M6] no ball in the goal (10 frames)  [t+35.7s]
+[M6] ball in the goal (seen from the goal view), 41 s  [t+41.2s]
+[INFO] [1796938607.817854276] [mujoco_sim]: referee: mission 6 PASS -- ball (10.41, 0.91) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)
+[referee] ===== mission 6 (step 1/1) Soccer goal scoring: PASS in 41.4 s =====
+[referee]   check     ball (10.41, 0.91) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 42.8 s (planning + missions + judging)

@@ -1,0 +1,43 @@
+{
+  "label": "08-B-chain",
+  "variant": "B",
+  "case": 9,
+  "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+  "started": "2026-12-11T06:56:38+0900",
+  "instruction": "Do missions 1, 2, 3, 4, 6 in this order. Mission 1 goal is (15.3626, 4.611). Mission 2 color is blue.",
+  "request_id": "08-B-chain-1796939798212518109",
+  "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+  "domain": 93,
+  "port": 54147,
+  "start_pose": [
+    16.0,
+    11.0,
+    0
+  ],
+  "ball_xy": [
+    9.3209,
+    8.2942
+  ],
+  "goalkeeper_period_s": 3.0,
+  "pitch": 35,
+  "limit": 1800,
+  "status": "judged",
+  "verdict": "PASS",
+  "seconds": 63.38,
+  "respawns": 0,
+  "passed": 5,
+  "count": 5,
+  "checks": [
+    {
+      "name": "check",
+      "ok": true,
+      "summary": "ball (10.26, 0.92) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+    }
+  ],
+  "reported": {
+    "status": "done",
+    "detail": ""
+  },
+  "web_seconds": 338.5,
+  "ended": "2026-12-11T07:02:30+0900"
+}

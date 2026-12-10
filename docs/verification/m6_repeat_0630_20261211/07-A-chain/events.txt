@@ -1,0 +1,79 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/A/src/results/run_20261211-064710.json
+[planner] LLM plan: [(1, {'goal': [15.3626, 4.611]}), (2, {'color': 'blue'}), 3, 4, 6]
+[INFO] [1796939245.174935143] [mujoco_sim]: referee: mission 1 PASS -- 0.05 m < 0.50 m from goal world (15.36, 4.61)
+[referee] ===== mission 1 (step 1/5) Point-goal navigation: PASS in 12.8 s =====
+[referee]   check     0.05 m < 0.50 m from goal world (15.36, 4.61)  [PASS]
+[referee]   reported  done: 
+[INFO] [1796939299.534100315] [mujoco_sim]: referee: mission 2 PASS -- blue cone box: |dx| 0.01 < 0.25, |dy| 0.09 < 0.25 m
+[referee] ===== mission 2 (step 2/5) Cone colour navigation: PASS in 53.0 s =====
+[referee]   check     blue cone box: |dx| 0.01 < 0.25, |dy| 0.09 < 0.25 m  [PASS]
+[referee]   reported  done: 
+[INFO] [1796939371.499271593] [mujoco_sim]: referee: mission 3 PASS -- crossed entrance -> exit; pelvis (13.68, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97
+[referee] ===== mission 3 (step 3/5) Cliff crossing: PASS in 70.6 s =====
+[referee]   check     crossed entrance -> exit; pelvis (13.68, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97  [PASS]
+[referee]   reported  done: 
+[referee] mission 4 rooms to identify: cafeteria, classroom, medical (answer: result.data['rooms'] = {room: [x, y] world})
+[INFO] [1796939504.044155990] [mujoco_sim]: referee: mission 4 PASS -- pelvis (18.86, 17.49) in classroom; target classroom x 18.25..23.00, y 14.10..20.90
+[referee] ===== mission 4 (step 4/5) Semantic delivery: PASS in 131.2 s =====
+[referee]   rooms     truth  : north classroom | middle cafeteria | south medical
+[referee]             answer : north classroom | middle cafeteria | south medical
+[referee]             3/3 rooms right  [PASS]
+[referee]   delivery  pelvis (18.86, 17.49) in classroom; target classroom x 18.25..23.00, y 14.10..20.90  [PASS]
+[referee]   reported  done: 
+[M6] Search heading -145 deg at (12.1, 9.1)
+[M6] Turn coast: target=-145.0, stopped=-137.7
+[M6] Goal-side lane x=10.50
+[M6] Approach 1: ball (9.32, 8.29)
+[M6] Turn coast: target=-40.3, stopped=-34.1
+[M6] Contact WalkingPush: ball=(9.325419511269107, 8.292418901412349), direction=(0.761425143422653, -0.6482528449330495)
+[M6] Contact mode: advance
+[M6] Advance segment: start=(7.785916698415576, 9.646894450759914), end=(9.553847054295902, 8.097943047932434)
+[M6] Reobserved (9.90, 7.53), goal distance 6.89 -> 6.17 m
+[M6] Approach 2: ball (9.90, 7.53)
+[M6] Turn coast: target=-84.4, stopped=-89.5
+[M6] Contact WalkingPush: ball=(9.89847323062002, 7.5296929199892455), direction=(0.09766413056897824, -0.9952194318843486)
+[M6] Contact mode: advance
+[M6] Advance segment: start=(9.645589822834978, 9.59036874904229), end=(9.927772469790714, 7.231127090423941)
+[M6] Reobserved (9.75, 6.41), goal distance 6.16 -> 5.03 m
+[M6] Approach 3: ball (9.75, 6.41)
+[M6] Contact WalkingPush: ball=(9.753238340353008, 6.409364078762622), direction=(0.1474438399091374, -0.9890704292783445)
+[M6] Contact mode: advance
+[M6] Advance segment: start=(9.439432257693312, 8.474770564281435), end=(9.797471492325748, 6.112642949979119)
+[M6] Reobserved (9.73, 5.53), goal distance 5.03 -> 4.16 m
+[M6] Approach 4: ball (9.73, 5.53)
+[M6] Contact WalkingPush: ball=(9.730254933102145, 5.534439169118722), direction=(0.1830336503137699, -0.9831066487684929)
+[M6] Contact mode: advance
+[M6] Advance segment: start=(9.33390937564808, 7.580516291515397), end=(9.785165028196277, 5.239507174488174)
+[M6] Reobserved (10.04, 4.55), goal distance 4.16 -> 3.25 m
+[M6] Approach 5: ball (10.04, 4.55)
+[M6] Turn recovery: yaw=-74.3, target=-81.7, minimum=1.30
+[M6] Contact WalkingPush: ball=(10.043466199510627, 4.549556302920813), direction=(0.14345257423058871, -0.9896571926412789)
+[M6] Contact mode: setup
+[M6] Reobserved (10.12, 4.04), goal distance 3.25 -> 2.78 m
+[M6] Approach 6: ball (10.12, 4.04)
+[M6] Contact WalkingPush: ball=(10.123403383500232, 4.039985583863874), direction=(0.14122137010597596, -0.9899780424965955)
+[M6] Contact mode: setup
+[M6] Reobserved (10.11, 3.80), goal distance 2.78 -> 2.55 m
+[M6] Approach 7: ball (10.11, 3.80)
+[M6] Contact WalkingPush: ball=(10.113975652663509, 3.799956816448885), direction=(0.15880522079048556, -0.9873099320120734)
+[M6] Contact mode: setup
+[M6] Reobserved (10.03, 3.58), goal distance 2.55 -> 2.31 m
+[M6] Approach 8: ball (10.03, 3.58)
+[M6] Contact WalkingPush: ball=(10.027019252189941, 3.578137040288992), direction=(0.21220373831111317, -0.9772254465816927)
+[M6] Contact mode: setup
+[M6] Reobserved (10.15, 3.44), goal distance 2.31 -> 2.23 m
+[M6] Approach 9: ball (10.15, 3.44)
+[M6] Contact WalkingPush: ball=(10.15344508033976, 3.4430422686439504), direction=(0.16723796632594737, -0.9859165596637279)
+[M6] Contact mode: cross
+[M6] Waiting for keeper from (10.061704934558204, 4.6165547171045835, -1.3273149880337758)
+[M6] Keeper period=3.00s, arrival delay=2.66s, launch=485.59
+[M6] Keeper timed start: t=485.60
+[M6] Keeper contact stopped: target=(10.19432390983973, 3.8), pose=(10.17872353649824, 3.7479176241626, -1.4224808401663962), completed=True
+[M6] Reobserved (10.48, 0.76), goal distance 2.23 -> 1.39 m
+[M6] Observation empty: frames=24, transformed=24, reset=False, tf_error=None
+[M6] Goal confirmation view: ball=(10.482258231179681, 0.7635258797668933), view=(10.482258231179681, 4.1)
+[INFO] [1796939796.441034986] [mujoco_sim]: referee: mission 6 PASS -- ball (10.48, 0.77) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)
+[referee] ===== mission 6 (step 5/5) Soccer goal scoring: PASS in 291.1 s =====
+[referee]   check     ball (10.48, 0.77) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 565.8 s (planning + missions + judging)

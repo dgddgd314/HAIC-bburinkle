@@ -1,0 +1,35 @@
+{
+  "id": "04-A-single-1796938683532500894",
+  "instruction": "Do mission 6 only.",
+  "plan": [
+    "mission 6"
+  ],
+  "records": [
+    {
+      "step": 1,
+      "mission": 6,
+      "label": "Soccer goal scoring",
+      "verdict": "FAIL",
+      "seconds": 241.97,
+      "checks": [
+        {
+          "name": "check",
+          "ok": false,
+          "summary": "ball (12.75, 2.86) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "rooms": null,
+      "reported": {
+        "status": "fail",
+        "detail": "Cannot recover a clear contact stance"
+      }
+    }
+  ],
+  "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/A/src/results/run_20261211-063814.json",
+  "state": "done",
+  "total": {
+    "passed": 0,
+    "missions": 1,
+    "seconds": 243.4
+  }
+}

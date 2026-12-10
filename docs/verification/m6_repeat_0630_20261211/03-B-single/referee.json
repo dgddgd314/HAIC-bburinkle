@@ -1,0 +1,94 @@
+{
+  "run": {
+    "started_at": "2026-12-11T06:37:00+09:00",
+    "package": "B",
+    "mode": "instruction (web page)",
+    "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/03-B-single/config.yaml",
+    "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/B/docs/verification/m6_random_20261210/scenarios/case-09.yaml",
+    "referee": {
+      "goal_radius_m": 0.5,
+      "cone_box_m": 0.5,
+      "cone_box_offset_m": 0.75,
+      "m4_room": "classroom",
+      "m1_goal": null,
+      "m2_color": null
+    },
+    "plans": [
+      {
+        "instruction": "Do mission 6 only.",
+        "steps": [
+          "mission 6"
+        ],
+        "missions": [
+          6
+        ],
+        "planned_at": "2026-12-11T06:37:01+09:00",
+        "seconds": 61.23
+      }
+    ]
+  },
+  "missions": [
+    {
+      "mission": 6,
+      "label": "Soccer goal scoring",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 59.78,
+      "started_at": "2026-12-11T06:37:01+09:00",
+      "ended_at": "2026-12-11T06:38:01+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "ball (9.72, 0.93) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 6,
+        "pelvis": [
+          9.249,
+          5.074,
+          0.778
+        ],
+        "success": true,
+        "summary": "ball (9.72, 0.93) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+        "ball": [
+          9.724,
+          0.932,
+          0.11
+        ],
+        "goal_box": [
+          6.82,
+          11.68,
+          0.66,
+          1.96,
+          1.93
+        ]
+      },
+      "data": {},
+      "plan": 0,
+      "step": 1,
+      "of": 1
+    }
+  ],
+  "total": {
+    "missions": 1,
+    "passed": 1,
+    "failed": 0,
+    "not_judged": 0,
+    "mission_seconds": 59.78,
+    "respawns": 0,
+    "penalty_seconds": 0.0,
+    "total_seconds": 59.78,
+    "run_seconds": 61.93,
+    "by_mission": [
+      "6 PASS 59.8s"
+    ],
+    "complete": false,
+    "updated_at": "2026-12-11T06:38:02+09:00"
+  }
+}

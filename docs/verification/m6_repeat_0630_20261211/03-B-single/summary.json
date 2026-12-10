@@ -1,0 +1,43 @@
+{
+  "label": "03-B-single",
+  "variant": "B",
+  "case": 9,
+  "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+  "started": "2026-12-11T06:36:49+0900",
+  "instruction": "Do mission 6 only.",
+  "request_id": "03-B-single-1796938609601589967",
+  "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+  "domain": 93,
+  "port": 35639,
+  "start_pose": [
+    16.0,
+    11.0,
+    0
+  ],
+  "ball_xy": [
+    9.3209,
+    8.2942
+  ],
+  "goalkeeper_period_s": 3.0,
+  "pitch": 35,
+  "limit": 900,
+  "status": "judged",
+  "verdict": "PASS",
+  "seconds": 59.78,
+  "respawns": 0,
+  "passed": 1,
+  "count": 1,
+  "checks": [
+    {
+      "name": "check",
+      "ok": true,
+      "summary": "ball (9.72, 0.93) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+    }
+  ],
+  "reported": {
+    "status": "done",
+    "detail": ""
+  },
+  "web_seconds": 61.2,
+  "ended": "2026-12-11T06:38:03+0900"
+}

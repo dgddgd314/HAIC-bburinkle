@@ -1,0 +1,37 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/B/src/results/run_20261211-065649.json
+[planner] LLM plan: [(1, {'goal': [15.3626, 4.611]}), (2, {'color': 'blue'}), 3, 4, 6]
+[INFO] [1796939824.000607181] [mujoco_sim]: referee: mission 1 PASS -- 0.01 m < 0.50 m from goal world (15.36, 4.61)
+[referee] ===== mission 1 (step 1/5) Point-goal navigation: PASS in 12.6 s =====
+[referee]   check     0.01 m < 0.50 m from goal world (15.36, 4.61)  [PASS]
+[referee]   reported  done: 
+[INFO] [1796939877.586748085] [mujoco_sim]: referee: mission 2 PASS -- blue cone box: |dx| 0.01 < 0.25, |dy| 0.07 < 0.25 m
+[referee] ===== mission 2 (step 2/5) Cone colour navigation: PASS in 52.3 s =====
+[referee]   check     blue cone box: |dx| 0.01 < 0.25, |dy| 0.07 < 0.25 m  [PASS]
+[referee]   reported  done: 
+[INFO] [1796939947.186350878] [mujoco_sim]: referee: mission 3 PASS -- crossed entrance -> exit; pelvis (13.73, 11.43) inside the exit zone x 13.00..14.20, y 10.78..11.97
+[referee] ===== mission 3 (step 3/5) Cliff crossing: PASS in 68.3 s =====
+[referee]   check     crossed entrance -> exit; pelvis (13.73, 11.43) inside the exit zone x 13.00..14.20, y 10.78..11.97  [PASS]
+[referee]   reported  done: 
+[referee] mission 4 rooms to identify: cafeteria, classroom, medical (answer: result.data['rooms'] = {room: [x, y] world})
+[INFO] [1796940083.532228707] [mujoco_sim]: referee: mission 4 PASS -- pelvis (18.90, 17.49) in classroom; target classroom x 18.25..23.00, y 14.10..20.90
+[referee] ===== mission 4 (step 4/5) Semantic delivery: PASS in 135.0 s =====
+[referee]   rooms     truth  : north classroom | middle cafeteria | south medical
+[referee]             answer : north classroom | middle cafeteria | south medical
+[referee]             3/3 rooms right  [PASS]
+[referee]   delivery  pelvis (18.90, 17.49) in classroom; target classroom x 18.25..23.00, y 14.10..20.90  [PASS]
+[referee]   reported  done: 
+[M6] leaving delivery room at y=17.50 via the central corridor  [t+0.5s]
+[M6] ball seen while walking at (9.35, 8.32)  [t+28.5s]
+[M6] attempt 1: ball (9.32, 8.28), 6.88 m to the goal, 31 s  [t+31.0s]
+[M6] re-measure (9.32, 8.29) ignored (too close: 1.7 m); keeping (9.32, 8.28)  [t+39.3s]
+[M6] align 1: position error 0.036 m, aim x 9.79, yaw off centre +4.5 deg  [t+49.0s]
+[M6] keeper: 8 samples, amplitude 2.2, kick at sim 301.72 (wait 0.57 s)  [t+51.1s]
+[M6] kick start: sim 301.72, speed 8.0 m/s, joint error to start pose 7.1 deg  [t+51.7s]
+[M6] kick done: 2.59 s, max tilt 25.2 deg  [t+54.3s]
+[M6] no ball in the goal (10 frames)  [t+57.9s]
+[M6] ball in the goal (seen from the goal view), 63 s  [t+63.3s]
+[INFO] [1796940148.222709253] [mujoco_sim]: referee: mission 6 PASS -- ball (10.26, 0.92) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)
+[referee] ===== mission 6 (step 5/5) Soccer goal scoring: PASS in 63.4 s =====
+[referee]   check     ball (10.26, 0.92) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 338.5 s (planning + missions + judging)

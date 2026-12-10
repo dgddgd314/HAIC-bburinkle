@@ -1,0 +1,505 @@
+{
+  "scenario_sha256": "5180c8c78bc49911e663840d06096c263b740fc39b1cea6b6b51eedfcaf9a56d",
+  "variants": {
+    "A": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+    "B": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab"
+  },
+  "trials": [
+    {
+      "label": "01-A-single",
+      "variant": "A",
+      "kind": "single",
+      "commit": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+      "id": "01-A-single-1796938279301122698",
+      "status": "judged",
+      "started": "2026-12-11T06:31:19+0900",
+      "ended": "2026-12-11T06:35:51+0900",
+      "hashes": {
+        "referee.json": "f0e5443eadc4689384562410f5ff12c89b7ceb743fcca56dd777d3780c62155e",
+        "web.json": "335333fb5740e233199c87a2671d2e8c345135f48fedde66686be3e498e501b7",
+        "setup.json": "d22358e69524483bce514e407b43aebe14d2818bd5ccecba90d8ba38112f3b17",
+        "summary.json": "e77fe5a18e6bc91b91f96e6a3e4efd3e957b350e557640c7bc9e573335fb4418"
+      },
+      "passed": 1,
+      "count": 1,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "mission_s": 253.73,
+      "web_s": 256.6,
+      "penalized_s": 253.73,
+      "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/A/src/results/run_20261211-063132.json",
+      "missions": [
+        {
+          "mission": 6,
+          "verdict": "PASS",
+          "seconds": 253.73,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            9.374,
+            5.526,
+            0.781
+          ],
+          "ball": [
+            10.471,
+            0.773,
+            0.11
+          ],
+          "summary": "ball (10.47, 0.77) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ]
+    },
+    {
+      "label": "02-B-single",
+      "variant": "B",
+      "kind": "single",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "id": "02-B-single-1796938551034699051",
+      "status": "judged",
+      "started": "2026-12-11T06:35:51+0900",
+      "ended": "2026-12-11T06:36:49+0900",
+      "hashes": {
+        "referee.json": "fdfe038d847592ff6bf74ef0891a465d0aeae5da097e4926cb7b8295c012dfdb",
+        "web.json": "28ca55bbfd636786b201203cb19b9c55f3593d7e18424d3383719dc66ab47095",
+        "setup.json": "0ea7a6c52f329a62cf423686179e90e2fcd0388bef31352c48e8378244626cd5",
+        "summary.json": "37ba14cba3d09af27945302d9357018428261e930d7e29a75547169fb22a93f2"
+      },
+      "passed": 1,
+      "count": 1,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "mission_s": 41.35,
+      "web_s": 42.8,
+      "penalized_s": 41.35,
+      "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/B/src/results/run_20261211-063604.json",
+      "missions": [
+        {
+          "mission": 6,
+          "verdict": "PASS",
+          "seconds": 41.35,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            9.159,
+            4.852,
+            0.777
+          ],
+          "ball": [
+            10.412,
+            0.91,
+            0.11
+          ],
+          "summary": "ball (10.41, 0.91) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ]
+    },
+    {
+      "label": "03-B-single",
+      "variant": "B",
+      "kind": "single",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "id": "03-B-single-1796938609601589967",
+      "status": "judged",
+      "started": "2026-12-11T06:36:49+0900",
+      "ended": "2026-12-11T06:38:03+0900",
+      "hashes": {
+        "referee.json": "2fa8bb52f414f0462ae40f7dbe2d6d720f2065803de4ba7b6217ff92eba8f39c",
+        "web.json": "520e94c2b522ec62604b014818425e27eed9c1821750b397543d03bba1a4e379",
+        "setup.json": "cb6de1fbdd477acf7b5d279945ac90ddb92bce7f5816ac1e9801eaf48d315f0e",
+        "summary.json": "595e76f44a83db6c26a999815c53ab15ec2b4a5a9ece77228959f6f10d5c5ac8"
+      },
+      "passed": 1,
+      "count": 1,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "mission_s": 59.78,
+      "web_s": 61.2,
+      "penalized_s": 59.78,
+      "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/B/src/results/run_20261211-063700.json",
+      "missions": [
+        {
+          "mission": 6,
+          "verdict": "PASS",
+          "seconds": 59.78,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            9.249,
+            5.074,
+            0.778
+          ],
+          "ball": [
+            9.724,
+            0.932,
+            0.11
+          ],
+          "summary": "ball (9.72, 0.93) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ]
+    },
+    {
+      "label": "04-A-single",
+      "variant": "A",
+      "kind": "single",
+      "commit": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+      "id": "04-A-single-1796938683532500894",
+      "status": "judged",
+      "started": "2026-12-11T06:38:03+0900",
+      "ended": "2026-12-11T06:42:19+0900",
+      "hashes": {
+        "referee.json": "51d316ad15a68846a7076d1ac7bb168c4c956cf05810ae2a17cbc138874e4106",
+        "web.json": "fa6b990f162e4a10efd2ac9e94d2198d2e02baf2c1690694a36a38669eea662e",
+        "setup.json": "f3b8b714918a8d8699582c7018749c0c64544f0b896cf5ae867ee2ea9d184675",
+        "summary.json": "ff424c79ef58a1dbfdf2e2f047e7eb3fe97811e1a542875975896c507b78a877"
+      },
+      "passed": 0,
+      "count": 1,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "mission_s": 241.97,
+      "web_s": 243.4,
+      "penalized_s": 241.97,
+      "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/A/src/results/run_20261211-063814.json",
+      "missions": [
+        {
+          "mission": 6,
+          "verdict": "FAIL",
+          "seconds": 241.97,
+          "reported": {
+            "status": "fail",
+            "detail": "Cannot recover a clear contact stance"
+          },
+          "pelvis": [
+            10.092,
+            5.171,
+            0.777
+          ],
+          "ball": [
+            12.746,
+            2.862,
+            0.11
+          ],
+          "summary": "ball (12.75, 2.86) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ]
+    },
+    {
+      "label": "05-A-single",
+      "variant": "A",
+      "kind": "single",
+      "commit": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+      "id": "05-A-single-1796938939751992300",
+      "status": "judged",
+      "started": "2026-12-11T06:42:19+0900",
+      "ended": "2026-12-11T06:46:09+0900",
+      "hashes": {
+        "referee.json": "1f77c524b70cb3fd391c73b41c7aaaaf2d61f87109a0381201584ce2e875eb53",
+        "web.json": "f8e36df875b5d650c4b5c09bcfbca886633fd0f482bc9b40bd356e889dfe77d8",
+        "setup.json": "119941866790725507947f5eb3e119cb82740b7c0c8735f9a119d9e37258d388",
+        "summary.json": "5a8c07b266986389313028e089d1ede946871e3b06263bc29f1109890a1f5e67"
+      },
+      "passed": 1,
+      "count": 1,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "mission_s": 216.09,
+      "web_s": 217.6,
+      "penalized_s": 216.09,
+      "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/A/src/results/run_20261211-064230.json",
+      "missions": [
+        {
+          "mission": 6,
+          "verdict": "PASS",
+          "seconds": 216.09,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            10.604,
+            5.517,
+            0.781
+          ],
+          "ball": [
+            10.114,
+            0.819,
+            0.11
+          ],
+          "summary": "ball (10.11, 0.82) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ]
+    },
+    {
+      "label": "06-B-single",
+      "variant": "B",
+      "kind": "single",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "id": "06-B-single-1796939170025839105",
+      "status": "judged",
+      "started": "2026-12-11T06:46:10+0900",
+      "ended": "2026-12-11T06:46:59+0900",
+      "hashes": {
+        "referee.json": "8b0ace1059566c63a1adc52023e4972a857571b834296c70e12e8c44f80b2b01",
+        "web.json": "b4519aa6b21ff4405de7f4e3e3501ba7ba360085aa1588d1efd7c943ef0d1a4e",
+        "setup.json": "73b8f3d18a1b1eb682e800f9f2a3935524141bee35a0573d2a986b01f28d3749",
+        "summary.json": "dbf91c57ca4c3234f6cc18d9903c0b2766c85b8f746dad3ec1c19ca09fe23fae"
+      },
+      "passed": 1,
+      "count": 1,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "mission_s": 34.39,
+      "web_s": 35.8,
+      "penalized_s": 34.39,
+      "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/B/src/results/run_20261211-064621.json",
+      "missions": [
+        {
+          "mission": 6,
+          "verdict": "PASS",
+          "seconds": 34.39,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            9.574,
+            8.357,
+            0.752
+          ],
+          "ball": [
+            10.372,
+            1.002,
+            0.11
+          ],
+          "summary": "ball (10.37, 1.00) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ]
+    },
+    {
+      "label": "07-A-chain",
+      "variant": "A",
+      "kind": "chain",
+      "commit": "0cb427a925e9158c0b372cbf93d3ff50f5991df7",
+      "id": "07-A-chain-1796939219147592341",
+      "status": "judged",
+      "started": "2026-12-11T06:46:59+0900",
+      "ended": "2026-12-11T06:56:38+0900",
+      "hashes": {
+        "referee.json": "449c1f78a5bed87363ab95b59431cfef65241b0026f3c34946ea3fda1fada029",
+        "web.json": "eacd0fb37c652078dc23ef4bdd26d913a4cc939e30675e3e0b4fd08cc0d5c773",
+        "setup.json": "fd87de5e8da1ba06000b0bc129d1485893edf4bb7c58e5fbe356fdfb160c9579",
+        "summary.json": "1b21fa0dd7762ef94e5cea3b151f71423330bc8b8e9ee48ace622a3f58fbe9c8"
+      },
+      "passed": 5,
+      "count": 5,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "mission_s": 558.73,
+      "web_s": 565.8,
+      "penalized_s": 558.73,
+      "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/A/src/results/run_20261211-064710.json",
+      "missions": [
+        {
+          "mission": 1,
+          "verdict": "PASS",
+          "seconds": 12.75,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            15.377,
+            4.656,
+            0.781
+          ],
+          "ball": null,
+          "summary": "0.05 m < 0.50 m from goal world (15.36, 4.61)"
+        },
+        {
+          "mission": 2,
+          "verdict": "PASS",
+          "seconds": 53.05,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            14.009,
+            24.136,
+            0.778
+          ],
+          "ball": null,
+          "summary": "blue cone box: |dx| 0.01 < 0.25, |dy| 0.09 < 0.25 m"
+        },
+        {
+          "mission": 3,
+          "verdict": "PASS",
+          "seconds": 70.62,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            13.681,
+            11.423,
+            0.779
+          ],
+          "ball": null,
+          "summary": "crossed entrance -> exit; pelvis (13.68, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97"
+        },
+        {
+          "mission": 4,
+          "verdict": "PASS",
+          "seconds": 131.24,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            18.863,
+            17.493,
+            0.781
+          ],
+          "ball": null,
+          "summary": "pelvis (18.86, 17.49) in classroom; target classroom x 18.25..23.00, y 14.10..20.90"
+        },
+        {
+          "mission": 6,
+          "verdict": "PASS",
+          "seconds": 291.07,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            10.486,
+            4.095,
+            0.78
+          ],
+          "ball": [
+            10.478,
+            0.772,
+            0.11
+          ],
+          "summary": "ball (10.48, 0.77) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ]
+    },
+    {
+      "label": "08-B-chain",
+      "variant": "B",
+      "kind": "chain",
+      "commit": "d85fe6ab627602cf6949a4bc4cd0a8ff33231dab",
+      "id": "08-B-chain-1796939798212518109",
+      "status": "judged",
+      "started": "2026-12-11T06:56:38+0900",
+      "ended": "2026-12-11T07:02:30+0900",
+      "hashes": {
+        "referee.json": "2d0700f0d41127d5b082bcfcb83dec80adfb563a261390f9853bd202506cacf0",
+        "web.json": "f35bc120a5398e15364ea0f3c0fdaa331e7cd4c24158700e52030b4b1856fbdf",
+        "setup.json": "29ea26cb85e756aaecde11316bc6a1f350c5cdc04de951dcedea6622dd38f099",
+        "summary.json": "61c7a5fb511862febf428af09b4fb91ce57b0b0530b7161d11b6013577fb634b"
+      },
+      "passed": 5,
+      "count": 5,
+      "respawns": 0,
+      "penalty_s": 0.0,
+      "mission_s": 331.47,
+      "web_s": 338.5,
+      "penalized_s": 331.47,
+      "results_file": "/home1/irteam/gpu-share/teams/team5/m1-m4/m6-repeat-20261211-0630/B/src/results/run_20261211-065649.json",
+      "missions": [
+        {
+          "mission": 1,
+          "verdict": "PASS",
+          "seconds": 12.58,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            15.363,
+            4.619,
+            0.78
+          ],
+          "ball": null,
+          "summary": "0.01 m < 0.50 m from goal world (15.36, 4.61)"
+        },
+        {
+          "mission": 2,
+          "verdict": "PASS",
+          "seconds": 52.28,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            13.993,
+            24.12,
+            0.779
+          ],
+          "ball": null,
+          "summary": "blue cone box: |dx| 0.01 < 0.25, |dy| 0.07 < 0.25 m"
+        },
+        {
+          "mission": 3,
+          "verdict": "PASS",
+          "seconds": 68.26,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            13.727,
+            11.431,
+            0.78
+          ],
+          "ball": null,
+          "summary": "crossed entrance -> exit; pelvis (13.73, 11.43) inside the exit zone x 13.00..14.20, y 10.78..11.97"
+        },
+        {
+          "mission": 4,
+          "verdict": "PASS",
+          "seconds": 134.97,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            18.899,
+            17.49,
+            0.779
+          ],
+          "ball": null,
+          "summary": "pelvis (18.90, 17.49) in classroom; target classroom x 18.25..23.00, y 14.10..20.90"
+        },
+        {
+          "mission": 6,
+          "verdict": "PASS",
+          "seconds": 63.38,
+          "reported": {
+            "status": "done",
+            "detail": ""
+          },
+          "pelvis": [
+            9.198,
+            4.939,
+            0.779
+          ],
+          "ball": [
+            10.264,
+            0.923,
+            0.11
+          ],
+          "summary": "ball (10.26, 0.92) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ]
+    }
+  ]
+}
