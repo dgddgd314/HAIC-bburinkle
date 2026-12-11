@@ -16,6 +16,7 @@ from std_msgs.msg import Empty  # noqa: E402
 
 from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
+from custom.mission_6.stance_turn import turn_to_stopped  # noqa: E402
 from custom.perception.cones import CONE_SLOTS, ConeDetector, goal_for, slot_of  # noqa: E402
 
 DOOR_VIEW = (15.5, 20.15)        # mission 2 start, in front of the cone-room door, facing +y
@@ -38,6 +39,18 @@ class Mission2(Mission):
 
     def look(self, where):
         """관측 위치·방향에 도달하면 새 카메라 영상에서 콘을 찾는다."""
+        # A large initial heading error makes the follower turn without stepping.
+        # Use the observed-yaw recovery before the long approach in that case.
+        if not self.nav.wait_localized():
+            return {}
+        pose = self.nav.pose()
+        if pose is None:
+            return {}
+        if math.dist(pose[:2], where) > self.nav.NEAR:
+            heading = math.atan2(where[1] - pose[1], where[0] - pose[0])
+            error = math.remainder(heading - pose[2], 2 * math.pi)
+            if abs(error) > 0.8 and not turn_to_stopped(self.nav, heading, tol_deg=20, label="mission 2"):
+                return {}
         # Record the approach pose so a timeout can be traced to a specific point and heading.
         if not self.nav.go_to(*where, tol=0.15, timeout=120.0, final_yaw=math.radians(90), log_every=5):
             return {}
