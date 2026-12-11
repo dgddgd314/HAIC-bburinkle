@@ -22,3 +22,11 @@ if ! curl -fsS http://127.0.0.1:8044/health 2>/dev/null; then
     curl --retry 90 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8044/health
 fi
 echo
+# 공개 연습이 재시작될 때 같은 학습 정책 서버를 재사용한다.
+if ! curl -fsS -o /dev/null http://127.0.0.1:18055/healthz 2>/dev/null; then
+    openpi="$HOME/m5/HAIC-bburinkle/src/openpi"
+    nohup env XLA_PYTHON_CLIENT_PREALLOCATE=false "$openpi/.venv/bin/python" "$root/server/mission_5/serve.py" \
+        "$openpi/checkpoints/pi05_haic_m5_lora/scripted_v1/19999" \
+        >"$work/m5-policy.log" 2>&1 </dev/null 9>&- &
+    curl --retry 120 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18055/healthz
+fi

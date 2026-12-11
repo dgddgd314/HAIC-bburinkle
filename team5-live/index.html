@@ -16,10 +16,10 @@
 <label for="instruction">미션 명령</label><form id="form"><textarea id="instruction" required maxlength="500" rows="2" placeholder="영문 명령을 입력하세요." aria-describedby="targets instruction-example"></textarea><button id="send" disabled>명령 제출</button></form><span id="err" role="alert"></span>
 <div class="guide" id="instruction-example"><div class="example-heading"><h2>연습 명령 채우기</h2>
 <button type="button" class="secondary" id="fill-command" disabled>M1~M4</button>
-<button type="button" class="secondary" id="fill-combined" disabled>M1~M4 → M6</button>
-<button type="button" class="secondary" id="fill-m6">M6 단독</button></div>
-<p><code id="command-template">Do missions 1, 2, 3, 4, 6 in this order. Mission 1 goal is {M1 dest}. Mission 2 color is {M2 color}.</code></p>
-<p class="sub">M6는 공을 짧게 밀고 다시 관측하며 골대에 접근합니다. 명령을 고른 뒤 ‘명령 제출’을 누르세요.</p></div></section>
+<button type="button" class="secondary" id="fill-combined" disabled>M1~M6</button>
+<button type="button" class="secondary" id="fill-m5">M5 단독</button><button type="button" class="secondary" id="fill-m6">M6 단독</button></div>
+<p><code id="command-template">Do missions 1, 2, 3, 4, 5, 6 in this order. Mission 1 goal is {M1 dest}. Mission 2 color is {M2 color}.</code></p>
+<p class="sub">M5는 Panda 팔로 연필을 꽂고, M6는 골키퍼가 비키는 순간에 공을 찹니다. 명령을 고른 뒤 ‘명령 제출’을 누르세요.</p></div></section>
 <div class="top controls"><button type="button" id="reset" disabled>초기 위치로 복귀</button><button type="button" id="randomize" class="secondary" disabled>새 랜덤 맵</button><button type="button" id="baseMap" class="secondary" hidden>검증 배치로 복귀</button><small id="notice" role="status"></small></div>
 <div class="grid"><section class="video"><div class="top"><h2>G1 전방 카메라</h2><small id="feed">연결 중</small></div><img id="cam" alt="G1 머리 카메라 실시간 영상"></section>
 <aside class="panel"><h2>실행 상태</h2><b id="status">연결 중</b><h2>총 경과 시간</h2><div class="time" id="clock">00:00</div><small>맵 준비 시간 제외</small><h2>미션별 판정</h2><div id="missions"></div><h2>현재 명령</h2><p class="sub" id="last">—</p></aside></div>
@@ -48,7 +48,7 @@ function render(s){
   el('randomize').disabled=el('baseMap').disabled=el('send').disabled;
   el('baseMap').hidden=!s.random_map&&!s.command_map;
   el('notice').textContent=s.phase==='resetting'?s.reset_notice:s.error||s.reset_notice;
-  const plan=s.plan.length?s.plan:['mission 1','mission 2','mission 3','mission 4','mission 6'];
+  const plan=s.plan.length?s.plan:['mission 1','mission 2','mission 3','mission 4','mission 5','mission 6'];
   const rows=plan.map((step,i)=>{
     const m=Number(step.split(' ')[1]), rec=s.records[i],row=document.createElement('div'), badge=document.createElement('b');
     const color=m===2&&step.match(/'color':\s*'([^']+)'/);
@@ -67,12 +67,13 @@ el('cam').onload=()=>setTimeout(nextFrame,120);el('cam').onerror=()=>setTimeout(
 // 사용자가 누른 시점에 화면에 보이는 두 목표로 편집 가능한 명령을 채운다.
 function fillCommand(order){
   const input=el('instruction');
-  input.value=order==='6'?'Do mission 6 only.':
+  input.value=order.length===1?'Do mission '+order+' only.':
     `Do missions ${order} in this order. Mission 1 goal is ${el('goal').textContent}. Mission 2 color is ${el('color').textContent}.`;
   input.focus();
 }
 el('fill-command').onclick=()=>fillCommand('1, 2, 3, 4');
-el('fill-combined').onclick=()=>fillCommand('1, 2, 3, 4, 6');
+el('fill-combined').onclick=()=>fillCommand('1, 2, 3, 4, 5, 6');
+el('fill-m5').onclick=()=>fillCommand('5');
 el('fill-m6').onclick=()=>fillCommand('6');
 el('form').onsubmit=async e=>{e.preventDefault();el('send').disabled=true;el('err').textContent='';
 try{const r=await fetch('/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instruction:el('instruction').value})});if(!r.ok)throw Error((await r.json()).error||'제출 실패')}catch(e){el('err').textContent=e.message}};
