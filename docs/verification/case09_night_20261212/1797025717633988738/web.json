@@ -1,0 +1,141 @@
+{
+  "id": "1797025717633988738",
+  "instruction": "Do missions 1, 2, 3, 4, 5, 6 in this order. Mission 1 goal is (15.3626, 4.611). Mission 2 color is blue.",
+  "phase": "done",
+  "label": "채점 완료",
+  "practice": "M1–M6 · case-09",
+  "random_map": false,
+  "command_map": false,
+  "m1_goal": [
+    15.3626,
+    4.611
+  ],
+  "m2_color": "blue",
+  "reset_notice": "",
+  "error": "",
+  "plan": [
+    "mission 1 {'goal': [15.3626, 4.611]}",
+    "mission 2 {'color': 'blue'}",
+    "mission 3",
+    "mission 4",
+    "mission 5",
+    "mission 6"
+  ],
+  "records": [
+    {
+      "mission": 1,
+      "step": 1,
+      "verdict": "PASS",
+      "seconds": 11.14,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "0.06 m < 0.50 m from goal world (15.36, 4.61)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    },
+    {
+      "mission": 2,
+      "step": 2,
+      "verdict": "PASS",
+      "seconds": 58.86,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "blue cone box: |dx| 0.05 < 0.25, |dy| 0.07 < 0.25 m"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    },
+    {
+      "mission": 3,
+      "step": 3,
+      "verdict": "FAIL",
+      "seconds": 121.49,
+      "checks": [
+        {
+          "name": "check",
+          "ok": false,
+          "summary": "did not cross the course entrance -> exit; pelvis (16.00, 11.00) outside the exit zone x 13.00..14.20, y 10.78..11.97"
+        }
+      ],
+      "reported": {
+        "status": "fail",
+        "detail": "Jump course stopped after 3 attempts"
+      }
+    },
+    {
+      "mission": 4,
+      "step": 4,
+      "verdict": "PASS",
+      "seconds": 114.95,
+      "checks": [
+        {
+          "name": "rooms",
+          "ok": true,
+          "summary": "3/3 rooms right"
+        },
+        {
+          "name": "delivery",
+          "ok": true,
+          "summary": "pelvis (18.92, 10.49) in classroom; target classroom x 18.25..23.00, y 7.10..13.90"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    },
+    {
+      "mission": 5,
+      "step": 5,
+      "verdict": "PASS",
+      "seconds": 15.08,
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "pencil tip 0.146 > 0.02 m below the rim, inside the opening, released"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      }
+    },
+    {
+      "mission": 6,
+      "step": 6,
+      "verdict": "FAIL",
+      "seconds": 38.41,
+      "checks": [
+        {
+          "name": "check",
+          "ok": false,
+          "summary": "ball (7.94, 6.41) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "fail",
+        "detail": "No goal confirmed by the camera"
+      }
+    }
+  ],
+  "total": {
+    "passed": 4,
+    "missions": 6,
+    "seconds": 368.2
+  },
+  "elapsed": 368.2,
+  "live": true,
+  "current": ""
+}
