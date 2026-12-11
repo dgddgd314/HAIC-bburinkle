@@ -396,7 +396,8 @@ class Navigator:
         finally:
             self.m.stop()
 
-    def stop_at(self, x: float, y: float, tol: float = 0.08, tries: int = 2, rest: float = 0.8) -> float:
+    def stop_at(self, x: float, y: float, tol: float = 0.08, tries: int = 2, rest: float = 0.8,
+                pulse_radius: float = 0.0) -> float:
         """Call after go_to: stand still, measure, and nudge back if the stop drifted. Returns the
         final distance (inf without a pose)."""
         d = float("inf")
@@ -412,7 +413,10 @@ class Navigator:
             if d < tol or k == tries:
                 return d
             # stop the nudge halfway: G1 drifts on after the stop (a full nudge overshot 0.09 -> 0.08 m)
-            self._nudge(x, y, max(0.5 * tol, 0.5 * d))
+            # Near a kick stance the gait keeps moving after a stop. Bound command
+            # duration as well as distance so delayed pose feedback cannot prolong the step.
+            timeout = 0.5 * d / MIN_MOVE[1] if d <= pulse_radius else 4.0
+            self._nudge(x, y, max(0.5 * tol, 0.5 * d), timeout=timeout)
         return d
 
     def _nudge(self, x: float, y: float, tol: float, timeout: float = 4.0) -> None:

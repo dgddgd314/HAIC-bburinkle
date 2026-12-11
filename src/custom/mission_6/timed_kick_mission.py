@@ -281,7 +281,7 @@ class Mission6(Mission):
                     continue
             tx, ty = self.kick.stance_for_yaw(ball, p[2])
             # Once the settled stance is kickable, another minimum-speed step can overshoot it.
-            self.nav.stop_at(tx, ty, tol=POS_OK, tries=2, rest=0.8)
+            self.nav.stop_at(tx, ty, tol=POS_OK, tries=2, rest=0.8, pulse_radius=0.12)
             self.nav.settle(0.3)
             p = self.nav.pose()
             if p is None:
