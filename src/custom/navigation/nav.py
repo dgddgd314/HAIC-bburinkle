@@ -270,7 +270,8 @@ class Navigator:
                     continue
                 lost_since = None
                 x, y, yaw = p
-                if log_every and time.monotonic() - t_log >= log_every:
+                log_pose = log_every and time.monotonic() - t_log >= log_every
+                if log_pose:
                     t_log = time.monotonic()
                     self.log(f"[nav]   at ({x:.2f}, {y:.2f}, {math.degrees(yaw):.0f} deg)")
                 dg = math.hypot(gx - x, gy - y)
@@ -340,6 +341,9 @@ class Navigator:
                 if on_final_leg and dg < 0.6:
                     ly = -math.sin(yaw) * (gx - x) + math.cos(yaw) * (gy - y)
                     vy = max(-0.2, min(0.2, 0.8 * ly))
+                if log_pose:
+                    self.log(f"[nav] heading error {math.degrees(err):.1f} deg; body command "
+                             f"vx={v:.2f} vy={vy:.2f} wz={wz:.2f}")
                 send_cmd(self.m, v, vy, wz)
                 time.sleep(0.05)
             self.log("[nav] timeout")

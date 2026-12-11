@@ -38,7 +38,8 @@ class Mission2(Mission):
 
     def look(self, where):
         """관측 위치·방향에 도달하면 새 카메라 영상에서 콘을 찾는다."""
-        if not self.nav.go_to(*where, tol=0.15, timeout=120.0, final_yaw=math.radians(90)):
+        # Record the approach pose so a timeout can be traced to a specific point and heading.
+        if not self.nav.go_to(*where, tol=0.15, timeout=120.0, final_yaw=math.radians(90), log_every=5):
             return {}
         self.nav.settle(0.3)
         return self.cones.observe(timeout=8.0, frames=5)

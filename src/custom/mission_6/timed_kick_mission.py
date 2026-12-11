@@ -43,7 +43,7 @@ GOAL_VIEW = (9.25, 5.2)         # 골 안 공 재확인 자리(골키퍼 줄 y 2
 KEEPER_PERIOD = 3.0             # README: 3초에 한 번 왕복
 KICK_SPEED = 8.0                # m/s (오프라인 648회: 2.5-7 m 전부 골, 넘어짐 0)
 PRE_DIST = (2.2, 1.8, 1.4)      # 준비점: 차는 자리 뒤 거리 후보(공이 화면에 다 들어오게; 벽이 가까우면 짧게)
-POS_TOL, YAW_TOL = 0.035, 4.0   # 위치 정렬 목표, 몸 방향은 조준이 골 안이면 됨
+YAW_TOL = 4.0
 POS_OK = 0.05                   # 이 안이면 찬다(킥은 ±5 cm까지 성능 유지)
 POSTS = (6.82, 11.68)
 KEEPER_Y = 2.6                  # 골키퍼 줄(y 2.25~2.94) 가운데
@@ -280,7 +280,8 @@ class Mission6(Mission):
                 if not aim_ok(ball, self.kick.aim_x(ball, p[2])):
                     continue
             tx, ty = self.kick.stance_for_yaw(ball, p[2])
-            self.nav.stop_at(tx, ty, tol=POS_TOL, tries=2, rest=0.4)
+            # Once the settled stance is kickable, another minimum-speed step can overshoot it.
+            self.nav.stop_at(tx, ty, tol=POS_OK, tries=2, rest=0.8)
             self.nav.settle(0.3)
             p = self.nav.pose()
             if p is None:
