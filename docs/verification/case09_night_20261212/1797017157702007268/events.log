@@ -1,0 +1,109 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/repo/src/results/run_20261212-042556.json
+[nav] path 2 pts: (16.1,11.0) -> (15.4,4.6)
+[nav] stop 0: (15.28, 4.48), 0.15 m from (15.36, 4.61)
+[nav] stop 1: (15.38, 4.67), 0.06 m from (15.36, 4.61)
+[referee] ===== mission 1 (step 1/6) Point-goal navigation: PASS in 11.6 s =====
+[referee]   check     0.07 m < 0.50 m from goal world (15.36, 4.61)  [PASS]
+[referee]   reported  done: 
+[mission 2] target cone: blue
+[nav] path 2 pts: (15.4,4.7) -> (15.5,20.1)
+[nav]   at (15.34, 4.92, 91 deg)
+[nav] heading error -2.8 deg; body command vx=0.60 vy=0.00 wz=-0.07
+[nav]   at (15.38, 7.49, 90 deg)
+[nav] heading error -0.0 deg; body command vx=0.60 vy=0.00 wz=-0.00
+[nav]   at (15.39, 10.07, 89 deg)
+[nav] heading error -0.8 deg; body command vx=0.60 vy=0.00 wz=-0.02
+[nav]   at (15.44, 12.93, 90 deg)
+[nav] heading error -0.2 deg; body command vx=0.60 vy=0.00 wz=-0.00
+[nav]   at (15.46, 15.73, 89 deg)
+[nav] heading error 0.6 deg; body command vx=0.60 vy=0.00 wz=0.02
+[nav]   at (15.49, 18.71, 89 deg)
+[nav] heading error 0.6 deg; body command vx=0.60 vy=0.00 wz=0.02
+[cones] 5 frames, votes left: g0 b379 o0, middle: g102 b0 o0, right: g0 b0 o0 -> {'left': 'blue', 'middle': 'green'}
+[mission 2] blue cone is left -> go to (14.00, 24.05)
+[nav] path 3 pts: (15.6,20.2) -> (15.1,22.4) -> (14.0,23.4)
+[nav] stop 0: (13.89, 23.47), 0.59 m from (14.00, 24.05)
+[nav] stop 1: (13.99, 23.93), 0.12 m from (14.00, 24.05)
+[nav] stop 2: (14.02, 24.11), 0.07 m from (14.00, 24.05)
+[mission 2] settled 0.07 m from target after 48 s
+[referee] ===== mission 2 (step 2/6) Cone colour navigation: PASS in 47.9 s =====
+[referee]   check     blue cone box: |dx| 0.02 < 0.25, |dy| 0.06 < 0.25 m  [PASS]
+[referee]   reported  done: 
+   0.3s [mission 3] leaving cone box from (14.021127713403187, 24.11124633754157) towards (14.021127713403187, 23.650000000000002)
+   2.6s [nav] path 6 pts: (14.1,23.6) -> (15.2,21.5) -> (15.2,21.0) -> (15.2,20.7) -> (14.7,20.2) -> (14.6,20.1)
+  20.2s [mission 3] inside
+  23.5s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 35, next 71, 7809 pts, 7 clouds, 1 dropped, 2 latest-tf) floor/pit N->S: -----------###------------####-------------######-------------.......-------------.....------------
+  24.4s [mission 3] adjust (12.22, 20.18, -73.0 deg), pulse (0.29, -0.09, 0.00) for 0.35s
+  25.5s [mission 3] adjust (12.21, 20.15, -72.3 deg), pulse (0.00, 0.00, -1.10) for 0.15s
+  26.5s [mission 3] adjust (12.21, 20.16, -75.0 deg), pulse (0.29, -0.08, 0.00) for 0.32s
+  27.7s [mission 3] adjust (12.21, 20.12, -73.2 deg), pulse (0.00, 0.00, -1.10) for 0.15s
+  28.6s [mission 3] adjust (12.21, 20.14, -79.3 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  29.5s [mission 3] adjust (12.22, 20.16, -80.6 deg), pulse (0.30, -0.05, 0.00) for 0.33s
+  30.7s [mission 3] adjust (12.21, 20.10, -79.1 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  31.6s [mission 3] adjust (12.22, 20.11, -82.0 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  32.5s [mission 3] adjust (12.22, 20.14, -84.8 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  33.5s [mission 3] gap 1 (0.35 m): at (12.23, 20.15, -86 deg), 0.55 m before edge -> jump 1.75 m
+  36.8s [mission 3] gap 1: recovered, max tilt 23 deg
+  37.8s [mission 3] gap 1: localized again
+  38.6s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 35, next 72, 12176 pts, 11 clouds, 1 dropped, 3 latest-tf) floor/pit N->S: -----------###------------####-------------######-------------.......-------------.....------------
+  38.6s [mission 3] gap 1: landed at (12.48, 18.39), 0.86 m past the edge (planned 0.45)
+  42.1s [mission 3] gap 3 (0.75 m): at (12.22, 16.89, -91 deg), 0.44 m before edge -> jump 1.75 m
+  45.3s [mission 3] gap 3: recovered, max tilt 23 deg
+  46.3s [mission 3] gap 3: localized again
+  47.0s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 35, next 72, 16740 pts, 15 clouds, 1 dropped, 4 latest-tf) floor/pit N->S: ------------##-------------####------------######-------------.......-------------.....------------
+  47.0s [mission 3] gap 3: landed at (11.45, 15.33), 0.37 m past the edge (planned 0.45)
+  54.1s [mission 3] gap 5 (0.65 m): at (12.21, 13.04, -91 deg), 0.49 m before edge -> jump 1.75 m
+  57.4s [mission 3] gap 5: recovered, max tilt 26 deg
+  58.4s [mission 3] gap 5: localized again
+  58.4s [mission 3] gap 5: landed at (12.05, 11.36), 0.54 m past the edge (planned 0.45)
+  58.4s [mission 3] last jump done, to the exit
+  62.9s [mission 3] attempt 1: ok (63 s)
+[referee] ===== mission 3 (step 3/6) Cliff crossing: PASS in 63.3 s =====
+[referee]   check     crossed entrance -> exit; pelvis (13.64, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97  [PASS]
+[referee]   reported  done: 
+[referee] mission 4 rooms to identify: cafeteria, classroom, medical (answer: result.data['rooms'] = {room: [x, y] world})
+[nav] path 2 pts: (13.7,11.5) -> (17.4,10.5)
+[nav] path 2 pts: (17.5,10.5) -> (16.9,10.5)
+[nav] path 2 pts: (17.0,10.5) -> (16.3,10.5)
+[nav] path 2 pts: (16.5,10.5) -> (16.3,17.5)
+[nav] path 2 pts: (16.4,17.4) -> (17.4,17.5)
+[nav] path 2 pts: (17.5,17.4) -> (16.9,17.5)
+[nav] path 2 pts: (17.0,17.4) -> (16.3,17.5)
+[nav] path 2 pts: (16.5,17.4) -> (16.3,3.6)
+[nav] path 2 pts: (16.4,3.8) -> (17.4,3.6)
+[nav] path 2 pts: (17.5,3.7) -> (16.9,3.6)
+[nav] path 2 pts: (17.0,3.7) -> (16.3,3.6)
+[nav] path 2 pts: (16.5,3.7) -> (16.3,17.5)
+[nav] path 2 pts: (16.4,17.4) -> (17.4,17.5)
+[nav] path 2 pts: (17.4,17.4) -> (18.9,17.5)
+[referee] ===== mission 4 (step 4/6) Semantic delivery: PASS in 132.2 s =====
+[referee]   rooms     truth  : north classroom | middle cafeteria | south medical
+[referee]             answer : north classroom | middle cafeteria | south medical
+[referee]             3/3 rooms right  [PASS]
+[referee]   delivery  pelvis (18.86, 17.50) in classroom; target classroom x 18.25..23.00, y 14.10..20.90  [PASS]
+[referee]   reported  done: 
+[referee] ===== mission 5 (step 5/6) Pencil pick-and-place (Panda): PASS in 15.7 s =====
+[referee]   check     pencil tip 0.146 > 0.02 m below the rim, inside the opening, released  [PASS]
+[referee]   reported  done: 
+[M6] leaving delivery room at y=17.50 via the central corridor  [t+0.3s]
+[nav] path 2 pts: (18.9,17.6) -> (16.3,17.5)  [t+0.3s]
+[nav] path 2 pts: (16.2,17.6) -> (16.3,10.5)  [t+10.1s]
+[nav] path 3 pts: (16.2,10.6) -> (12.8,9.2) -> (12.0,9.0)  [t+26.2s]
+[M6] ball seen while walking at (9.31, 8.30)  [t+30.2s]
+[M6] attempt 1: ball (9.33, 8.28), 6.88 m to the goal, 32 s  [t+32.0s]
+[nav] path 2 pts: (12.7,9.2) -> (9.5,9.9)  [t+32.0s]
+[M6] re-measure (9.32, 8.29) ignored (too close: 1.7 m); keeping (9.33, 8.28)  [t+40.9s]
+[nav] path 3 pts: (9.4,10.0) -> (9.8,8.7) -> (9.8,8.6)  [t+40.9s]
+[nav] stop 0: (9.76, 8.50), 0.22 m from (9.54, 8.46)  [t+49.4s]
+[nav] stop 1: (9.54, 8.44), 0.02 m from (9.54, 8.46)  [t+51.4s]
+[M6] align 1: position error 0.031 m, aim x 9.87, yaw off centre +5.2 deg  [t+51.7s]
+[M6] keeper: 8 samples, amplitude 2.21, kick at sim 298.76 (wait 0.25 s)  [t+54.3s]
+[M6] kick start: sim 298.76, speed 8.0 m/s, joint error to start pose 2.4 deg  [t+54.6s]
+[M6] kick done: 2.58 s, max tilt 24.5 deg  [t+57.6s]
+[M6] no ball in the goal (10 frames)  [t+61.0s]
+[nav] path 2 pts: (9.6,8.3) -> (9.2,5.2)  [t+62.3s]
+[M6] ball in the goal (seen from the goal view), 67 s  [t+67.5s]
+[referee] ===== mission 6 (step 6/6) Soccer goal scoring: PASS in 67.5 s =====
+[referee]   check     ball (10.50, 1.04) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 346.6 s (planning + missions + judging)
