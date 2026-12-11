@@ -307,6 +307,10 @@ class Mission3(Mission):
                 if not self.drive(*departure, p[2], tol=0.07, timeout=12.0) or fell():
                     return "respawned" if fell() else "failed"
                 self.nav.settle(0.5)
+                # Cross the cone-room doorway on its centre line before turning
+                # west. The diagonal shortcut leaves only 0.30 m wall clearance.
+                if not self.nav.go_to(15.5, 21.8, then=((15.5, 20.25),), tol=0.12, abort=fell):
+                    return "respawned" if fell() else "failed"
                 p = self.nav.pose()
             at_door = (p is not None and 12.0 < p[0] < ENTRY_PRE[0] + 0.3
                        and abs(p[1] - ENTRY_PRE[1]) < 0.35)
