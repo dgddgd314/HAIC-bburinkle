@@ -27,7 +27,7 @@ from tf2_ros import TransformException
 
 from custom.mission_6.learned_kick import LearnedKick
 from custom.mission_6.ball_action import PUSH_FOOT_OFFSET, STANCE_WALL_CLEARANCE, WalkingPush, recover_wall, recover_wall_kick
-from custom.mission_6.ball_vision import locate_ball, locate_keeper
+from custom.mission_6.ball_vision import inside_goal, locate_ball, locate_keeper
 from custom.mission_6.stance_turn import turn_to_stopped
 from custom.navigation.nav import Navigator
 from custom.navigation.walk_cmd import MIN_MOVE, send
@@ -77,11 +77,6 @@ def keeper_peak(samples, side):
     if math.hypot(a, b) < 0.15:
         return None
     return values[0, 0] + math.atan2(side * b, side * a) / omega
-
-
-def inside_goal(ball):
-    """Check the published scoring bounds for a ball observed on the ground."""
-    return 6.82 <= ball[0] <= 11.68 and 0.66 <= ball[1] <= 1.96
 
 
 def approach(nav, ball, direction, distance):

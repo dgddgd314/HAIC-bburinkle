@@ -70,3 +70,8 @@ def locate_keeper(depth, intrinsics, rotation, translation):
     if len(points) < 30:
         return None
     return float(np.median(points))
+
+
+def inside_goal(ball):
+    """Check the published scoring bounds for a ball observed on the ground."""
+    return 6.82 <= ball[0] <= 11.68 and 0.66 <= ball[1] <= 1.96

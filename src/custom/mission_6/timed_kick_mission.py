@@ -27,7 +27,8 @@ import numpy as np  # noqa: E402
 from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import send  # noqa: E402
-from custom.mission_6.field_vision import FieldVision, GOAL_BOX  # noqa: E402
+from custom.mission_6.ball_vision import inside_goal
+from custom.mission_6.field_vision import BALL_R, FieldVision, GOAL_BOX  # noqa: E402
 from custom.mission_6.stance_turn import turn_to_stopped
 from custom.mission_6.kick import Kick, t_cross  # noqa: E402
 
@@ -359,16 +360,20 @@ class Mission6(Mission):
         return self.kick.run(speed=KICK_SPEED, start_at=start)
 
     def in_goal(self):
-        """골 안의 공을 2.5 s 동안 찾는다(골키퍼가 3초 주기로 가릴 수 있어 여러 장)."""
+        """골키퍼 한 주기 동안 서로 다른 두 프레임에서 골 안 공 위치를 확인한다."""
         end = time.monotonic() + 3.2                 # 골키퍼 한 주기(3 s)보다 길게
         t = time.monotonic()                         # 지금부터 찍힌 새 영상만, 한 번씩
         n = 0
+        previous = None
         while time.monotonic() < end:
             b = self.vision.ball(frames=1, box=GOAL_BOX, min_pts=5, newer_than=t)
             t = time.monotonic()
             n += 1
-            if b is not None:
-                return True
+            if b is not None and inside_goal(b):
+                self.log(f"[M6] goal candidate ({b[0]:.2f}, {b[1]:.2f}), frame {n}")
+                if previous is not None and math.dist(previous, b) <= 2 * BALL_R:
+                    return True
+                previous = b
         self.log(f"[M6] no ball in the goal ({n} frames)")
         return False
 
