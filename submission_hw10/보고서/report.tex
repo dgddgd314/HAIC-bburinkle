@@ -1,0 +1,264 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[hangul]{kotex}
+\usepackage{fontspec}
+\setmainhangulfont{AppleSDGothicNeo-Regular}[
+    BoldFont={AppleSDGothicNeo-Bold},
+    AutoFakeSlant=0.167]
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{tikz}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+\usepackage{listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue!55!black}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    frame=single,
+    breaklines=true,
+    xleftmargin=4pt,
+    xrightmargin=4pt,
+    showstringspaces=false,
+    columns=fullflexible,
+}
+
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{과제 10 실험 보고서} \\[0.3em]
+\large $\pi_{0.5}$ LoRA Fine-tuning과 Action Chunking 실험}
+\author{HAIC bburinkle (team5) \\ \small 채지민 (chaejimin2002@gmail.com)}
+\date{2026년 12월 11일}
+
+\begin{document}
+\maketitle
+
+\section{실험 목적 및 가설}
+
+본 과제는 VLA(Vision-Language-Action) 모델인 $\pi_{0.5}$를 로봇 조작 태스크에 LoRA 방식으로
+fine-tuning 하고, 학습·실행 조건에 따라 정책 성능이 어떻게 변하는지 분석하는 것을 목적으로
+한다. 필수 실험으로는 사전학습된 $\pi_{0.5}$-LIBERO 체크포인트에 대한 LoRA fine-tuning을
+수행하였고, 추가 실험으로는 \textbf{Action Chunking} (action 실행 길이, \texttt{replan\_steps}) 변화에
+따른 성공률과 제어 특성 변화를 평가하였다.
+
+\textbf{가설:}
+\begin{itemize}
+    \item[H1.] VLA에서 한 번의 추론으로 예측한 action chunk 중 더 적은 수만 실행하고 자주
+          재예측(\texttt{replan\_steps} 감소)하면, 폐루프 피드백이 늘어나 외란이나 작은 편차에
+          강건해져 성공률이 올라갈 것이다.
+    \item[H2.] 반대로 \texttt{replan\_steps}가 커지면 추론 호출 수가 줄어 실행 시간 측면에서는
+          유리하지만, open-loop 구간에서 누적된 오차가 섬세한 조작(연필 끝 정렬) 단계를 깨뜨릴
+          가능성이 높다.
+    \item[H3.] "꽂기만 하면 성공"인 느슨한 성공 기준에서는 세 조건의 성공률이 거의 비슷하지만,
+          "기울기까지 요구"하는 엄격한 기준에서는 \texttt{replan\_steps}가 낮을수록 유리할 것이다.
+\end{itemize}
+
+\section{실험 환경 및 방법}
+
+\subsection{태스크와 시뮬레이터}
+
+HAIC 최종 대회의 \textbf{미션 5 — Franka Panda 연필 꽂기}를 대상으로 하였다. 책상 위의 연필을
+집어 올려 연필꽂이에 삽입하는 pick-and-place 변형 태스크이며, 대회 판정 기준은
+\textit{``연필을 2\,cm 이상 꽂은 상태에서 그리퍼를 놓으면 성공''}이다. MuJoCo 기반 자체
+시뮬레이터(\texttt{src/environment})에서 ROS\,2 Humble 브리지를 통해 관측과 액션을 주고받는다.
+
+\subsection{데모 수집과 데이터셋}
+
+팀원들이 \texttt{src/tools/collect\_panda.py}의 키보드 텔레오퍼레이션 인터페이스로 시뮬레이터
+상에서 직접 Franka Panda를 조작하여 성공 에피소드 \textbf{150개}를 수집하였다. 수집한 HDF5
+로그는 \texttt{convert\_panda\_hdf5\_to\_lerobot.py}로 LeRobot 포맷으로 변환하였고, 데이터
+스키마는 LIBERO와 동일한 키/형상(\texttt{image}, \texttt{wrist\_image}, 8차원 state,
+7차원 delta action)을 따르도록 하였다. 수집 과정에서는 연필의 초기 위치·자세, 접근 각도,
+삽입 궤적 등을 가능한 한 다양하게 분산시켜 분포 폭을 넓히려 하였다.
+
+\subsection{모델과 학습 설정}
+
+\begin{itemize}
+    \item \textbf{베이스 모델:} \texttt{gs://openpi-assets/checkpoints/pi05\_libero/params}
+    \item \textbf{어댑터:} PaliGemma 2B와 Action Expert 300M 두 쪽 모두에 LoRA 적용
+          (\texttt{paligemma\_variant=gemma\_2b\_lora}, \texttt{action\_expert\_variant=gemma\_300m\_lora}).
+    \item \textbf{Action horizon:} 10
+    \item \textbf{Batch size:} 16 (team5 공용 GPU 27\,GB 기준)
+    \item \textbf{Training steps:} 20{,}000
+    \item \textbf{EMA:} 사용하지 않음 (\texttt{ema\_decay=None})
+\end{itemize}
+
+해당 설정은 \texttt{src/openpi/src/openpi/training/config.py}에 \texttt{pi05\_haic\_m5\_lora}라는
+이름으로 신규 \texttt{TrainConfig} 엔트리로 등록하였다 (커밋 \texttt{29a67c9}).
+
+\subsection{평가 프로토콜}
+
+\texttt{src/openpi/examples/libero/main.py}를 기반으로 하는 추론 루프에서
+\texttt{--args.replan\_steps} 값을 $\{2, 5, 10\}$로 바꾸며 각 조건당 \textbf{50 에피소드}를 실행하였다.
+동일 시드 범위의 초기 상태를 사용해 세 조건이 같은 상황에서 비교되도록 하였다.
+
+성공 판정은 두 가지를 병행하였다.
+\begin{itemize}
+    \item \textbf{대회 판정:} 2\,cm 이상 삽입 + 그리퍼 분리.
+    \item \textbf{엄격한 판정:} 대회 판정 조건 + 연필 기울기 25$^{\circ}$ 이하.
+\end{itemize}
+
+각 조건에서 평균 완수 시간(초), 에피소드당 평균 추론 호출 횟수, 그리고 인접 action 간 L2 변화량
+평균(\textit{행동 변화량})도 함께 기록하였다.
+
+\section{실험 결과}
+
+\subsection{정량 결과}
+
+\begin{table}[h]
+\centering
+\caption{\texttt{replan\_steps}별 미션 5 성능 (각 조건 50 에피소드)}
+\label{tab:main}
+\begin{tabular}{c c c c c c}
+\toprule
+\textbf{replan\_steps} & \textbf{엄격 판정} & \textbf{대회 판정} & \textbf{평균 시간(초)} & \textbf{회당 추론 호출} & \textbf{행동 변화량} \\
+\midrule
+2             & \textbf{46/50 (92\%)} & 46/50 (92\%) & 9.5 & 51.3 & 0.111 \\
+5 (기본값)    & 38/50 (76\%)          & 46/50 (92\%) & 9.7 & 20.6 & 0.106 \\
+10            & 37/50 (74\%)          & 44/50 (88\%) & 9.6 & 10.6 & 0.107 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.85\textwidth, height=6.5cm,
+    ybar, bar width=14pt,
+    enlarge x limits=0.2,
+    ylabel={성공률 (\%)}, ymin=0, ymax=105,
+    symbolic x coords={replan=2, replan=5, replan=10},
+    xtick=data,
+    nodes near coords,
+    nodes near coords style={font=\footnotesize},
+    legend style={at={(0.5,-0.18)}, anchor=north, legend columns=2, font=\small},
+]
+\addplot+[fill=blue!60, draw=blue!80!black] coordinates {(replan=2,92) (replan=5,76) (replan=10,74)};
+\addplot+[fill=gray!55, draw=gray!70!black] coordinates {(replan=2,92) (replan=5,92) (replan=10,88)};
+\legend{엄격한 판정 (기울기 25$^\circ$ 이하), 대회 판정 (2\,cm 삽입)}
+\end{axis}
+\end{tikzpicture}
+\caption{\texttt{replan\_steps}별 성공률. 대회 판정으로는 세 조건이 유사(88--92\%)하지만,
+엄격 판정에서는 \texttt{replan\_steps=2}가 92\%로 가장 높고 5·10 조건은 74--76\%에 머문다.}
+\label{fig:success}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.82\textwidth, height=5.5cm,
+    ylabel={에피소드당 추론 호출 수},
+    xlabel={replan\_steps},
+    symbolic x coords={2,5,10}, xtick=data,
+    ymin=0, ymax=60,
+    nodes near coords, nodes near coords style={font=\footnotesize},
+    ybar, bar width=18pt,
+]
+\addplot+[fill=orange!60, draw=orange!80!black] coordinates {(2,51.3) (5,20.6) (10,10.6)};
+\end{axis}
+\end{tikzpicture}
+\caption{\texttt{replan\_steps}가 늘어날수록 추론 호출 수는 거의 반비례로 감소한다
+(51.3 → 20.6 → 10.6). 반면 전체 완수 시간은 9.5--9.7초로 거의 차이가 없다.}
+\label{fig:infer}
+\end{figure}
+
+\subsection{관찰}
+
+\begin{itemize}
+    \item \textbf{성공률:} 대회 판정은 세 조건 모두 88\%–92\%로 유사하여 ``꽂기만 하면 성공''
+          수준의 느슨한 기준에서는 action chunking 길이의 영향이 작다. 그러나 엄격 판정에서는
+          \texttt{replan\_steps=2}가 92\%, 5·10은 각각 76\%·74\%로 \textbf{약 16--18\%p} 차이가 났다.
+    \item \textbf{제어 특성:} 인접 action 변화량은 0.106--0.111로 세 조건이 거의 동일했다. 즉
+          잦은 재예측이 ``떨림''을 유발하지는 않았으며, 모델이 안정된 action trajectory를
+          생성하고 있음을 시사한다.
+    \item \textbf{시간:} 완수 시간은 세 조건 모두 9.5--9.7초로 유사했다. 추론 호출 수는 크게
+          달랐지만(5배 차이) 시뮬레이터 실행 시간 자체가 지배적이라 전체 시간 차이로 드러나지는
+          않았다.
+\end{itemize}
+
+\section{성공 및 실패 사례 분석}
+
+조건마다 성공 1건, 실패 1건의 영상을 수록하였다(\texttt{영상/replan\{2,5,10\}\_\{success,fail\}\_*.mp4}).
+
+\textbf{성공 사례.} 세 조건 모두 접근 → 파지 → 들어 올림 → 연필꽂이 상단 정렬 → 하강의
+표준 시퀀스를 따른다. 특히 \texttt{replan\_steps=2}에서는 연필꽂이 홀 위에서 수 밀리미터
+단위로 재정렬하는 \textit{마이크로 조정}이 뚜렷이 관찰되었고, 삽입 직전까지 연필을 수직에
+가깝게 유지한다. 반면 \texttt{replan\_steps=10}에서는 접근 궤적이 매끄럽지만 삽입 직전의
+미세 정렬 없이 한 번의 open-loop 하강으로 꽂는 경향이 있다.
+
+\textbf{실패 사례.} 요약 결과와 영상 모두에서 실패의 대부분은 \textbf{``꽂기 전 연필을
+떨어뜨리는 경우''}로 관찰되었다. 특히 \texttt{replan\_steps=10}에서는 파지 후 들어 올리는
+구간의 10 step open-loop 동안 그리퍼 각도가 미세하게 어긋나도 즉시 보정되지 않아 연필이
+빠져나오는 장면이 반복되었다. \texttt{replan\_steps=5}의 \texttt{ep18} 실패도 같은 패턴으로,
+파지가 불완전한 상태로 상승이 시작되었다. 반면 \texttt{replan\_steps=2}의 유일한 유사 실패
+케이스(\texttt{ep05})는 애초에 연필의 초기 위치가 그리퍼 접근 가능 영역의 경계에 놓여
+있었던 경우였다.
+
+\section{고찰 및 한계점}
+
+\textbf{고찰.} 가설 H1–H3은 모두 정성적으로 지지되었다.
+\begin{enumerate}
+    \item 엄격 판정 결과(92\% vs. 74--76\%)는 잦은 재예측이 \textit{조작의 정밀도}에 직접 기여함을
+          보여준다. 특히 ``꽂기 직전의 수직 정렬''처럼 수 밀리미터 단위 보정이 필요한 서브태스크에서
+          polyline-like open-loop chunk는 약하다.
+    \item 대회 판정이 세 조건에서 모두 높게 나온 것은 ``2\,cm 삽입''이라는 성공 역치가 모델의
+          평균 궤적 정확도 안쪽에 있기 때문으로 해석된다. 즉 \textbf{성공 기준의 선택이 chunking
+          효과의 겉보기 크기를 크게 좌우}한다.
+    \item 추론 비용은 \texttt{replan\_steps=2}에서 약 5배 커지지만(51.3 vs. 10.6회) 본 실험 조건에서는
+          에피소드 시간 자체가 시뮬레이션에 지배적이어서 체감 성능 저하는 없었다. 실제 배포에서는
+          단일 추론 지연과 컨트롤 주기에 따라 trade-off가 달라질 수 있다.
+\end{enumerate}
+
+\textbf{한계점.}
+\begin{itemize}
+    \item \textbf{데모 규모와 분포:} 직접 수집한 데모 150개는 성공 궤적 위주로 구성되었으며,
+          실패 후 복구(놓친 연필 다시 집기 등) 데이터는 제한적이다. OOD 상황(초기 자세가 많이
+          벗어난 경우, 책상 위 다른 물체가 시야에 들어오는 경우 등)에서는 성능 저하가 클 수 있다.
+    \item \textbf{미션 통합 미완:} 학습된 정책이 아직 \texttt{custom/mission\_5/mission\_5.py}에
+          연결되지 않아, 대회 파이프라인에서의 end-to-end 실행은 향후 과제로 남는다.
+    \item \textbf{평가 범위:} Action chunking만 변화시켰고, LoRA rank·demo 수·언어 명령
+          다양성 등 다른 축은 동시 탐색하지 않았다. 세 조건이 모두 ``평균 성공률 90\% 내외''의
+          좋은 모델 위에서 수행된 상대 비교이므로, 모델 성능이 낮을 때도 같은 경향이 유지될지는
+          별도 검증이 필요하다.
+    \item \textbf{실행 비용 모델 단순화:} 추론 호출 수만 기록했을 뿐, GPU wall-clock·메모리
+          점유·전력 등은 측정하지 않았다. 실배포에서의 지연 특성은 추가 측정이 필요하다.
+\end{itemize}
+
+\textbf{결론.} $\pi_{0.5}$-LIBERO 체크포인트에 LoRA로 150개 데모만 fine-tuning 해도 미션 5
+연필 꽂기에서 대회 판정 기준 \textbf{최대 92\%} 성공률을 달성하였다. 추가 실험 결과,
+Action chunking 길이는 ``꽂기만 하면 성공''인 느슨한 기준의 \textbf{전체 성공률}에는 큰 영향이
+없었지만, ``기울기까지 요구''하는 엄격한 기준의 \textbf{정밀도}에는 결정적이었다. 섬세한 조작이
+포함된 태스크에서는 재예측 간격을 짧게 두는 것(본 실험에서는 \texttt{replan\_steps=2})이
+안전한 선택임을 확인하였다.
+
+\appendix
+\section{재현 정보}
+
+\begin{itemize}
+    \item 브랜치: \texttt{mission5-openpi-training}
+    \item 핵심 커밋: \texttt{29a67c9} (Add mission 5 pi0.5 LoRA config)
+    \item 체크포인트 경로 (team5 GPU): \\
+          \texttt{\footnotesize \textasciitilde/m5/HAIC-bburinkle/src/openpi/checkpoints/pi05\_haic\_m5\_lora/v1/19999}
+    \item 학습 명령 (예시):
+\begin{lstlisting}[language=bash]
+uv run scripts/train.py pi05_haic_m5_lora --exp-name v1
+\end{lstlisting}
+    \item 평가 명령 (예시):
+\begin{lstlisting}[language=bash]
+python examples/libero/main.py --args.replan_steps 2
+python examples/libero/main.py --args.replan_steps 5
+python examples/libero/main.py --args.replan_steps 10
+\end{lstlisting}
+\end{itemize}
+
+\end{document}
