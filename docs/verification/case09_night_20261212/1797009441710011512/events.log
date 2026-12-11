@@ -1,0 +1,104 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/repo/src/results/run_20261212-021720.json
+[nav] path 2 pts: (16.1,11.0) -> (15.4,4.6)
+[nav] stop 0: (15.29, 4.49), 0.14 m from (15.36, 4.61)
+[nav] stop 1: (15.39, 4.68), 0.07 m from (15.36, 4.61)
+[referee] ===== mission 1 (step 1/6) Point-goal navigation: PASS in 12.7 s =====
+[referee]   check     0.08 m < 0.50 m from goal world (15.36, 4.61)  [PASS]
+[referee]   reported  done: 
+[mission 2] target cone: blue
+[nav] path 2 pts: (15.4,4.7) -> (15.5,20.1)
+[nav]   at (15.36, 4.97, 92 deg)
+[nav] heading error -2.0 deg; body command vx=0.60 vy=0.00 wz=-0.05
+[nav]   at (15.38, 7.43, 90 deg)
+[nav] heading error -0.7 deg; body command vx=0.60 vy=0.00 wz=-0.02
+[nav]   at (15.40, 10.05, 90 deg)
+[nav] heading error -0.4 deg; body command vx=0.60 vy=0.00 wz=-0.01
+[nav]   at (15.43, 12.68, 89 deg)
+[nav] heading error 1.0 deg; body command vx=0.60 vy=0.00 wz=0.03
+[nav]   at (15.46, 15.55, 90 deg)
+[nav] heading error -0.6 deg; body command vx=0.60 vy=0.00 wz=-0.02
+[nav]   at (15.48, 18.40, 90 deg)
+[nav] heading error -0.7 deg; body command vx=0.60 vy=0.00 wz=-0.02
+[cones] 5 frames, votes left: g0 b0 o0, middle: g0 b0 o0, right: g0 b0 o0 -> {}
+[mission 2] not sure from the door, looking from inside
+[nav] path 2 pts: (15.6,20.2) -> (15.5,22.3)
+[cones] 5 frames, votes left: g0 b6451 o0, middle: g28388 b0 o0, right: g0 b0 o0 -> {'left': 'blue', 'middle': 'green'}
+[mission 2] blue cone is left -> go to (14.00, 24.05)
+[nav] path 2 pts: (15.5,22.4) -> (14.0,23.4)
+[nav] stop 0: (13.75, 23.56), 0.55 m from (14.00, 24.05)
+[nav] stop 1: (13.94, 24.06), 0.06 m from (14.00, 24.05)
+[mission 2] settled 0.06 m from target after 55 s
+[referee] ===== mission 2 (step 2/6) Cone colour navigation: PASS in 55.4 s =====
+[referee]   check     blue cone box: |dx| 0.06 < 0.25, |dy| 0.00 < 0.25 m  [PASS]
+[referee]   reported  done: 
+   0.4s [mission 3] leaving cone box from (13.938165436086681, 24.053486652590298) towards (13.938165436086681, 23.650000000000002)
+   2.9s [nav] path 6 pts: (14.0,23.6) -> (15.2,21.5) -> (15.2,21.0) -> (15.2,20.7) -> (14.7,20.2) -> (14.6,20.1)
+  20.7s [mission 3] inside
+  24.2s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 187, next 208, 4931 pts, 4 clouds, 2 dropped, 6 latest-tf) floor/pit N->S: ------------###-----------####-------------######---------------.....--------------.....-----------
+  25.0s [mission 3] adjust (12.15, 20.15, -46.3 deg), pulse (0.22, -0.21, 0.00) for 0.31s
+  26.1s [mission 3] adjust (12.14, 20.12, -44.9 deg), pulse (0.21, 0.21, 0.00) for 0.20s
+  27.1s [mission 3] adjust (12.17, 20.14, -44.9 deg), pulse (0.00, 0.00, -1.10) for 0.22s
+  28.2s [mission 3] adjust (12.13, 20.15, -56.4 deg), pulse (0.17, 0.25, 0.00) for 0.22s
+  29.3s [mission 3] adjust (12.17, 20.16, -54.4 deg), pulse (0.24, -0.17, 0.00) for 0.33s
+  30.4s [mission 3] adjust (12.14, 20.08, -55.3 deg), pulse (0.17, 0.25, 0.00) for 0.20s
+  31.4s [mission 3] adjust (12.18, 20.12, -55.9 deg), pulse (0.00, 0.00, -1.10) for 0.22s
+  32.4s [mission 3] adjust (12.15, 20.14, -63.8 deg), pulse (0.00, 0.00, -1.10) for 0.22s
+  33.5s [mission 3] adjust (12.15, 20.14, -70.1 deg), pulse (0.00, 0.00, -1.10) for 0.17s
+  34.5s [mission 3] adjust (12.16, 20.15, -72.5 deg), pulse (0.00, 0.00, -1.10) for 0.15s
+  35.5s [mission 3] adjust (12.15, 20.16, -72.2 deg), pulse (0.29, -0.09, 0.00) for 0.32s
+  36.6s [mission 3] adjust (12.14, 20.14, -70.2 deg), pulse (0.10, 0.28, 0.00) for 0.19s
+  37.6s [mission 3] adjust (12.18, 20.16, -69.8 deg), pulse (0.28, -0.10, 0.00) for 0.31s
+  38.7s [mission 3] adjust (12.17, 20.15, -68.7 deg), pulse (0.00, 0.00, -1.10) for 0.19s
+  39.7s [mission 3] adjust (12.17, 20.14, -71.9 deg), pulse (0.00, 0.00, -1.10) for 0.16s
+  40.7s [mission 3] adjust (12.16, 20.16, -75.5 deg), pulse (0.29, -0.08, 0.00) for 0.33s
+  41.9s [mission 3] adjust (12.17, 20.10, -75.5 deg), pulse (0.00, 0.00, -1.10) for 0.13s
+  42.8s [mission 3] adjust (12.18, 20.10, -75.7 deg), pulse (0.00, 0.00, -1.10) for 0.12s
+  43.8s [mission 3] gap 1: take-off pose outside limits, holding position
+  43.8s [mission 3] attempt 1: failed (44 s)
+  44.8s [mission 3] still inside at (12.18, 20.13): carrying on from gap 1
+  47.0s [mission 3] adjust (12.38, 20.11, -90.2 deg), pulse (0.00, -0.30, 0.00) for 0.24s
+  48.1s [mission 3] gap 1 (0.35 m): at (12.32, 20.13, -90 deg), 0.53 m before edge -> jump 1.73 m
+  51.4s [mission 3] gap 1: recovered, max tilt 21 deg
+  52.4s [mission 3] gap 1: localized again
+  53.1s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 188, next 211, 6652 pts, 6 clouds, 3 dropped, 9 latest-tf) floor/pit N->S: ------------##------------####-------------######---------------.....--------------.....-----------
+  53.1s [mission 3] gap 1: landed at (12.34, 18.39), 0.86 m past the edge (planned 0.45)
+  56.7s [mission 3] gap 3 (0.75 m): at (12.20, 16.76, -93 deg), 0.31 m before edge -> jump 1.64 m
+  60.0s [mission 3] gap 3: recovered, max tilt 22 deg
+  61.0s [mission 3] gap 3: localized again
+  61.7s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 188, next 216, 10823 pts, 9 clouds, 3 dropped, 12 latest-tf) floor/pit N->S: ------------##------------####-------------#######--------------.....--------------....------------
+  61.7s [mission 3] gap 3: landed at (12.27, 15.09), 0.61 m past the edge (planned 0.45)
+  66.0s [mission 3] gap 5 (0.65 m): at (12.24, 12.95, -90 deg), 0.40 m before edge -> jump 1.67 m
+  70.5s [mission 3] gap 5: recovered, max tilt 22 deg
+  71.6s [mission 3] gap 5: localized again
+  71.6s [mission 3] gap 5: landed at (12.36, 10.65), 1.25 m past the edge (planned 0.45)
+  71.6s [mission 3] last jump done, to the exit
+ 101.6s [mission 3] attempt 2: failed (102 s)
+ 102.7s [nav] path 3 pts: (12.8,11.1) -> (14.2,12.7) -> (14.6,20.1)
+ 102.7s [nav] no visible route back to path; stopping
+ 102.7s [mission 3] attempt 3: failed (103 s)
+[referee] ===== mission 3 (step 3/6) Cliff crossing: FAIL in 104.2 s =====
+[referee]   check     did not cross the course entrance -> exit; pelvis (12.77, 10.68) outside the exit zone x 13.00..14.20, y 10.78..11.97  [FAIL]
+[referee]   reported  fail: Jump course stopped after 3 attempts
+[referee] mission 4 rooms to identify: cafeteria, classroom, medical (answer: result.data['rooms'] = {room: [x, y] world})
+[nav] path 5 pts: (12.8,11.1) -> (12.9,11.2) -> (13.1,11.2) -> (15.9,11.2) -> (17.4,10.5)
+[nav] no visible route back to path; stopping
+[referee] ===== mission 4 (step 4/6) Semantic delivery: FAIL in 0.5 s =====
+[referee]   rooms     truth  : north classroom | middle cafeteria | south medical
+[referee]             answer : no answer (self.result(rooms=[...]))
+[referee]             0/3 rooms right  [FAIL]
+[referee]   delivery  pelvis (12.77, 10.68) in no room; target classroom x 18.25..23.00, y 14.10..20.90  [FAIL]
+[referee]   reported  fail: Doorway y=10.5 unreachable
+[referee] ===== mission 5 (step 5/6) Pencil pick-and-place (Panda): FAIL in 14.6 s =====
+[referee]   check     pencil tip 0.557 > 0.02 m below the rim, outside the opening, released  [FAIL]
+[referee]   reported  done: 
+[nav] path 11 pts: (12.8,11.1) -> (12.9,11.2) -> (13.1,11.2) -> (13.2,11.2) -> (13.3,11.1) -> (13.5,11.0) -> (13.5,9.9) -> (13.5,9.7) -> (13.3,9.6) -> (12.9,9.2) -> (12.0,9.0)  [t+0.4s]
+[nav] no visible route back to path; stopping  [t+0.4s]
+[M6] no ball from (12.77, 10.68)  [t+18.1s]
+[nav] path 11 pts: (12.8,11.1) -> (12.9,11.2) -> (13.1,11.2) -> (13.2,11.2) -> (13.3,11.1) -> (13.5,11.0) -> (13.5,9.9) -> (13.5,9.7) -> (13.3,9.6) -> (12.1,8.0) -> (12.3,6.5)  [t+18.1s]
+[nav] no visible route back to path; stopping  [t+18.1s]
+[M6] no ball from (12.72, 10.65)  [t+35.9s]
+[M6] ball not found  [t+35.9s]
+[referee] ===== mission 6 (step 6/6) Soccer goal scoring: FAIL in 35.9 s =====
+[referee]   check     ball (9.32, 8.29) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [FAIL]
+[referee]   reported  fail: No goal confirmed by the camera
+[referee] instruction -> last verdict: 231.5 s (planning + missions + judging)
