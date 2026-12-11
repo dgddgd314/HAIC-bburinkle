@@ -1,0 +1,373 @@
+{
+  "run": {
+    "started_at": "2026-12-12T03:00:44+09:00",
+    "package": "repo",
+    "mode": "instruction (web page)",
+    "config": "/home1/irteam/gpu-share/teams/team5/m1-m4/web-31zTPOBz.yaml",
+    "scenario": "/home1/irteam/gpu-share/teams/team5/m1-m4/repo/docs/verification/m6_random_20261210/scenarios/case-09.yaml",
+    "referee": {
+      "goal_radius_m": 0.5,
+      "cone_box_m": 0.5,
+      "cone_box_offset_m": 0.75,
+      "m4_room": "classroom",
+      "m1_goal": null,
+      "m2_color": null
+    },
+    "plans": [
+      {
+        "instruction": "Do missions 1, 2, 3, 4, 5, 6 in this order. Mission 1 goal is (15.3626, 4.611). Mission 2 color is blue.",
+        "steps": [
+          "mission 1 {'goal': [15.3626, 4.611]}",
+          "mission 2 {'color': 'blue'}",
+          "mission 3",
+          "mission 4",
+          "mission 5",
+          "mission 6"
+        ],
+        "missions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "planned_at": "2026-12-12T03:00:47+09:00",
+        "seconds": 312.96
+      }
+    ]
+  },
+  "missions": [
+    {
+      "mission": 1,
+      "label": "Point-goal navigation",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 11.26,
+      "started_at": "2026-12-12T03:00:47+09:00",
+      "ended_at": "2026-12-12T03:00:58+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "0.08 m < 0.50 m from goal world (15.36, 4.61)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 1,
+        "pelvis": [
+          15.441,
+          4.6,
+          0.779
+        ],
+        "success": true,
+        "summary": "0.08 m < 0.50 m from goal world (15.36, 4.61)",
+        "goal": [
+          15.3626,
+          4.611
+        ],
+        "goal_world": [
+          15.3626,
+          4.611
+        ],
+        "distance_m": 0.079,
+        "threshold_m": 0.5
+      },
+      "data": {},
+      "plan": 0,
+      "step": 1,
+      "of": 6
+    },
+    {
+      "mission": 2,
+      "label": "Cone colour navigation",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 53.42,
+      "started_at": "2026-12-12T03:01:00+09:00",
+      "ended_at": "2026-12-12T03:01:53+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "blue cone box: |dx| 0.06 < 0.25, |dy| 0.08 < 0.25 m"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 2,
+        "pelvis": [
+          13.944,
+          23.974,
+          0.78
+        ],
+        "success": true,
+        "summary": "blue cone box: |dx| 0.06 < 0.25, |dy| 0.08 < 0.25 m",
+        "color": "blue",
+        "box_center": [
+          14.0,
+          24.05
+        ],
+        "box_m": 0.5,
+        "dx_m": -0.056,
+        "dy_m": -0.076
+      },
+      "data": {},
+      "plan": 0,
+      "step": 2,
+      "of": 6
+    },
+    {
+      "mission": 3,
+      "label": "Cliff crossing",
+      "verdict": "FAIL",
+      "success": false,
+      "seconds": 189.45,
+      "started_at": "2026-12-12T03:01:54+09:00",
+      "ended_at": "2026-12-12T03:05:04+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": false,
+          "summary": "did not cross the course entrance -> exit; pelvis (15.89, 10.87) outside the exit zone x 13.00..14.20, y 10.78..11.97"
+        }
+      ],
+      "reported": {
+        "status": "fail",
+        "detail": "Jump course stopped after 3 attempts"
+      },
+      "referee": {
+        "mission": 3,
+        "pelvis": [
+          15.886,
+          10.868,
+          0.781
+        ],
+        "success": false,
+        "summary": "did not cross the course entrance -> exit; pelvis (15.89, 10.87) outside the exit zone x 13.00..14.20, y 10.78..11.97",
+        "crossed": false,
+        "in_exit_zone": false,
+        "exit_zone": [
+          13.0,
+          14.2,
+          10.775,
+          11.975
+        ]
+      },
+      "data": {},
+      "plan": 0,
+      "step": 3,
+      "of": 6
+    },
+    {
+      "mission": 4,
+      "label": "Semantic delivery",
+      "verdict": "FAIL",
+      "success": false,
+      "seconds": 20.13,
+      "started_at": "2026-12-12T03:05:05+09:00",
+      "ended_at": "2026-12-12T03:05:25+09:00",
+      "checks": [
+        {
+          "name": "rooms",
+          "ok": false,
+          "summary": "0/3 rooms right"
+        },
+        {
+          "name": "delivery",
+          "ok": false,
+          "summary": "pelvis (15.89, 10.87) in no room; target classroom x 18.25..23.00, y 7.10..13.90"
+        }
+      ],
+      "reported": {
+        "status": "fail",
+        "detail": "Doorway y=10.5 unreachable"
+      },
+      "referee": {
+        "mission": 4,
+        "pelvis": [
+          15.886,
+          10.868,
+          0.781
+        ],
+        "success": false,
+        "summary": "pelvis (15.89, 10.87) in no room; target classroom x 18.25..23.00, y 7.10..13.90",
+        "room": "classroom",
+        "room_box": [
+          18.25,
+          23.0,
+          7.1,
+          13.9
+        ],
+        "pelvis_room": "no room",
+        "rooms": {
+          "medical": [
+            18.25,
+            23.0,
+            14.1,
+            20.9
+          ],
+          "classroom": [
+            18.25,
+            23.0,
+            7.1,
+            13.9
+          ],
+          "cafeteria": [
+            18.25,
+            23.0,
+            0.1,
+            6.9
+          ]
+        }
+      },
+      "data": {},
+      "plan": 0,
+      "step": 4,
+      "of": 6,
+      "rooms": {
+        "ok": false,
+        "correct": 0,
+        "total": 3,
+        "truth": "north medical | middle classroom | south cafeteria",
+        "answer": "no answer (self.result(rooms=[...]))",
+        "rows": [
+          {
+            "room": "medical",
+            "slot": "north",
+            "answer_xy": null,
+            "answer_in": null,
+            "ok": false
+          },
+          {
+            "room": "classroom",
+            "slot": "middle",
+            "answer_xy": null,
+            "answer_in": null,
+            "ok": false
+          },
+          {
+            "room": "cafeteria",
+            "slot": "south",
+            "answer_xy": null,
+            "answer_in": null,
+            "ok": false
+          }
+        ],
+        "given": {}
+      }
+    },
+    {
+      "mission": 5,
+      "label": "Pencil pick-and-place (Panda)",
+      "verdict": "FAIL",
+      "success": false,
+      "seconds": 10.3,
+      "started_at": "2026-12-12T03:05:27+09:00",
+      "ended_at": "2026-12-12T03:05:37+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": false,
+          "summary": "pencil tip 0.136 > 0.02 m below the rim, outside the opening, released"
+        }
+      ],
+      "reported": {
+        "status": "error",
+        "detail": "TimeoutError: M5 Panda sensor timeout"
+      },
+      "referee": {
+        "mission": 5,
+        "pelvis": [
+          15.886,
+          10.868,
+          0.781
+        ],
+        "success": false,
+        "summary": "pencil tip 0.136 > 0.02 m below the rim, outside the opening, released",
+        "tilt_deg": 90.0,
+        "tip_depth_m": 0.1356,
+        "in_opening": false,
+        "held": false
+      },
+      "data": {},
+      "plan": 0,
+      "step": 5,
+      "of": 6
+    },
+    {
+      "mission": 6,
+      "label": "Soccer goal scoring",
+      "verdict": "FAIL",
+      "success": false,
+      "seconds": 20.17,
+      "started_at": "2026-12-12T03:05:38+09:00",
+      "ended_at": "2026-12-12T03:05:58+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": false,
+          "summary": "ball (8.10, 7.68) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)"
+        }
+      ],
+      "reported": {
+        "status": "fail",
+        "detail": "Could not reach the corridor"
+      },
+      "referee": {
+        "mission": 6,
+        "pelvis": [
+          15.886,
+          10.868,
+          0.781
+        ],
+        "success": false,
+        "summary": "ball (8.10, 7.68) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)",
+        "ball": [
+          8.098,
+          7.684,
+          0.11
+        ],
+        "goal_box": [
+          6.82,
+          11.68,
+          0.66,
+          1.96,
+          1.93
+        ]
+      },
+      "data": {},
+      "plan": 0,
+      "step": 6,
+      "of": 6
+    }
+  ],
+  "total": {
+    "missions": 6,
+    "passed": 2,
+    "failed": 4,
+    "not_judged": 0,
+    "mission_seconds": 304.73,
+    "respawns": 2,
+    "penalty_seconds": 60.0,
+    "total_seconds": 364.73,
+    "run_seconds": 316.14,
+    "by_mission": [
+      "1 PASS 11.3s",
+      "2 PASS 53.4s",
+      "3 FAIL 189.4s",
+      "4 FAIL 20.1s",
+      "5 FAIL 10.3s",
+      "6 FAIL 20.2s"
+    ],
+    "complete": false,
+    "updated_at": "2026-12-12T03:06:00+09:00"
+  }
+}
