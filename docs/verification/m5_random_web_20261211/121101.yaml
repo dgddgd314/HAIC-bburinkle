@@ -1,0 +1,31 @@
+ball_xy:
+- 9.25
+- 8.15
+cone_order:
+- blue
+- green
+- orange
+gap_order:
+- 0.35
+- 0.5
+- 0.65
+- 0.75
+- 0.85
+m1_goal:
+- 15.5
+- 18.0
+- 90.0
+m2_color: green
+panda_task:
+  cup_xy:
+  - 21.45690240611663
+  - 19.631820676954984
+  cup_yaw_deg: -8.849719113367145
+  pencil_xy:
+  - 20.96320366007273
+  - 19.655776970497094
+  pencil_yaw_deg: -23.988288632979355
+room_order:
+- classroom
+- medical
+- cafeteria

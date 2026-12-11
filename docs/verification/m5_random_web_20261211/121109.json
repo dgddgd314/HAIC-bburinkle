@@ -1,0 +1,76 @@
+{
+  "run": {
+    "started_at": "2026-12-11T22:24:05+09:00",
+    "package": "repo",
+    "mode": "auto",
+    "config": "/home/irteam/gpu-share/teams/team5/m5/random-web-oiaodR/config.yaml",
+    "scenario": "/home1/irteam/gpu-share/teams/team5/m5/random-web-oiaodR/121109.yaml",
+    "referee": {
+      "goal_radius_m": 0.5,
+      "cone_box_m": 0.5,
+      "cone_box_offset_m": 0.75,
+      "m4_room": "classroom",
+      "m1_goal": [
+        15.5,
+        18.0,
+        90.0
+      ],
+      "m2_color": "green"
+    },
+    "plans": [],
+    "ended_at": "2026-12-11T22:24:21+09:00"
+  },
+  "missions": [
+    {
+      "mission": 5,
+      "label": "Pencil pick-and-place (Panda)",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 13.17,
+      "started_at": "2026-12-11T22:24:05+09:00",
+      "ended_at": "2026-12-11T22:24:18+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "pencil tip 0.146 > 0.02 m below the rim, inside the opening, released"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 5,
+        "pelvis": [
+          16.003,
+          11.0,
+          0.78
+        ],
+        "success": true,
+        "summary": "pencil tip 0.146 > 0.02 m below the rim, inside the opening, released",
+        "tilt_deg": 17.51,
+        "tip_depth_m": 0.1456,
+        "in_opening": true,
+        "held": false
+      },
+      "data": {}
+    }
+  ],
+  "total": {
+    "missions": 1,
+    "passed": 1,
+    "failed": 0,
+    "not_judged": 0,
+    "mission_seconds": 13.17,
+    "respawns": 0,
+    "penalty_seconds": 0.0,
+    "total_seconds": 13.17,
+    "run_seconds": 15.28,
+    "by_mission": [
+      "5 PASS 13.2s"
+    ],
+    "complete": true,
+    "updated_at": "2026-12-11T22:24:21+09:00"
+  }
+}
