@@ -2,6 +2,8 @@
 
 ## main에 통합한 변경
 
+- [case-09 야간 공개 웹 반복 검증](verification/case09_night_20261212/README.md)에 M2·M6 성공/실패 비교와 시간별 검토 기록을 모은다.
+
 - [수정 후 case-09 공개 웹 M1~M6 연속 판정](verification/case09_public_20261212/README.md)은 4/6 PASS, 리스폰 0회였다. M3·M4·M5는 연속 통과했고 M2와 M6에서 실패했다.
 
 - [12월 12일 case-09 M5 서버 ON/OFF 비교와 M3 리스폰 진단](verification/m3_m5_ab_20261212/README.md)에 반복 주행의 공식 판정, 낙상 로그와 위치추정 수정 검증을 기록했다.
