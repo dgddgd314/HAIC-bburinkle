@@ -1,2 +1,4 @@
 # Mission Python dependencies, one per line. Apply with setup/install_conda_env.sh.
 lark
+msgpack>=1.0.5
+websockets>=14,<16

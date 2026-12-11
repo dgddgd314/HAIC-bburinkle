@@ -117,3 +117,16 @@ LLM+검증 100/100 (2회 동일, 문장당 약 0.8 s), 규칙만 71/100. 튜닝�
 
 팀원이 시뮬레이터 소스의 고정 건축 구조(벽·문·바닥)로 생성. 가구·방 배치·콘 색·공 위치 등
 시나리오마다 바뀌는 요소는 넣지 않음. 자세한 내용은 `structural_mapping/` 안 스크립트와 생성 당시 README 참고.
+
+## M5 연필 꽂기
+
+팀 GPU의 학습용 OpenPI 환경에서 정책 서버를 시작한다.
+
+```bash
+cd ~/m5/HAIC-bburinkle/src/openpi
+XLA_PYTHON_CLIENT_PREALLOCATE=false .venv/bin/python ~/m1-m4/repo/server/mission_5/serve.py checkpoints/pi05_haic_m5_lora/scripted_v1/19999
+```
+
+평가 PC에서는 `ssh -N -L 127.0.0.1:18055:127.0.0.1:18055 gpu-team5`로 연결하고 `curl http://127.0.0.1:18055/healthz`로 준비 상태를 확인한다. 평가 PC에서 사용하는 주소는 `M5_POLICY_URL`로 바꿀 수 있다. 클라이언트는 함께 제출하는 OpenPI 직렬화 모듈을 사용한다. 공식 단독 실행은 `src/`에서 `python main.py --missions 5 --no-wait --no-step`이다.
+
+미션은 책상·손목 카메라와 Panda 관절 센서로 정책 입력을 만들고, 받침 좌표계 행동을 월드 좌표계로 회전해 공개 ROS 토픽에 전송한다. 정책이 그리퍼를 닫았다 다시 열면 손가락 센서로 열림을 확인하고, 그리퍼를 연 채 위로 물러난 뒤 심판에게 판정을 넘긴다.

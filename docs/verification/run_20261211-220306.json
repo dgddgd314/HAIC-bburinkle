@@ -1,0 +1,76 @@
+{
+  "run": {
+    "started_at": "2026-12-11T22:03:06+09:00",
+    "package": "repo",
+    "mode": "auto",
+    "config": "/home/irteam/gpu-share/teams/team5/m5/integration-0V5g2F/m5.yaml",
+    "scenario": "/home1/irteam/gpu-share/teams/team5/m5/integration-0V5g2F/repo/src/scenarios/default.yaml",
+    "referee": {
+      "goal_radius_m": 0.5,
+      "cone_box_m": 0.5,
+      "cone_box_offset_m": 0.75,
+      "m4_room": "classroom",
+      "m1_goal": [
+        15.5,
+        18.0,
+        90.0
+      ],
+      "m2_color": "green"
+    },
+    "plans": [],
+    "ended_at": "2026-12-11T22:03:44+09:00"
+  },
+  "missions": [
+    {
+      "mission": 5,
+      "label": "Pencil pick-and-place (Panda)",
+      "verdict": "FAIL",
+      "success": false,
+      "seconds": 35.54,
+      "started_at": "2026-12-11T22:03:06+09:00",
+      "ended_at": "2026-12-11T22:03:42+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": false,
+          "summary": "pencil tip 0.146 > 0.02 m below the rim, inside the opening, still held by the gripper"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 5,
+        "pelvis": [
+          16.003,
+          11.0,
+          0.78
+        ],
+        "success": false,
+        "summary": "pencil tip 0.146 > 0.02 m below the rim, inside the opening, still held by the gripper",
+        "tilt_deg": 6.01,
+        "tip_depth_m": 0.1462,
+        "in_opening": true,
+        "held": true
+      },
+      "data": {}
+    }
+  ],
+  "total": {
+    "missions": 1,
+    "passed": 0,
+    "failed": 1,
+    "not_judged": 0,
+    "mission_seconds": 35.54,
+    "respawns": 0,
+    "penalty_seconds": 0.0,
+    "total_seconds": 35.54,
+    "run_seconds": 37.68,
+    "by_mission": [
+      "5 FAIL 35.5s"
+    ],
+    "complete": true,
+    "updated_at": "2026-12-11T22:03:44+09:00"
+  }
+}

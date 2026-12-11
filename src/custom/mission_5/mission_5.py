@@ -1,26 +1,103 @@
 #!/usr/bin/env python3
+"""Run the team's M5 policy using the published Panda sensors."""
 
-from __future__ import annotations
-
+import os
 import sys
+import time
 from pathlib import Path
 
-SRC_ROOT = Path(__file__).resolve().parents[2]
-if str(SRC_ROOT) not in sys.path:
-    sys.path.insert(0, str(SRC_ROOT))
+import numpy as np
 
-from mission_api import Mission, MissionResult, run_standalone  # noqa: E402
+SRC_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(SRC_ROOT))
+from mission_api import Mission, MissionResult, run_standalone
+
+PROMPT = "Pick up the wooden pencil and place it inside the gray square pencil holder."
 
 
 class Mission5(Mission):
     MISSION = 5
 
-    def __init__(self) -> None:
-        super().__init__()
-
     def run(self) -> MissionResult:
+        """Replan from two camera frames and encoder-based forward kinematics."""
+        import mujoco
+        from rclpy.qos import qos_profile_sensor_data
+        from scipy.spatial.transform import Rotation
+        from sensor_msgs.msg import Image, JointState
+        from std_msgs.msg import Float64MultiArray
+        from websockets.sync.client import connect
+
+        from custom.mission_5 import msgpack_numpy
+
         self.begin_mission(5)
-        # TODO: Implement pencil pick-and-place.
+        xml = SRC_ROOT / "environment/robots/description/franka_description/libero_panda/panda.xml"
+        model = mujoco.MjModel.from_xml_path(str(xml))
+        data = mujoco.MjData(model)
+        latest = {}
+
+        def store(key, msg):
+            """Keep the newest sample and its receipt time."""
+            latest[key] = (time.monotonic(), msg)
+
+        for key, topic, kind in (
+            ("image", "/panda/agentview/image_raw", Image),
+            ("wrist_image", "/panda/wrist_camera/image_raw", Image),
+            ("joint", "/panda/joint_states", JointState),
+        ):
+            self.create_subscription(kind, topic, lambda msg, k=key: store(k, msg), qos_profile_sensor_data)
+        command = self.create_publisher(Float64MultiArray, "/panda/eef_delta_command", 1)
+        uri = os.environ.get("M5_POLICY_URL", "ws://127.0.0.1:18055")
+        with connect(uri, compression=None, open_timeout=10) as ws:
+            ws.recv(timeout=10)  # OpenPI sends metadata before the first observation.
+            closed = False
+            release_steps = 0
+            for _ in range(60):
+                deadline = time.monotonic() + 10
+                while len(latest) < 3 or min(v[0] for v in latest.values()) < time.monotonic() - 2:
+                    if time.monotonic() > deadline:
+                        raise TimeoutError("M5 Panda sensor timeout")
+                    time.sleep(0.05)
+                joint = latest["joint"][1]
+                positions = dict(zip(joint.name, joint.position))
+                for idx in range(model.njnt):
+                    data.qpos[model.jnt_qposadr[idx]] = positions[model.joint(idx).name]
+                mujoco.mj_kinematics(model, data)
+                site = data.site("gripper0_grip_site")
+                base = data.body("robot0_base")
+                axes = base.xmat.reshape(3, 3).T
+                pose = Rotation.from_matrix(axes @ site.xmat.reshape(3, 3)).as_rotvec()
+                state = [*(axes @ (site.xpos - base.xpos)), *pose,
+                         positions["gripper0_finger_joint1"], positions["gripper0_finger_joint2"]]
+                obs = {"observation/state": np.asarray(state, dtype=np.float32), "prompt": PROMPT}
+                for key in ("image", "wrist_image"):
+                    msg = latest[key][1]
+                    if msg.encoding != "rgb8":
+                        raise ValueError(f"Unexpected Panda image encoding {msg.encoding}")
+                    rows = np.frombuffer(msg.data, dtype=np.uint8).reshape(msg.height, msg.step)
+                    obs["observation/" + key] = rows[:, :msg.width * 3].reshape(msg.height, msg.width, 3)
+                ws.send(msgpack_numpy.packb(obs))
+                reply = ws.recv(timeout=90)
+                if isinstance(reply, str):
+                    raise RuntimeError(reply)
+                actions = np.asarray(msgpack_numpy.unpackb(reply)["actions"])
+                if actions.shape != (10, 7) or not np.isfinite(actions).all():
+                    raise ValueError("Invalid M5 policy response")
+                for dx, dy, dz, rx, ry, rz, grip in np.clip(actions[:5], -1, 1):
+                    command.publish(Float64MultiArray(data=[dy, -dx, dz, ry, -rx, rz, grip]))
+                    time.sleep(0.1)
+                    if closed and grip < 0:
+                        release_steps += 1
+                        fingers = latest["joint"][1]
+                        opening = dict(zip(fingers.name, fingers.position))
+                        if release_steps >= 10 and opening["gripper0_finger_joint1"] > 0.03:
+                            # Clear the holder after the learned release, keeping both fingers open.
+                            for _ in range(8):
+                                command.publish(Float64MultiArray(data=[0., 0., 0.4, 0., 0., 0., -1.]))
+                                time.sleep(0.15)
+                            return self.result()
+                    else:
+                        release_steps = 0
+                    closed |= grip >= 0
         return self.result()
 
 
