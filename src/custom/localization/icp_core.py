@@ -171,14 +171,20 @@ class Localizer:
         within tilt_err_deg of the prior (IMU / last estimate). If that fails the search
         is retried wide (20 deg). height_range (G1 pelvis height) rejects desk/bed tops
         and the -1.5 m cliff pits; points under a candidate plane are penalised."""
+        # A respawn can settle with the pelvis below standing height. Use the
+        # measured gravity direction to distinguish that floor from furniture.
+        leaning = ref is not None and (abs(ref[0]) > 0.5 or abs(ref[1]) > 0.6)
+        if leaning:
+            prior = Pose(prior.x, prior.y, prior.yaw, prior.z, *ref)
+            height_range = (min(height_range[0], 0.45), height_range[1])
         for err in dict.fromkeys((tilt_err_deg, 20.0)):
-            got = self._level_once(pts, prior, err, iters, seed, height_range)
+            got = self._level_once(pts, prior, err, iters, seed, height_range, leaning)
             if got is not None:
                 # ref = (roll, pitch) from the IMU gravity direction. A wide search far from the
                 # prior can lock onto a wrong plane (12/7: 21 deg pitch on the strip after gap 3
                 # -- the tracked tilt then stuck there and ICP never re-localized): accept a wide
                 # result only when it agrees with the IMU, else keep the prior tilt.
-                if ref is not None and err > 10.0 and max(
+                if ref is not None and (leaning or err > 10.0) and max(
                         abs(wrap(got.roll - ref[0])), abs(wrap(got.pitch - ref[1]))) > np.radians(ref_tol_deg):
                     continue
                 return got, True
@@ -187,7 +193,8 @@ class Localizer:
             return Pose(prior.x, prior.y, prior.yaw, prior.z, float(ref[0]), float(ref[1])), False
         return prior, False
 
-    def _level_once(self, pts, prior, max_tilt_err_deg, iters, seed, height_range):
+    def _level_once(self, pts, prior, max_tilt_err_deg, iters, seed, height_range, leaning):
+        """Fit a floor plane within the pose and height limits for this scan."""
         up = rot_rpy(prior.roll, prior.pitch, 0.0).T @ np.array([0.0, 0.0, 1.0])
         r = np.linalg.norm(pts, axis=1)
         h = pts @ up                                       # height relative to pelvis (approx.)
@@ -232,7 +239,7 @@ class Localizer:
         roll = float(np.arctan2(n[1], n[2]))
         pitch = float(np.arcsin(np.clip(-n[0], -1, 1)))
         height = float(-(c @ n))
-        if abs(roll) > 0.5 or abs(pitch) > 0.6 or not height_range[0] < height < height_range[1]:
+        if not height_range[0] < height < height_range[1] or (not leaning and (abs(roll) > 0.5 or abs(pitch) > 0.6)):
             return None
         return Pose(prior.x, prior.y, prior.yaw, height, roll, pitch)
 
@@ -321,7 +328,7 @@ class Localizer:
 
         Cheap scoring of every (x, y, yaw) candidate on a sparse cloud, then full ICP
         from the best top_k candidates."""
-        lev, _ = self.level(pts_pelvis, guess, tilt_err_deg=20.0, ref=ref)
+        lev, leveled = self.level(pts_pelvis, guess, tilt_err_deg=20.0, ref=ref)
         q = self.prepare(pts_pelvis, lev)
         if len(q) < self.min_points:
             return MatchResult(lev, False, 0.0, 1.0, len(q), False)
@@ -348,4 +355,4 @@ class Localizer:
                 best = (conv, ratio, -rmse, xi, yi, yawi)
         conv, ratio, nrmse, x, y, yaw = best
         ok = conv and ratio >= self.min_inlier_ratio and -nrmse <= self.max_rmse
-        return MatchResult(Pose(x, y, yaw, lev.z, lev.roll, lev.pitch), ok, ratio, -nrmse, len(q), True)
+        return MatchResult(Pose(x, y, yaw, lev.z, lev.roll, lev.pitch), ok, ratio, -nrmse, len(q), leveled)
