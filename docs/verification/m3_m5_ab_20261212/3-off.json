@@ -1,0 +1,162 @@
+{
+  "run": {
+    "started_at": "2026-12-12T00:57:01+09:00",
+    "package": "repo",
+    "mode": "auto",
+    "config": "/home/irteam/gpu-share/teams/team5/m5/m3-ab-qRekVZ/config.yaml",
+    "scenario": "/home1/irteam/gpu-share/teams/team5/m5/m3-ab-qRekVZ/repo/docs/verification/m6_random_20261210/scenarios/case-09.yaml",
+    "referee": {
+      "goal_radius_m": 0.5,
+      "cone_box_m": 0.5,
+      "cone_box_offset_m": 0.75,
+      "m4_room": "classroom",
+      "m1_goal": [
+        15.3626,
+        4.611,
+        90.0
+      ],
+      "m2_color": "blue"
+    },
+    "plans": [],
+    "ended_at": "2026-12-12T00:59:12+09:00"
+  },
+  "missions": [
+    {
+      "mission": 1,
+      "label": "Point-goal navigation",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 14.47,
+      "started_at": "2026-12-12T00:57:01+09:00",
+      "ended_at": "2026-12-12T00:57:15+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "0.07 m < 0.50 m from goal world (15.36, 4.61)"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 1,
+        "pelvis": [
+          15.381,
+          4.679,
+          0.778
+        ],
+        "success": true,
+        "summary": "0.07 m < 0.50 m from goal world (15.36, 4.61)",
+        "goal": [
+          15.3626,
+          4.611
+        ],
+        "goal_world": [
+          15.3626,
+          4.611
+        ],
+        "distance_m": 0.07,
+        "threshold_m": 0.5
+      },
+      "data": {}
+    },
+    {
+      "mission": 2,
+      "label": "Cone colour navigation",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 48.96,
+      "started_at": "2026-12-12T00:57:17+09:00",
+      "ended_at": "2026-12-12T00:58:06+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "blue cone box: |dx| 0.01 < 0.25, |dy| 0.04 < 0.25 m"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 2,
+        "pelvis": [
+          14.011,
+          24.095,
+          0.778
+        ],
+        "success": true,
+        "summary": "blue cone box: |dx| 0.01 < 0.25, |dy| 0.04 < 0.25 m",
+        "color": "blue",
+        "box_center": [
+          14.0,
+          24.05
+        ],
+        "box_m": 0.5,
+        "dx_m": 0.011,
+        "dy_m": 0.045
+      },
+      "data": {}
+    },
+    {
+      "mission": 3,
+      "label": "Cliff crossing",
+      "verdict": "PASS",
+      "success": true,
+      "seconds": 62.35,
+      "started_at": "2026-12-12T00:58:07+09:00",
+      "ended_at": "2026-12-12T00:59:09+09:00",
+      "checks": [
+        {
+          "name": "check",
+          "ok": true,
+          "summary": "crossed entrance -> exit; pelvis (13.61, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97"
+        }
+      ],
+      "reported": {
+        "status": "done",
+        "detail": ""
+      },
+      "referee": {
+        "mission": 3,
+        "pelvis": [
+          13.611,
+          11.418,
+          0.779
+        ],
+        "success": true,
+        "summary": "crossed entrance -> exit; pelvis (13.61, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97",
+        "crossed": true,
+        "in_exit_zone": true,
+        "exit_zone": [
+          13.0,
+          14.2,
+          10.775,
+          11.975
+        ]
+      },
+      "data": {}
+    }
+  ],
+  "total": {
+    "missions": 3,
+    "passed": 3,
+    "failed": 0,
+    "not_judged": 0,
+    "mission_seconds": 125.78,
+    "respawns": 0,
+    "penalty_seconds": 0.0,
+    "total_seconds": 125.78,
+    "run_seconds": 130.68,
+    "by_mission": [
+      "1 PASS 14.5s",
+      "2 PASS 49.0s",
+      "3 PASS 62.4s"
+    ],
+    "complete": true,
+    "updated_at": "2026-12-12T00:59:12+09:00"
+  }
+}
