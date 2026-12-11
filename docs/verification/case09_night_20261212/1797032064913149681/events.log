@@ -1,0 +1,68 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/repo/src/results/run_20261212-083423.json
+[nav] path 2 pts: (16.1,11.0) -> (15.4,4.6)
+[nav] stop 0: (15.34, 4.44), 0.17 m from (15.36, 4.61)
+[nav] stop 1: (15.37, 4.66), 0.05 m from (15.36, 4.61)
+[referee] ===== mission 1 (step 1/6) Point-goal navigation: PASS in 11.8 s =====
+[referee]   check     0.06 m < 0.50 m from goal world (15.36, 4.61)  [PASS]
+[referee]   reported  done: 
+[mission 2] target cone: blue
+[nav] path 2 pts: (15.4,4.7) -> (15.5,20.1)
+[nav]   at (15.39, 6.55, 91 deg)
+[nav] heading error 0.5 deg; body command vx=0.60 vy=0.00 wz=0.01
+[nav]   at (15.39, 9.24, 91 deg)
+[nav] heading error -1.4 deg; body command vx=0.60 vy=0.00 wz=-0.04
+[nav]   at (15.44, 12.14, 91 deg)
+[nav] heading error 0.2 deg; body command vx=0.60 vy=0.00 wz=0.01
+[nav]   at (15.45, 14.89, 91 deg)
+[nav] heading error -0.9 deg; body command vx=0.60 vy=0.00 wz=-0.02
+[nav]   at (15.49, 17.81, 89 deg)
+[nav] heading error 1.5 deg; body command vx=0.60 vy=0.00 wz=0.04
+[cones] 5 frames, votes left: g0 b492 o0, middle: g740 b0 o0, right: g0 b0 o1134 -> {'left': 'blue', 'middle': 'green', 'right': 'orange'}
+[mission 2] blue cone is left -> go to (14.00, 24.05)
+[nav] path 3 pts: (15.6,20.4) -> (15.1,22.4) -> (14.0,23.4)
+[nav] stop 0: (13.79, 23.55), 0.54 m from (14.00, 24.05)
+[nav] stop 1: (13.96, 24.09), 0.05 m from (14.00, 24.05)
+[mission 2] settled 0.05 m from target after 61 s
+[referee] ===== mission 2 (step 2/6) Cone colour navigation: PASS in 61.5 s =====
+[referee]   check     blue cone box: |dx| 0.04 < 0.25, |dy| 0.03 < 0.25 m  [PASS]
+[referee]   reported  done: 
+   0.3s [mission 3] leaving cone box from (13.959342677729358, 24.083356999137358) towards (13.959342677729358, 23.650000000000002)
+   2.9s [nav] path 3 pts: (14.0,23.6) -> (15.5,21.8) -> (15.5,20.2)
+  12.5s [nav] path 2 pts: (15.5,20.4) -> (14.6,20.1)
+  23.3s [mission 3] inside
+  26.7s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 51, next 86, 3357 pts, 5 clouds, 2 dropped, 4 latest-tf) floor/pit N->S: -----------##-------------###--------------######-------------.......-------------.....------------
+  32.0s [mission 3] adjust (12.22, 20.26, -87.0 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+  33.2s [mission 3] adjust (12.23, 20.21, -87.1 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+  34.4s [mission 3] adjust (12.23, 20.18, -86.6 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+  35.6s [mission 3] adjust (12.23, 20.17, -86.3 deg), pulse (0.30, -0.02, 0.00) for 0.34s
+  36.8s [mission 3] adjust (12.22, 20.16, -85.9 deg), pulse (0.30, -0.02, 0.00) for 0.33s
+  37.9s [mission 3] gap 1 (0.35 m): at (12.22, 20.14, -86 deg), 0.54 m before edge -> jump 1.74 m
+[INFO] [1797032186.846501873] [mujoco_sim]: G1 respawned from fell over: point 3 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared
+  44.9s [mission 3] gap 1: respawned, max tilt 140 deg[icp_localizer-2] [INFO] [1797032186.863541877] [icp_localizer]: re-seed from /g1/respawned: (16.00, 11.00, 0 deg)
+  44.9s [mission 3] attempt 1: respawned (45 s)
+  66.0s [nav] localization interrupted or timed out
+ 107.2s [nav] localization interrupted or timed out
+ 107.2s [mission 3] attempt 2: failed (107 s)
+ 118.2s [nav] localization interrupted or timed out
+ 138.2s [nav] localization interrupted or timed out
+ 138.2s [mission 3] attempt 3: failed (138 s)
+ 149.3s [nav] localization interrupted or timed out
+[referee] ===== mission 3 (step 3/6) Cliff crossing: FAIL in 149.7 s =====
+[referee]   check     did not cross the course entrance -> exit; pelvis (16.13, 10.94) outside the exit zone x 13.00..14.20, y 10.78..11.97  [FAIL]
+[referee]   reported  fail: Jump course stopped after 3 attempts
+[referee] mission 4 rooms to identify: cafeteria, classroom, medical (answer: result.data['rooms'] = {room: [x, y] world})
+[nav] localization interrupted or timed out
+[referee] ===== mission 4 (step 4/6) Semantic delivery: FAIL in 20.2 s =====
+[referee]   rooms     truth  : north classroom | middle medical | south cafeteria
+[referee]             answer : no answer (self.result(rooms=[...]))
+[referee]             0/3 rooms right  [FAIL]
+[referee]   delivery  pelvis (16.13, 10.94) in no room; target classroom x 18.25..23.00, y 14.10..20.90  [FAIL]
+[referee]   reported  fail: Doorway y=10.5 unreachable
+[referee] ===== mission 5 (step 5/6) Pencil pick-and-place (Panda): PASS in 17.3 s =====
+[referee]   check     pencil tip 0.146 > 0.02 m below the rim, inside the opening, released  [PASS]
+[referee]   reported  done: 
+[nav] localization interrupted or timed out  [t+20.1s]
+[referee] ===== mission 6 (step 6/6) Soccer goal scoring: FAIL in 20.2 s =====
+[referee]   check     ball (8.42, 5.96) outside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [FAIL]
+[referee]   reported  fail: Could not reach the corridor
+[referee] instruction -> last verdict: 289.1 s (planning + missions + judging)
