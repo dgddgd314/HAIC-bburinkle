@@ -1,0 +1,89 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/repo/src/results/run_20261212-082840.json
+[nav] path 2 pts: (16.1,11.0) -> (15.4,4.6)
+[nav] stop 0: (15.25, 4.36), 0.28 m from (15.36, 4.61)
+[nav] stop 1: (15.34, 4.60), 0.03 m from (15.36, 4.61)
+[referee] ===== mission 1 (step 1/6) Point-goal navigation: PASS in 11.5 s =====
+[referee]   check     0.02 m < 0.50 m from goal world (15.36, 4.61)  [PASS]
+[referee]   reported  done: 
+[mission 2] target cone: blue
+[nav] path 2 pts: (15.4,4.6) -> (15.5,20.1)
+[nav]   at (15.34, 4.82, 84 deg)
+[nav] heading error 4.1 deg; body command vx=0.60 vy=0.00 wz=0.11
+[nav]   at (15.38, 7.34, 88 deg)
+[nav] heading error 1.9 deg; body command vx=0.60 vy=0.00 wz=0.05
+[nav]   at (15.40, 9.85, 90 deg)
+[nav] heading error -0.9 deg; body command vx=0.60 vy=0.00 wz=-0.02
+[nav]   at (15.43, 12.60, 90 deg)
+[nav] heading error 0.2 deg; body command vx=0.60 vy=0.00 wz=0.01
+[nav]   at (15.45, 15.53, 90 deg)
+[nav] heading error -0.7 deg; body command vx=0.60 vy=0.00 wz=-0.02
+[nav]   at (15.48, 18.39, 89 deg)
+[nav] heading error 0.2 deg; body command vx=0.60 vy=0.00 wz=0.01
+[cones] 5 frames, votes left: g0 b0 o0, middle: g0 b0 o0, right: g0 b0 o0 -> {}
+[mission 2] not sure from the door, looking from inside
+[nav] path 2 pts: (15.6,20.2) -> (15.5,22.3)
+[cones] 5 frames, votes left: g0 b981 o0, middle: g35514 b0 o0, right: g0 b0 o0 -> {'left': 'blue', 'middle': 'green'}
+[mission 2] blue cone is left -> go to (14.00, 24.05)
+[nav] path 2 pts: (15.5,22.5) -> (14.0,23.4)
+[nav] stop 0: (13.74, 23.53), 0.58 m from (14.00, 24.05)
+[nav] stop 1: (13.92, 23.94), 0.13 m from (14.00, 24.05)
+[nav] stop 2: (14.04, 24.14), 0.10 m from (14.00, 24.05)
+[nav] stop 3: (13.92, 23.87), 0.19 m from (14.00, 24.05)
+[nav] stop 4: (14.04, 24.15), 0.11 m from (14.00, 24.05)
+[nav] stop 5: (13.96, 23.91), 0.14 m from (14.00, 24.05)
+[mission 2] settled 0.14 m from target after 58 s
+[referee] ===== mission 2 (step 2/6) Cone colour navigation: PASS in 58.1 s =====
+[referee]   check     blue cone box: |dx| 0.04 < 0.25, |dy| 0.13 < 0.25 m  [PASS]
+[referee]   reported  done: 
+   0.6s [mission 3] leaving cone box from (13.95801673289785, 23.915086018719485) towards (13.95801673289785, 23.650000000000002)
+   2.5s [nav] path 3 pts: (14.0,23.6) -> (15.5,21.8) -> (15.5,20.2)
+  13.3s [nav] path 2 pts: (15.6,20.4) -> (14.6,20.1)
+  23.8s [mission 3] inside
+  27.2s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 53, next 89, 5060 pts, 5 clouds, 1 dropped, 5 latest-tf) floor/pit N->S: -----------###------------####-------------######-------------.......-------------.....------------
+  32.2s [mission 3] adjust (12.23, 20.27, -87.4 deg), pulse (0.30, -0.01, 0.00) for 0.35s
+  33.4s [mission 3] adjust (12.24, 20.22, -87.5 deg), pulse (0.30, -0.01, 0.00) for 0.35s
+  34.6s [mission 3] adjust (12.23, 20.18, -88.0 deg), pulse (0.30, -0.01, 0.00) for 0.35s
+  35.7s [mission 3] adjust (12.23, 20.15, -88.3 deg), pulse (0.30, -0.01, 0.00) for 0.31s
+  36.9s [mission 3] gap 1 (0.35 m): at (12.22, 20.14, -88 deg), 0.54 m before edge -> jump 1.74 m
+[INFO] [1797031840.486746324] [mujoco_sim]: G1 respawned from fell over: point 3 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared
+  43.8s [mission 3] gap 1: respawned, max tilt 126 deg
+  43.8s [mission 3] attempt 1: respawned (44 s)
+  56.7s [nav] path 2 pts: (16.1,11.0) -> (14.6,20.1)
+  86.5s [mission 3] inside
+  91.8s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 53, next 118, 7701 pts, 10 clouds, 2 dropped, 10 latest-tf) floor/pit N->S: -----------###------------####-------------######-------------.......-------------.....------------
+  97.5s [mission 3] adjust (12.18, 20.35, -86.5 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+  98.7s [mission 3] adjust (12.19, 20.29, -86.0 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+  99.9s [mission 3] adjust (12.18, 20.27, -85.9 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+ 101.0s [mission 3] adjust (12.16, 20.28, -85.3 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+ 102.2s [mission 3] adjust (12.16, 20.22, -86.7 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+ 103.4s [mission 3] adjust (12.16, 20.20, -86.4 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+ 104.6s [mission 3] adjust (12.16, 20.18, -86.8 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+ 105.7s [mission 3] adjust (12.14, 20.17, -86.3 deg), pulse (0.02, 0.30, 0.00) for 0.20s
+ 106.8s [mission 3] adjust (12.16, 20.20, -86.5 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+ 107.9s [mission 3] adjust (12.14, 20.16, -85.3 deg), pulse (0.02, 0.30, 0.00) for 0.19s
+ 108.9s [mission 3] adjust (12.18, 20.19, -85.4 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+ 110.5s [mission 3] adjust (12.15, 20.05, -84.7 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+ 111.5s [mission 3] adjust (12.14, 20.08, -90.3 deg), pulse (-0.00, 0.30, 0.00) for 0.21s
+ 112.6s [mission 3] adjust (12.14, 20.08, -90.2 deg), pulse (-0.00, 0.30, 0.00) for 0.21s[WARN] [1797031909.316388664] [mujoco_sim]: cmd_vel timed out; commanding a stop
+ 113.8s [mission 3] gap 1 (0.35 m): at (12.27, 20.13, -87 deg), 0.53 m before edge -> jump 1.73 m
+[INFO] [1797031917.831761006] [mujoco_sim]: G1 respawned from fell over: point 3 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared
+ 121.1s [mission 3] gap 1: respawned, max tilt 99 deg[icp_localizer-2] [INFO] [1797031917.833927759] [icp_localizer]: re-seed from /g1/respawned: (16.00, 11.00, 0 deg)
+ 121.1s [mission 3] attempt 2: respawned (121 s)
+ 132.7s [nav] path 2 pts: (16.1,11.0) -> (14.6,20.1)
+ 160.1s [mission 3] inside
+ 163.8s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 96, next 169, 9408 pts, 12 clouds, 5 dropped, 15 latest-tf) floor/pit N->S: -----------###------------####-------------######-------------.......-------------.....------------
+[INFO] [1797031967.869778664] [mujoco_sim]: G1 respawned from fell over: point 3 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared
+[referee] ===== mission 3 (step 3/6) Cliff crossing: FAIL in 171.6 s =====
+[referee]   check     respawned at the start 3 times in this run (2 allowed): the mission is over  [FAIL]
+[referee]   reported  fail: respawned at the start 3 times in this run (2 allowed): the mission is over
+[referee] mission 4 rooms to identify: cafeteria, classroom, medical (answer: result.data['rooms'] = {room: [x, y] world})
+[referee] ===== mission 4 (step 4/6) Semantic delivery: FAIL in 0.0 s =====
+[referee]   delivery  respawned at the start 3 times in this run (2 allowed): mission 4 is not run  [FAIL]
+[referee]   reported  fail: respawned at the start 3 times in this run (2 allowed): mission 4 is not run
+[referee] ===== mission 5 (step 5/6) Pencil pick-and-place (Panda): FAIL in 0.0 s =====
+[referee]   check     respawned at the start 3 times in this run (2 allowed): mission 5 is not run  [FAIL]
+[referee]   reported  fail: respawned at the start 3 times in this run (2 allowed): mission 5 is not run
+[referee] ===== mission 6 (step 6/6) Soccer goal scoring: FAIL in 0.0 s =====
+[referee]   check     respawned at the start 3 times in this run (2 allowed): mission 6 is not run  [FAIL]
+[referee]   reported  fail: respawned at the start 3 times in this run (2 allowed): mission 6 is not run
+[referee] instruction -> last verdict: 244.6 s (planning + missions + judging)
