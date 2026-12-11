@@ -1,0 +1,213 @@
+[referee] results file: /home1/irteam/gpu-share/teams/team5/m1-m4/repo/src/results/run_20261212-073547.json
+[nav] path 2 pts: (16.1,11.0) -> (15.4,4.6)
+[nav] stop 0: (15.39, 4.62), 0.03 m from (15.36, 4.61)
+[referee] ===== mission 1 (step 1/6) Point-goal navigation: PASS in 12.2 s =====
+[referee]   check     0.04 m < 0.50 m from goal world (15.36, 4.61)  [PASS]
+[referee]   reported  done: 
+[mission 2] target cone: blue
+[nav] path 2 pts: (15.4,4.7) -> (15.5,20.1)
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -139 deg)
+[nav] heading error -129.0 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -139 deg)
+[nav] heading error -129.0 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -139 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -139 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -139 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -139 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -139 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.1 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav] timeout
+[mission 2] not sure from the door, looking from inside
+[nav] path 2 pts: (15.4,4.7) -> (15.5,22.3)
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.3 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.3 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.3 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.3 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.62, -138 deg)
+[nav] heading error -129.2 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav]   at (15.38, 4.61, -138 deg)
+[nav] heading error -129.3 deg; body command vx=0.00 vy=0.00 wz=-1.10
+[nav] timeout
+[referee] ===== mission 2 (step 2/6) Cone colour navigation: FAIL in 240.8 s =====
+[referee]   check     blue cone box: |dx| 1.39 > 0.25, |dy| 19.43 > 0.25 m  [FAIL]
+[referee]   reported  fail: blue cone not observed
+   0.5s [nav] path 2 pts: (15.4,4.7) -> (14.6,20.1)
+  39.7s [mission 3] inside
+  42.9s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 29, next 44, 3107 pts, 4 clouds, 3 dropped, 6 latest-tf) floor/pit N->S: -----------..-------------####------------#######-------------.......-------------.....------------
+  48.0s [mission 3] adjust (12.23, 20.26, -87.8 deg), pulse (0.30, -0.01, 0.00) for 0.35s
+  49.1s [mission 3] adjust (12.24, 20.22, -86.8 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+  50.3s [mission 3] adjust (12.23, 20.19, -87.2 deg), pulse (0.30, -0.01, 0.00) for 0.35s
+  51.5s [mission 3] adjust (12.21, 20.17, -86.2 deg), pulse (0.30, -0.02, 0.00) for 0.33s
+  52.7s [mission 3] gap 1 (0.35 m): at (12.21, 20.14, -87 deg), 0.54 m before edge -> jump 1.74 m
+  55.9s [mission 3] gap 1: recovered, max tilt 21 deg
+  56.9s [mission 3] gap 1: localized again
+  57.6s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 82, next 97, 5758 pts, 7 clouds, 3 dropped, 9 latest-tf) floor/pit N->S: -----------###------------####------------#######-------------.......-------------.....------------
+  57.6s [mission 3] gap 1: landed at (12.24, 18.42), 0.83 m past the edge (planned 0.45)
+  61.3s [mission 3] gap 3 (0.75 m): at (12.22, 16.85, -92 deg), 0.40 m before edge -> jump 1.73 m
+  64.6s [mission 3] gap 3: recovered, max tilt 23 deg
+  65.7s [mission 3] gap 3: localized again
+  66.3s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 82, next 101, 10403 pts, 10 clouds, 3 dropped, 11 latest-tf) floor/pit N->S: -----------###-------------###-------------######-------------.......-------------.....------------
+  66.3s [mission 3] gap 3: landed at (12.27, 15.45), 0.25 m past the edge (planned 0.45)
+  66.3s [mission 3] gap 3: close to the edge, stepping south first
+  71.8s [mission 3] gap 5 (0.65 m): at (12.23, 12.89, -91 deg), 0.34 m before edge -> jump 1.61 m
+  75.2s [mission 3] gap 5: recovered, max tilt 22 deg
+  76.2s [mission 3] gap 5: localized again
+  76.2s [mission 3] gap 5: landed at (11.94, 11.30), 0.60 m past the edge (planned 0.45)
+  76.2s [mission 3] last jump done, to the exit
+  80.7s [mission 3] attempt 1: ok (81 s)
+[referee] ===== mission 3 (step 3/6) Cliff crossing: PASS in 81.1 s =====
+[referee]   check     crossed entrance -> exit; pelvis (13.67, 11.43) inside the exit zone x 13.00..14.20, y 10.78..11.97  [PASS]
+[referee]   reported  done: 
+[referee] mission 4 rooms to identify: cafeteria, classroom, medical (answer: result.data['rooms'] = {room: [x, y] world})
+[nav] path 2 pts: (13.7,11.5) -> (17.4,10.5)
+[nav] path 2 pts: (17.6,10.5) -> (16.9,10.5)
+[nav] path 2 pts: (17.0,10.5) -> (16.3,10.5)
+[nav] path 2 pts: (16.5,10.5) -> (16.3,17.5)
+[nav] path 2 pts: (16.4,17.4) -> (17.4,17.5)
+[nav] path 2 pts: (17.5,17.4) -> (16.9,17.5)
+[nav] path 2 pts: (16.9,17.4) -> (16.3,17.5)
+[nav] path 2 pts: (16.5,17.4) -> (16.3,3.6)
+[nav] path 2 pts: (16.4,3.8) -> (17.4,3.6)
+[nav] path 2 pts: (17.5,3.7) -> (16.9,3.6)
+[nav] path 2 pts: (17.0,3.7) -> (16.3,3.6)
+[nav] path 2 pts: (16.5,3.7) -> (16.3,17.5)
+[nav] path 2 pts: (16.2,17.4) -> (17.4,17.5)
+[nav] path 2 pts: (17.4,17.4) -> (18.9,17.5)
+[referee] ===== mission 4 (step 4/6) Semantic delivery: PASS in 138.7 s =====
+[referee]   rooms     truth  : north classroom | middle cafeteria | south medical
+[referee]             answer : north classroom | middle cafeteria | south medical
+[referee]             3/3 rooms right  [PASS]
+[referee]   delivery  pelvis (18.96, 17.50) in classroom; target classroom x 18.25..23.00, y 14.10..20.90  [PASS]
+[referee]   reported  done: 
+[referee] ===== mission 5 (step 5/6) Pencil pick-and-place (Panda): PASS in 15.3 s =====
+[referee]   check     pencil tip 0.144 > 0.02 m below the rim, inside the opening, released  [PASS]
+[referee]   reported  done: 
+[M6] leaving delivery room at y=17.50 via the central corridor  [t+0.4s]
+[nav] path 2 pts: (19.0,17.6) -> (16.3,17.5)  [t+0.4s]
+[nav] path 2 pts: (16.2,17.6) -> (16.3,10.5)  [t+10.7s]
+[nav] path 3 pts: (16.2,10.4) -> (12.1,9.0) -> (12.0,9.0)  [t+28.0s]
+[M6] ball seen while walking at (9.51, 8.27)  [t+33.4s]
+[M6] attempt 1: ball (9.30, 8.27), 6.87 m to the goal, 35 s  [t+35.3s]
+[nav] path 2 pts: (12.2,9.0) -> (9.5,9.9)  [t+35.3s]
+[nav] no visible route back to path; stopping  [t+38.9s]
+[nav] path 3 pts: (9.4,10.1) -> (9.7,8.7) -> (9.7,8.6)  [t+40.6s]
+[nav] stop 0: (9.66, 8.46), 0.15 m from (9.51, 8.47)  [t+47.2s]
+[nav] stop 1: (9.43, 8.48), 0.08 m from (9.51, 8.47)  [t+49.2s]
+[nav] stop 2: (9.43, 8.48), 0.08 m from (9.51, 8.47)  [t+50.2s]
+[M6] align 1: position error 0.074 m, aim x 9.91, yaw off centre +5.5 deg  [t+50.5s]
+[nav] stop 0: (9.43, 8.48), 0.08 m from (9.50, 8.47)  [t+51.3s]
+[nav] stop 1: (9.43, 8.49), 0.08 m from (9.50, 8.47)  [t+52.3s]
+[nav] stop 2: (9.43, 8.49), 0.07 m from (9.50, 8.47)  [t+53.2s]
+[M6] align 2: position error 0.068 m, aim x 10.05, yaw off centre +6.7 deg  [t+53.5s]
+[nav] stop 0: (9.43, 8.49), 0.07 m from (9.50, 8.48)  [t+54.3s]
+[nav] stop 1: (9.43, 8.50), 0.08 m from (9.50, 8.48)  [t+55.3s]
+[nav] stop 2: (9.44, 8.49), 0.07 m from (9.50, 8.48)  [t+56.2s]
+[M6] align 3: position error 0.066 m, aim x 10.06, yaw off centre +6.7 deg  [t+56.5s]
+[nav] stop 0: (9.43, 8.49), 0.07 m from (9.50, 8.48)  [t+57.3s]
+[nav] stop 1: (9.43, 8.49), 0.07 m from (9.50, 8.48)  [t+58.3s]
+[nav] stop 2: (9.43, 8.49), 0.07 m from (9.50, 8.48)  [t+59.3s]
+[M6] align 4: position error 0.064 m, aim x 10.09, yaw off centre +7.0 deg  [t+59.6s]
+[M6] could not reach a kick stance; retrying the approach  [t+59.7s]
+[M6] no ball from (9.43, 8.49)  [t+64.0s]
+[nav] path 2 pts: (9.4,8.6) -> (12.3,6.5)  [t+64.0s]
+[M6] no ball from (12.16, 6.52)  [t+78.3s]
+[nav] path 2 pts: (12.4,6.4) -> (12.0,9.0)  [t+78.3s]
+[M6] ball seen at (9.36, 8.19)  [t+88.6s]
+[M6] attempt 2: ball (9.34, 8.21), 6.81 m to the goal, 91 s  [t+90.8s]
+[nav] path 2 pts: (11.9,9.2) -> (9.6,9.8)  [t+90.9s]
+[M6] re-measure (9.37, 8.23) ignored (too close: 1.7 m); keeping (9.34, 8.21)  [t+98.7s]
+[nav] path 3 pts: (9.4,9.9) -> (9.8,8.7) -> (9.8,8.6)  [t+98.7s]
+[M6] Turn recovery: yaw=-79.5, target=-89.7, minimum=1.30  [t+108.1s]
+[M6] Turn coast: target=-89.7, stopped=-94.8  [t+109.4s]
+[nav] stop 0: (9.77, 8.51), 0.24 m from (9.56, 8.38)  [t+111.3s]
+[nav] stop 1: (9.53, 8.32), 0.07 m from (9.56, 8.38)  [t+113.8s]
+[nav] stop 2: (9.54, 8.33), 0.06 m from (9.56, 8.38)  [t+114.7s]
+[M6] align 1: position error 0.062 m, aim x 9.04, yaw off centre -1.8 deg  [t+115.0s]
+[nav] stop 0: (9.54, 8.33), 0.06 m from (9.56, 8.38)  [t+115.8s]
+[nav] stop 1: (9.54, 8.35), 0.04 m from (9.56, 8.38)  [t+116.8s]
+[M6] align 2: position error 0.038 m, aim x 8.99, yaw off centre -2.2 deg  [t+117.1s]
+[M6] keeper: 8 samples, amplitude 2.29, kick at sim 526.54 (wait 0.63 s)  [t+118.7s]
+[M6] kick start: sim 526.54, speed 8.0 m/s, joint error to start pose 5.8 deg  [t+119.5s]
+[M6] kick done: 2.58 s, max tilt 22.8 deg  [t+122.5s]
+[M6] goal candidate (9.38, 0.82), frame 3  [t+123.7s]
+[M6] goal candidate (9.13, 0.85), frame 4  [t+124.1s]
+[M6] goal candidate (9.14, 0.86), frame 5  [t+124.6s]
+[M6] ball in the goal, 125 s  [t+124.6s]
+[referee] ===== mission 6 (step 6/6) Soccer goal scoring: PASS in 124.7 s =====
+[referee]   check     ball (9.17, 0.86) inside the goal (centre x 6.82..11.68, y 0.66..1.96: whole ball past the line, between the posts)  [PASS]
+[referee]   reported  done: 
+[referee] instruction -> last verdict: 621.2 s (planning + missions + judging)
