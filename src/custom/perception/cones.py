@@ -145,6 +145,15 @@ class ConeDetector:
             if votes[best] >= 15 * n and votes[best] >= 2 * votes[runner_up]:
                 order[slot] = COLORS[best]
         order = {slot: color for slot, color in order.items() if list(order.values()).count(color) == 1}
+        # Two distinct strong readings constrain the permutation. For a clipped
+        # third cone, require one frame's worth of supporting pixels and the same hue margin.
+        if len(order) == 2:
+            remaining_slot, = CONE_SLOTS.keys() - order.keys()
+            remaining_color, = set(COLORS) - set(order.values())
+            votes = total[remaining_slot]
+            runner_up, best = np.argsort(votes)[-2:]
+            if COLORS[best] == remaining_color and votes[best] >= 15 and votes[best] >= 2 * votes[runner_up]:
+                order[remaining_slot] = remaining_color
         self.log(f"[cones] {n} frames, votes " +
                  ", ".join(f"{s}: g{int(v[0])} b{int(v[1])} o{int(v[2])}" for s, v in total.items()) +
                  f" -> {order}")
