@@ -1,0 +1,162 @@
+[
+  {
+    "episode": 1,
+    "sim_s": 139.65,
+    "pose_stamp_s": 139.602,
+    "physical_xy": [
+      12.186,
+      20.151
+    ],
+    "estimated_xy": [
+      12.185,
+      20.148
+    ],
+    "estimated_yaw": -85.5,
+    "last_command_age_s": 0.091,
+    "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "episode": 1,
+    "sim_s": 140.65,
+    "pose_stamp_s": 140.602,
+    "physical_xy": [
+      12.19,
+      20.188
+    ],
+    "estimated_xy": [
+      12.19,
+      20.176
+    ],
+    "estimated_yaw": -83.9,
+    "last_command_age_s": 0.558,
+    "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "episode": 1,
+    "sim_s": 141.65,
+    "pose_stamp_s": 141.602,
+    "physical_xy": [
+      12.168,
+      20.196
+    ],
+    "estimated_xy": [
+      12.169,
+      20.197
+    ],
+    "estimated_yaw": -71.7,
+    "last_command_age_s": 1.583,
+    "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "episode": 2,
+    "sim_s": 186.01,
+    "pose_stamp_s": 186.0,
+    "physical_xy": [
+      12.179,
+      20.058
+    ],
+    "estimated_xy": [
+      12.177,
+      20.063
+    ],
+    "estimated_yaw": -84.7,
+    "last_command_age_s": 0.021,
+    "cmd_vel": [
+      0.203,
+      0.291,
+      -0.12
+    ]
+  },
+  {
+    "episode": 2,
+    "sim_s": 187.01,
+    "pose_stamp_s": 187.1,
+    "physical_xy": [
+      12.386,
+      19.73
+    ],
+    "estimated_xy": [
+      12.383,
+      19.714
+    ],
+    "estimated_yaw": -93.0,
+    "last_command_age_s": 0.008,
+    "cmd_vel": [
+      -0.125,
+      -0.066,
+      0.024
+    ]
+  },
+  {
+    "episode": 2,
+    "sim_s": 188.01,
+    "pose_stamp_s": 188.1,
+    "physical_xy": [
+      12.195,
+      19.502
+    ],
+    "estimated_xy": [
+      12.169,
+      19.448
+    ],
+    "estimated_yaw": -112.8,
+    "last_command_age_s": 0.037,
+    "cmd_vel": [
+      -0.125,
+      -0.073,
+      0.225
+    ]
+  },
+  {
+    "episode": 2,
+    "sim_s": 188.51,
+    "pose_stamp_s": 188.6,
+    "physical_xy": [
+      12.196,
+      19.324
+    ],
+    "estimated_xy": [
+      12.197,
+      19.346
+    ],
+    "estimated_yaw": -99.2,
+    "last_command_age_s": 0.027,
+    "cmd_vel": [
+      -0.125,
+      -0.053,
+      0.224
+    ]
+  },
+  {
+    "episode": 2,
+    "sim_s": 189.01,
+    "pose_stamp_s": 189.0,
+    "physical_xy": [
+      12.08,
+      19.552
+    ],
+    "estimated_xy": [
+      11.982,
+      19.54
+    ],
+    "estimated_yaw": -106.4,
+    "last_command_age_s": 0.034,
+    "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+]

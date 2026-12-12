@@ -1,0 +1,65 @@
+ Cliff crossing (step 3/6) =====
+[jump] policy haic_jump (zero lin vel: True)
+[INFO] [1797044539.562767755] [mujoco_sim]: mission 3 (cliff-course entrance) selected from ROS begin 3; G1 not moved
+   0.6s [mission 3] leaving cone box from (13.974253778801305, 24.01133732079149) towards (13.974253778801305, 23.650000000000002)
+   2.8s [nav] path 3 pts: (14.0,23.6) -> (15.5,21.8) -> (15.5,20.2)
+  11.9s [nav] path 2 pts: (15.5,20.4) -> (14.6,20.1)
+  21.3s [mission 3] inside
+[WARN] [1797044563.354615807] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  24.5s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 31, next 41, 1921 pts, 2 clouds, 4 dropped, 5 latest-tf) floor/pit N->S: -----------###------------####------------#######-------------.......-------------.....---------..-
+[WARN] [1797044572.321574960] [mujoco_sim]: G1 fell over (pelvis z 0.19 m, up_z 0.50); respawning at launch point (16, 11)
+[INFO] [1797044572.326326091] [mujoco_sim]: Scenario after fell over: m1 goal (15.36, 4.61), m2 blue, cones orange | green | blue, rooms cafeteria | medical | classroom, ball (9.22, 5.59), gaps 0.35 | 0.50 | 0.75 | 0.85 | 0.65
+[INFO] [1797044572.328028747] [mujoco_sim]: G1 respawned from fell over: point 3 (G1 start (16, 11)) at (16.00, 11.00, 0.79); pose, velocity, policy state and command cleared
+[icp_localizer-2] [INFO] [1797044572.330474080] [icp_localizer]: re-seed from /g1/respawned: (16.00, 11.00, 0 deg)
+  32.8s [mission 3] attempt 1: respawned (33 s)
+[lidar_odom-1] [INFO] [1797044572.370438240] [lidar_odom]: respawned: odometry tilt / keyframe reset
+[icp_localizer-2] [INFO] [1797044581.608531094] [icp_localizer]: search around (16.00, 11.00, 0 deg) lost=False -> ok=False (15.81, 10.89, -0 deg) ratio=0.32 rmse=5.6cm leveled=False pitch=11.9 z=0.79 n=5162
+[icp_localizer-2] [INFO] [1797044583.796517505] [icp_localizer]: search around (16.00, 11.00, 0 deg) lost=False -> ok=True (16.00, 11.00, -0 deg) ratio=0.85 rmse=2.5cm leveled=True pitch=-0.5 z=0.78 n=5125
+  44.6s [nav] path 2 pts: (16.1,11.0) -> (14.6,20.1)
+  71.8s [mission 3] inside
+[WARN] [1797044613.842801641] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  75.0s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 63, next 87, 4034 pts, 4 clouds, 8 dropped, 10 latest-tf) floor/pit N->S: -----------###------------####------------#######-------------.......-------------.....------------
+  80.2s [mission 3] adjust (12.19, 20.31, -87.4 deg), pulse (0.30, -0.01, 0.00) for 0.35s
+  81.4s [mission 3] adjust (12.21, 20.25, -87.1 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+  82.5s [mission 3] adjust (12.20, 20.23, -87.4 deg), pulse (0.30, -0.01, 0.00) for 0.35s
+  83.7s [mission 3] adjust (12.17, 20.21, -86.5 deg), pulse (0.30, -0.02, 0.00) for 0.35s
+  84.9s [mission 3] adjust (12.18, 20.18, -87.4 deg), pulse (0.30, -0.01, 0.00) for 0.35s
+  86.1s [mission 3] adjust (12.17, 20.17, -87.0 deg), pulse (0.30, -0.02, 0.00) for 0.33s
+  87.2s [mission 3] adjust (12.18, 20.15, -87.5 deg), pulse (0.30, -0.01, 0.00) for 0.31s
+  88.4s [mission 3] gap 1 (0.35 m): at (12.16, 20.13, -87 deg), 0.53 m before edge -> jump 1.73 m
+  88.4s [jump] jump 1.73 m
+[WARN] [1797044628.326474026] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  91.7s [mission 3] gap 1: recovered, max tilt 20 deg
+  92.7s [mission 3] gap 1: localized again
+[WARN] [1797044632.658212171] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  93.4s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 120, next 144, 7520 pts, 8 clouds, 8 dropped, 12 latest-tf) floor/pit N->S: -----------###------------####------------#######-------------.......-------------.....------------
+  93.4s [mission 3] gap 1: landed at (12.06, 18.41), 0.84 m past the edge (planned 0.45)
+  98.1s [mission 3] gap 3 (0.75 m): at (12.17, 16.85, -90 deg), 0.40 m before edge -> jump 1.74 m
+  98.1s [jump] jump 1.74 m
+[WARN] [1797044638.127837134] [mujoco_sim]: cmd_vel timed out; commanding a stop
+ 101.7s [mission 3] gap 3: recovered, max tilt 26 deg
+ 102.8s [mission 3] gap 3: localized again
+[WARN] [1797044642.772096210] [mujoco_sim]: cmd_vel timed out; commanding a stop
+ 103.5s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 179, next 222, 10524 pts, 11 clouds, 8 dropped, 15 latest-tf) floor/pit N->S: -----------###------------####------------#######-------------#######------#------.....------------
+ 103.5s [mission 3] gap 3: landed at (12.11, 15.21), 0.49 m past the edge (planned 0.45)
+ 109.3s [mission 3] adjust (12.12, 12.73, -93.0 deg), pulse (-0.30, -0.02, 0.00) for 0.34s
+ 110.5s [mission 3] adjust (12.09, 12.71, -100.1 deg), pulse (-0.30, -0.05, 0.00) for 0.35s
+ 111.6s [mission 3] adjust (12.10, 12.74, -100.2 deg), pulse (-0.30, -0.05, 0.00) for 0.31s
+ 112.8s [mission 3] adjust (12.10, 12.81, -99.0 deg), pulse (-0.05, 0.30, 0.00) for 0.27s
+ 113.8s [mission 3] adjust (12.15, 12.81, -98.4 deg), pulse (-0.04, 0.30, 0.00) for 0.19s
+ 114.8s [mission 3] adjust (12.16, 12.81, -97.5 deg), pulse (0.00, 0.00, 1.10) for 0.10s
+ 115.8s [mission 3] adjust (12.15, 12.82, -93.2 deg), pulse (-0.02, 0.30, 0.00) for 0.19s
+ 116.8s [mission 3] gap 5 (0.65 m): at (12.16, 12.82, -95 deg), 0.27 m before edge -> jump 1.54 m
+ 116.8s [jump] jump 1.54 m
+[WARN] [1797044656.748495354] [mujoco_sim]: cmd_vel timed out; commanding a stop
+ 120.6s [mission 3] gap 5: recovered, max tilt 30 deg
+ 121.6s [mission 3] gap 5: localized again
+ 121.6s [mission 3] gap 5: landed at (12.12, 11.55), 0.35 m past the edge (planned 0.45)
+ 121.6s [mission 3] last jump done, to the exit
+ 126.1s [mission 3] attempt 2: ok (126 s)
+[WARN] [1797044666.149523150] [mujoco_sim]: cmd_vel timed out; commanding a stop
+[INFO] [1797044666.694056105] [mujoco_sim]: referee: mission 3 PASS -- crossed entrance -> exit; pelvis (13.63, 11.41) inside the exit zone x 13.00..14.20, y 10.78..11.97
+[referee] ===== mission 3 (step 3/6) Cliff crossing: PASS in 126.5 s =====
+[referee]   check     crossed entrance -> exit; pelvis (13.63, 11.41) inside the exit zone x 13.00..14.20, y 10.78..11.97  [PASS]
+[referee]   reported  done: 
+

@@ -1,0 +1,62 @@
+[
+  {
+    "episode": 2,
+    "sim_s": 186.74,
+    "pose_stamp_s": 186.7,
+    "physical_xy": [
+      12.203,
+      13.014
+    ],
+    "estimated_xy": [
+      12.2,
+      13.038
+    ],
+    "estimated_yaw": -91.7,
+    "last_command_age_s": 0.093,
+    "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "episode": 2,
+    "sim_s": 187.74,
+    "pose_stamp_s": 187.7,
+    "physical_xy": [
+      12.203,
+      12.946
+    ],
+    "estimated_xy": [
+      12.203,
+      12.948
+    ],
+    "estimated_yaw": -92.0,
+    "last_command_age_s": 0.596,
+    "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "episode": 2,
+    "sim_s": 188.74,
+    "pose_stamp_s": 188.7,
+    "physical_xy": [
+      12.2,
+      12.938
+    ],
+    "estimated_xy": [
+      12.2,
+      12.941
+    ],
+    "estimated_yaw": -91.9,
+    "last_command_age_s": 1.736,
+    "cmd_vel": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+]
