@@ -1,0 +1,8 @@
+[
+  {
+    "align_sim_s_approx": 91.802,
+    "control_handoff_sim_s": 110.48200000000001,
+    "min_pelvis_clearance_m": 0.508,
+    "logged_handoff_clearance_m": 0.55
+  }
+]

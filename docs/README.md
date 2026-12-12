@@ -2,6 +2,8 @@
 
 ## main에 통합한 변경
 
+- [M3 첫 틈 접근 수정 후 case-09 공개 웹 10회](verification/m3_approach_ten_20261212/README.md)에서 첫 점프 전 접근 리스폰은 8→0회, 전체 리스폰은 11→6회, M3 공식 통과는 7→8회였다.
+
 - [M3 수정 후 case-09 공개 웹 추가 10회](verification/m3_ten_20261212/README.md)에서 M3는 7/10, 전체 완주는 3/10, 리스폰은 11회였다. 기존 M3는 34/68이었다.
 
 - [case-09 M3의 틈별 이륙·착지 비교](verification/m3_flight_20261212/README.md)에 공개 웹 68회의 시도별 결과와 팀 GPU의 추가 물리 계측을 기록했다.

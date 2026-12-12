@@ -1,0 +1,49 @@
+ Cliff crossing (step 3/6) =====
+[jump] policy haic_jump (zero lin vel: True)
+[INFO] [1797051988.207936081] [mujoco_sim]: mission 3 (cliff-course entrance) selected from ROS begin 3; G1 not moved
+   0.4s [nav] path 5 pts: (15.5,22.5) -> (15.2,20.8) -> (15.2,20.7) -> (14.7,20.2) -> (14.6,20.1)
+  14.9s [mission 3] inside
+[WARN] [1797052005.502895527] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  18.0s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 13, next 40, 2823 pts, 4 clouds, 2 dropped, 4 latest-tf) floor/pit N->S: -----------##-------------####-------------######-------------.......-------------.....------------
+  18.0s [mission 3] gap 1: aligning from rest at (12.08, 20.20)
+  18.8s [mission 3] adjust (12.08, 20.20, -64.2 deg), pulse (0.13, 0.27, 0.00) for 0.31s
+  19.9s [mission 3] adjust (12.15, 20.22, -64.0 deg), pulse (0.13, 0.27, 0.00) for 0.19s
+  20.9s [mission 3] adjust (12.18, 20.23, -63.7 deg), pulse (0.27, -0.13, 0.00) for 0.35s
+  22.1s [mission 3] adjust (12.17, 20.17, -63.7 deg), pulse (0.27, -0.13, 0.00) for 0.34s
+  23.3s [mission 3] adjust (12.18, 20.14, -63.4 deg), pulse (0.00, 0.00, -1.10) for 0.22s
+  24.3s [mission 3] adjust (12.18, 20.19, -71.1 deg), pulse (0.28, -0.10, 0.00) for 0.35s
+  25.5s [mission 3] adjust (12.15, 20.13, -69.6 deg), pulse (0.10, 0.28, 0.00) for 0.19s
+  26.5s [mission 3] adjust (12.19, 20.18, -69.8 deg), pulse (0.28, -0.10, 0.00) for 0.35s
+  27.6s [mission 3] adjust (12.16, 20.12, -69.7 deg), pulse (0.00, 0.00, -1.10) for 0.18s
+  28.7s [mission 3] adjust (12.17, 20.15, -76.2 deg), pulse (0.29, -0.07, 0.00) for 0.31s
+  29.8s [mission 3] adjust (12.16, 20.10, -75.0 deg), pulse (0.00, 0.00, -1.10) for 0.13s
+  30.7s [mission 3] gap 1 (0.35 m): at (12.18, 20.14, -86 deg), 0.54 m before edge -> jump 1.74 m
+  30.7s [jump] jump 1.74 m
+[WARN] [1797052019.383103201] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  34.0s [mission 3] gap 1: recovered, max tilt 23 deg
+  35.0s [mission 3] gap 1: localized again
+[WARN] [1797052023.579756271] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  35.6s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 13, next 40, 6254 pts, 7 clouds, 2 dropped, 7 latest-tf) floor/pit N->S: -----------###------------####-------------######-------------.......-------------.....------------
+  35.6s [mission 3] gap 1: landed at (12.32, 18.42), 0.83 m past the edge (planned 0.45)
+  39.2s [mission 3] gap 3 (0.75 m): at (12.20, 16.84, -93 deg), 0.39 m before edge -> jump 1.73 m
+  39.2s [jump] jump 1.73 m
+[WARN] [1797052027.783739759] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  43.0s [mission 3] gap 3: recovered, max tilt 23 deg
+  44.0s [mission 3] gap 3: localized again
+[WARN] [1797052032.689947862] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  44.7s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 13, next 63, 10574 pts, 11 clouds, 2 dropped, 8 latest-tf) floor/pit N->S: ------------##-------------####------------######-------------.......-------------.....------------
+  44.7s [mission 3] gap 3: landed at (11.39, 15.39), 0.31 m past the edge (planned 0.45)
+  53.1s [mission 3] gap 5 (0.65 m): at (12.21, 12.96, -91 deg), 0.41 m before edge -> jump 1.68 m
+  53.1s [jump] jump 1.68 m
+[WARN] [1797052041.791978652] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  56.5s [mission 3] gap 5: recovered, max tilt 28 deg
+  57.5s [mission 3] gap 5: localized again
+  57.5s [mission 3] gap 5: landed at (11.84, 11.54), 0.36 m past the edge (planned 0.45)
+  57.5s [mission 3] last jump done, to the exit
+  62.6s [mission 3] attempt 1: ok (63 s)
+[WARN] [1797052051.394429401] [mujoco_sim]: cmd_vel timed out; commanding a stop
+[INFO] [1797052051.843487269] [mujoco_sim]: referee: mission 3 PASS -- crossed entrance -> exit; pelvis (13.72, 11.39) inside the exit zone x 13.00..14.20, y 10.78..11.97
+[referee] ===== mission 3 (step 3/6) Cliff crossing: PASS in 63.1 s =====
+[referee]   check     crossed entrance -> exit; pelvis (13.72, 11.39) inside the exit zone x 13.00..14.20, y 10.78..11.97  [PASS]
+[referee]   reported  done: 
+

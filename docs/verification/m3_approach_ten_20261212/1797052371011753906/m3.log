@@ -1,0 +1,56 @@
+ Cliff crossing (step 3/6) =====
+[jump] policy haic_jump (zero lin vel: True)
+[INFO] [1797052443.408403067] [mujoco_sim]: mission 3 (cliff-course entrance) selected from ROS begin 3; G1 not moved
+[WARN] [1797052444.011122910] [mujoco_sim]: cmd_vel timed out; commanding a stop
+   0.9s [mission 3] leaving cone box from (13.932077230679896, 24.018374395015485) towards (13.932077230679896, 23.650000000000002)
+   3.1s [nav] path 3 pts: (14.0,23.6) -> (15.5,21.8) -> (15.5,20.2)
+  13.4s [nav] path 2 pts: (15.5,20.2) -> (14.6,20.1)
+  23.2s [mission 3] inside
+[WARN] [1797052469.098158357] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  26.4s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 46, next 68, 2048 pts, 3 clouds, 3 dropped, 5 latest-tf) floor/pit N->S: -----------##-------------####-------------######-------------.......-------------.....---------...
+  26.4s [mission 3] gap 1: aligning from rest at (12.20, 20.17)
+  27.2s [mission 3] adjust (12.20, 20.17, -58.9 deg), pulse (0.26, -0.15, 0.00) for 0.34s
+  28.4s [mission 3] adjust (12.20, 20.13, -59.3 deg), pulse (0.00, 0.00, -1.10) for 0.22s
+  29.5s [mission 3] adjust (12.20, 20.17, -71.0 deg), pulse (0.28, -0.10, 0.00) for 0.34s
+  30.6s [mission 3] adjust (12.19, 20.13, -69.9 deg), pulse (0.00, 0.00, -1.10) for 0.18s
+  31.6s [mission 3] adjust (12.20, 20.16, -74.6 deg), pulse (0.29, -0.08, 0.00) for 0.32s
+  32.8s [mission 3] adjust (12.20, 20.11, -71.9 deg), pulse (0.00, 0.00, -1.10) for 0.16s
+  33.7s [mission 3] adjust (12.21, 20.13, -75.6 deg), pulse (0.00, 0.00, -1.10) for 0.13s
+  34.7s [mission 3] adjust (12.21, 20.16, -78.9 deg), pulse (0.29, -0.06, 0.00) for 0.31s
+  35.8s [mission 3] adjust (12.20, 20.10, -76.3 deg), pulse (0.00, 0.00, -1.10) for 0.12s
+  36.8s [mission 3] adjust (12.21, 20.12, -79.8 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  37.7s [mission 3] adjust (12.21, 20.14, -82.8 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  38.6s [mission 3] adjust (12.21, 20.14, -82.9 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  39.5s [mission 3] adjust (12.21, 20.15, -84.3 deg), pulse (0.30, -0.03, 0.00) for 0.30s
+  40.7s [mission 3] adjust (12.20, 20.11, -80.6 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  41.6s [mission 3] adjust (12.21, 20.12, -84.0 deg), pulse (0.00, 0.00, -1.10) for 0.10s
+  42.5s [mission 3] gap 1 (0.35 m): at (12.21, 20.14, -85 deg), 0.54 m before edge -> jump 1.74 m
+  42.5s [jump] jump 1.74 m
+[WARN] [1797052486.325755358] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  45.8s [mission 3] gap 1: recovered, max tilt 23 deg
+  46.8s [mission 3] gap 1: localized again
+[WARN] [1797052490.615550904] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  47.5s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 100, next 122, 5421 pts, 6 clouds, 3 dropped, 8 latest-tf) floor/pit N->S: -----------###------------####-------------######-------------.......-------------.....---------...
+  47.5s [mission 3] gap 1: landed at (12.49, 18.48), 0.77 m past the edge (planned 0.45)
+  51.3s [mission 3] gap 3 (0.75 m): at (12.22, 16.81, -91 deg), 0.36 m before edge -> jump 1.70 m
+  51.3s [jump] jump 1.70 m
+[WARN] [1797052495.130456556] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  54.6s [mission 3] gap 3: recovered, max tilt 23 deg
+  55.6s [mission 3] gap 3: localized again
+[WARN] [1797052499.393428093] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  56.2s [mission 3] gap order 0.35 | 0.50 | 0.75 | 0.85 | 0.65 (cost 100, next 127, 10038 pts, 9 clouds, 3 dropped, 10 latest-tf) floor/pit N->S: -----------###------------####-------------#######------------.......-------------.....---------...
+  56.2s [mission 3] gap 3: landed at (12.22, 15.14), 0.56 m past the edge (planned 0.45)
+  60.7s [mission 3] gap 5 (0.65 m): at (12.24, 12.93, -91 deg), 0.38 m before edge -> jump 1.65 m
+  60.8s [jump] jump 1.65 m
+[WARN] [1797052504.630525107] [mujoco_sim]: cmd_vel timed out; commanding a stop
+  65.0s [mission 3] gap 5: recovered, max tilt 27 deg
+  66.0s [mission 3] gap 5: localized again
+  66.0s [mission 3] gap 5: landed at (11.89, 11.60), 0.30 m past the edge (planned 0.45)
+  66.0s [mission 3] last jump done, to the exit
+  70.9s [mission 3] attempt 1: ok (71 s)
+[WARN] [1797052514.912481447] [mujoco_sim]: cmd_vel timed out; commanding a stop
+[INFO] [1797052515.355426002] [mujoco_sim]: referee: mission 3 PASS -- crossed entrance -> exit; pelvis (13.61, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97
+[referee] ===== mission 3 (step 3/6) Cliff crossing: PASS in 71.4 s =====
+[referee]   check     crossed entrance -> exit; pelvis (13.61, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97  [PASS]
+[referee]   reported  done: 
+
