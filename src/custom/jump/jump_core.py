@@ -222,6 +222,7 @@ class _Cue:
         self.h0 = 0.0
         self.stable_t = 0.0
         self.landed_at = None
+        self.flight_started = 0.0
 
     def request(self, target):
         self.pending = target
@@ -245,8 +246,12 @@ class _Cue:
         if self.phase == 1 and self.air >= c["takeoff_air_ticks"] and height - self.h0 >= c["takeoff_min_rise"] \
                 and inp.get("tilt", 0.0) < c["takeoff_max_tilt"]:
             self.phase = 2
+            self.flight_started = self.time
         elif self.phase == 2 and contact.all():
-            self.phase, self.stable_t = 3, 0.0
+            # Long M3 jumps can report two loaded feet while the pelvis is still
+            # rising. Keep the flight cue through the measured pre-landing interval.
+            if self.target < 1.60 or self.time - self.flight_started >= 0.38:
+                self.phase, self.stable_t = 3, 0.0
         elif self.phase == 3 and self.air == 0 and self.stable_t >= c["recovery_stable_s"]:
             self.phase = 4
         elif self.phase == 4 and stable:
