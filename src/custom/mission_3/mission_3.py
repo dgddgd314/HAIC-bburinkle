@@ -297,7 +297,7 @@ class Mission3(Mission):
             first = sum(1 for lo, hi, _w in self.course() if p[1] < 0.5 * (lo + hi))
             self.log(f"[mission 3] still inside at ({p[0]:.2f}, {p[1]:.2f}): "
                      f"carrying on from gap {GAP_IDS[first] if first < len(GAP_IDS) else 'exit'}")
-            if not self.drive(WALK_X, p[1], SOUTH, tol=0.15):
+            if first > 0 and not self.drive(WALK_X, p[1], SOUTH, tol=0.15):
                 return "respawned" if fell() else "failed"
         else:
             first = 0
@@ -332,14 +332,19 @@ class Mission3(Mission):
             p = self.nav.pose()
             if p is None:
                 return "respawned" if fell() else "failed"
-            if p[0] < WALK_X - 0.25:                   # keep clear of gaps 2 / 4 (x <= 11.85) going south
-                # step east and on without stopping (a waypoint 0.3 m south, same strip)
-                if not self.drive(WALK_X, p[1] - 0.3, SOUTH, tol=0.15, vmax=0.5, through=True):
+            if k == 0:
+                # The entrance is already on the take-off strip. A diagonal
+                # through-waypoint here carries the walking gait towards gap 1.
+                self.log(f"[mission 3] gap 1: aligning from rest at ({p[0]:.2f}, {p[1]:.2f})")
+            else:
+                if p[0] < WALK_X - 0.25:                   # keep clear of gaps 2 / 4 (x <= 11.85) going south
+                    # step east and on without stopping (a waypoint 0.3 m south, same strip)
+                    if not self.drive(WALK_X, p[1] - 0.3, SOUTH, tol=0.15, vmax=0.5, through=True):
+                        return "respawned" if fell() else "failed"
+                # End the continuous walk well behind the edge. Waiting for perfect heading
+                # while moving can carry G1 past the edge before its first stopped measurement.
+                if not self.drive(jx, ty + 0.32, SOUTH, tol=0.12, vmax=V_COLUMN, yaw_tol=math.pi):
                     return "respawned" if fell() else "failed"
-            # End the continuous walk well behind the edge. Waiting for perfect heading
-            # while moving can carry G1 past the edge before its first stopped measurement.
-            if not self.drive(jx, ty + 0.32, SOUTH, tol=0.12, vmax=V_COLUMN, yaw_tol=math.pi):
-                return "respawned" if fell() else "failed"
             self.nav.settle(0.8)
             # the jump makes up a far stand only up to MAX_TARGET (gap 5 stood 0.45 m back, jumped
             # the capped 1.75 m and landed 0.14 m past the edge)
