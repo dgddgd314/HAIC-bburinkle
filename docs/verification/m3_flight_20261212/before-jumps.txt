@@ -1,0 +1,10 @@
+  53.9s [mission 3] gap 1 (0.35 m): at (12.28, 20.11, -88 deg), 0.51 m before edge -> jump 1.71 m
+  57.2s [mission 3] gap 1: recovered, max tilt 21 deg
+  59.0s [mission 3] gap 1: landed at (12.61, 18.39), 0.86 m past the edge (planned 0.45)
+  62.7s [mission 3] gap 3 (0.75 m): at (12.22, 16.88, -91 deg), 0.43 m before edge -> jump 1.75 m
+  66.5s [mission 3] gap 3: recovered, max tilt 19 deg
+  68.1s [mission 3] gap 3: landed at (11.70, 15.15), 0.55 m past the edge (planned 0.45)
+  74.5s [mission 3] gap 5 (0.65 m): at (12.19, 12.98, -92 deg), 0.43 m before edge -> jump 1.70 m
+  77.9s [mission 3] gap 5: recovered, max tilt 19 deg
+  78.9s [mission 3] gap 5: landed at (12.10, 11.26), 0.64 m past the edge (planned 0.45)
+[INFO] [1797041283.579982907] [mujoco_sim]: referee: mission 3 PASS -- crossed entrance -> exit; pelvis (13.63, 11.42) inside the exit zone x 13.00..14.20, y 10.78..11.97

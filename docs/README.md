@@ -2,6 +2,8 @@
 
 ## main에 통합한 변경
 
+- [case-09 M3의 틈별 이륙·착지 비교](verification/m3_flight_20261212/README.md)에 공개 웹 68회의 시도별 결과와 팀 GPU의 추가 물리 계측을 기록했다.
+
 - [case-09 야간 공개 웹 반복 검증](verification/case09_night_20261212/README.md)에 M2·M6 성공/실패 비교와 시간별 검토 기록을 모은다.
 
 - [수정 후 case-09 공개 웹 M1~M6 연속 판정](verification/case09_public_20261212/README.md)은 4/6 PASS, 리스폰 0회였다. M3·M4·M5는 연속 통과했고 M2와 M6에서 실패했다.

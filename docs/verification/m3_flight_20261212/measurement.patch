@@ -1,0 +1,32 @@
+diff --git a/src/ros2_bridge/run_g1_ros.py b/src/ros2_bridge/run_g1_ros.py
+index 3902a2e..3ec55fe 100644
+--- a/src/ros2_bridge/run_g1_ros.py
++++ b/src/ros2_bridge/run_g1_ros.py
+@@ -2225,6 +2225,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
+                     pace_started = started
+                     pace_sim_started = float(sim.data.time)
+                     previous_sim_time = pace_sim_started
++                    import os as diag_os
++                    diag_f = open(diag_os.environ["FLIGHT_LOG"], "w")
++                    joint = next(j for j in range(sim.model.njnt) if sim.model.jnt_type[j] == 0 and sim.model.joint(j).name.startswith("g1/"))
++                    qa, va = sim.model.jnt_qposadr[joint], sim.model.jnt_dofadr[joint]
++                    feet = {sim.model.body("g1/"+side+"_ankle_roll_link").id for side in ("left","right")}
++                    foot_geom = {i for i,b in enumerate(sim.model.geom_bodyid) if b in feet}
++                    diag_t = -1
+                     while rclpy.ok() and not stop_requested:
+                         drain_randomize_requests()
+                         if respawn_requests:
+@@ -2243,6 +2250,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
+                         if goalkeeper is not None:
+                             goalkeeper.update(sim.data)
+                         sim.step()
++                        if sim.data.time - diag_t >= .0099:
++                            diag_t = float(sim.data.time)
++                            q = sim.data.qpos[qa:qa+7]
++                            if 10.5 < q[0] < 14 and 9 < q[1] < 22:
++                                contact = any((c.geom1 in foot_geom) != (c.geom2 in foot_geom) for c in sim.data.contact)
++                                row = [diag_t, *q, *sim.data.qvel[va:va+3], int(contact)]
++                                diag_f.write(",".join(f"{v:.6f}" for v in row)+"\n")
+                         recovered_pose = recover_unready_g1()
+                         if recovered_pose is not None:
+                             pub.node.get_logger().warning(
