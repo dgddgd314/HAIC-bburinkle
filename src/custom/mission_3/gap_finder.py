@@ -127,10 +127,11 @@ class GapFinder:
         """(orders, shifts) contradicting evidence of one cloud."""
         return _HOLE @ np.minimum(f, CAP).astype(np.float32) + _WALK @ np.minimum(q, CAP).astype(np.float32)
 
-    def fit(self):
+    def fit(self, *, focus_gap=None):
         """(best order, its cost, runner-up cost, points used). Cost = contradicting points
         (floor hits inside a predicted hole + pit hits on a predicted walkway), summed over the
-        clouds, each at its own best y shift."""
+        clouds, each at its own best y shift. With focus_gap, compare against the best order
+        that gives that gap a different width."""
         total = np.zeros(len(ORDERS))
         n = 0.0
         for f, q in self.clouds:
@@ -138,6 +139,9 @@ class GapFinder:
             n += np.minimum(f, CAP).sum() + np.minimum(q, CAP).sum()
         order = np.argsort(total)
         best, second = int(order[0]), int(order[1])
+        if focus_gap is not None:
+            width = ORDERS[best][focus_gap]
+            second = next(int(i) for i in order[1:] if ORDERS[i][focus_gap] != width)
         return ORDERS[best], float(total[best]), float(total[second]), float(n)
 
     def coverage(self) -> str:

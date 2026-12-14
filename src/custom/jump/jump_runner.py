@@ -171,7 +171,12 @@ class JumpRunner:
     def _process_joints(self, m, idx, q, qd, t):
         with self.lock:
             self.last_q = q
-            e = self.est.update(q, qd, target=self.target_cmd)
+            effort = None
+            if self.target_cmd is not None and len(m.effort) == len(m.name):
+                measured = np.asarray([m.effort[idx[n]] for n in JOINTS[:12]])
+                if np.isfinite(measured).all():
+                    effort = measured
+            e = self.est.update(q, qd, target=self.target_cmd, effort=effort)
             if self.stage == "idle" or self.stage == "done":
                 return
             if self.respawned:

@@ -35,8 +35,8 @@ G1_XML = SRC / "environment/robots/mujoco/g1/models/g1_dex_sensors_missions.xml"
 class StateEstimator:
     """Pelvis height, IMU-site linear velocity (pelvis frame), foot contacts, gravity dir.
 
-    contact: ground force on each foot from the leg joint torques. The torques are known
-             exactly because we command the PD targets: tau = kp (target - q) - kd qd.
+    contact: ground force on each foot from measured leg joint effort, or the PD
+             torque estimate when the joint-state message does not provide effort.
     height:  stance foot on a flat floor at z = 0 (true on both sides of the gaps);
              accelerometer integration while both feet are in the air.
     velocity: leg odometry (stance foot does not move) + accelerometer.
@@ -123,7 +123,7 @@ class StateEstimator:
             v_pel = self.v - np.cross(w, self.r_imu)
             self.h += float(-self.g @ v_pel) * dt
 
-    def update(self, q, qd, target=None):
+    def update(self, q, qd, target=None, effort=None):
         """Policy rate: contacts from leg torques, leg-odometry corrections.
         target: the joint position targets in effect (what we last commanded)."""
         if self.g is None:
@@ -134,7 +134,9 @@ class StateEstimator:
         feet, r_imu = self._kin(q, qd)
         self.r_imu = r_imu
         if target is not None:
-            tau = np.clip(self.kp * (np.asarray(target) - q) - self.kd * qd, -self.tau_max, self.tau_max)
+            tau = effort
+            if tau is None:
+                tau = np.clip(self.kp * (np.asarray(target) - q) - self.kd * qd, -self.tau_max, self.tau_max)
             for k, (_, _, J, _) in enumerate(feet):
                 F = -np.linalg.lstsq(J.T, tau[6 * k:6 * k + 6], rcond=None)[0]
                 self.force[k] = up @ F

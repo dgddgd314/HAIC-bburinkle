@@ -43,6 +43,7 @@ from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E4
 from custom.perception.cones import CONE_SLOTS, goal_for
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd  # noqa: E402
+from custom.mission_6.stance_turn import turn_to_stopped  # noqa: E402
 from custom.jump.jump_runner import JumpRunner  # noqa: E402
 from custom.mission_3.gap_finder import (GapFinder, cloud_to_map, cloud_xyz, describe,  # noqa: E402
                                          gap_bands, jump_bias, GAP_WIDTHS)
@@ -85,6 +86,12 @@ def wrap(a):
     return math.atan2(math.sin(a), math.cos(a))
 
 
+def far_takeoff_tolerance(width, bias):
+    """Allow the target distance to absorb a stand farther back up to MAX_TARGET."""
+    spare = MAX_TARGET - (BEFORE + width + PAST + bias) - 0.02
+    return max(0.04, min(POS_TOL, spare)) + 0.05
+
+
 def cone_departure(x, y):
     """M2 판정 상자에서 출발하면 콘 반대쪽으로 직진할 짧은 이탈점을 반환한다."""
     for slot in CONE_SLOTS:
@@ -113,18 +120,19 @@ class Mission3(Mission):
         self.create_subscription(PointCloud2, "/lidar/points", self._on_cloud, qos_profile_sensor_data)
         self.finder = GapFinder()                   # the gap order does not change on a respawn
         self.order = None                           # fitted gap order (entrance -> exit)
+        self.first_gap_confirmed = False
 
     def _on_cloud(self, msg):
         """배치 추정에 사용할 최신 LiDAR 관측을 저장한다."""
         self._cloud = (time.monotonic(), msg)
 
     # ------------------------------------------------------------------ gap order
-    def scan_gaps(self, seconds=SCAN_S) -> None:
+    def scan_gaps(self, seconds=SCAN_S, *, first_gap=False) -> None:
         """Add the LiDAR clouds of the next `seconds` (G1 standing, localized) and refit the order."""
         from rclpy.time import Time
         from rclpy.duration import Duration
         end = time.monotonic() + seconds
-        last = None
+        last = self._cloud if first_gap else None
         while time.monotonic() < end:
             c = self._cloud
             if c is None or c is last or not self.localized():
@@ -155,11 +163,14 @@ class Mission3(Mission):
             self.log("[mission 3] gap scan: no clouds, keeping " +
                      ("the stock order" if self.order is None else "the last fit"))
             return
-        order, c0, c1, n = self.finder.fit()
+        order, c0, c1, n = self.finder.fit(focus_gap=0 if first_gap else None)
+        if first_gap:
+            self.first_gap_confirmed = self.finder.n_clouds >= 3 and c1 - c0 > 1
         if self.order is not None and tuple(order) != tuple(self.order):
             self.log(f"[mission 3] gap order changed: {describe(self.order)} -> {describe(order)}")
         self.order = tuple(order)
-        self.log(f"[mission 3] gap order {describe(order)} (cost {c0:.0f}, next {c1:.0f}, "
+        comparison = "next first width" if first_gap else "next"
+        self.log(f"[mission 3] gap order {describe(order)} (cost {c0:.0f}, {comparison} {c1:.0f}, "
                  f"{n:.0f} pts, {self.finder.n_clouds} clouds, {self.finder.n_dropped} dropped, "
                  f"{getattr(self, '_tf_late', 0)} latest-tf) floor/pit N->S: {self.finder.coverage()}")
 
@@ -181,21 +192,30 @@ class Mission3(Mission):
         """Correct one take-off axis per short pulse and remeasure only after the gait settles."""
         deadline = time.monotonic() + timeout
         r0 = self.respawns
-        while self.respawns == r0 and time.monotonic() < deadline:
-            if not self.localized():
-                self.nav.settle(0.2)
-                continue
-            p = self.m_pose()
+        while self.respawns == r0:
+            p = self.m_pose() if self.localized() else None
             if p is None:
+                if time.monotonic() >= deadline:
+                    break
+                self.nav.settle(0.2)
                 continue
             dx, dy = x - p[0], y - p[1]
             eyaw = wrap(yaw - p[2])
-            if -tol_far <= dy <= TOL_CLOSE and abs(dx) <= TOL_SIDE and abs(eyaw) <= YAW_TOL + math.radians(1):
+            y_ok = -tol_far <= dy <= TOL_CLOSE
+            x_ok = abs(dx) <= TOL_SIDE
+            if y_ok and x_ok and abs(eyaw) <= YAW_TOL + math.radians(1):
                 return p
+            if time.monotonic() >= deadline:
+                break  # Evaluate the final settled pose without sending another pulse.
             vx = vy = wz = 0.0
-            if not -tol_far <= dy <= TOL_CLOSE or abs(dx) > TOL_SIDE:
-                # Clear the near edge first. Leave an already acceptable axis alone.
-                if dy > TOL_CLOSE or abs(dx) <= TOL_SIDE:
+            turn_first = -tol_far - 0.12 <= dy <= TOL_CLOSE and abs(eyaw) > math.radians(20)
+            if (y_ok and x_ok) or turn_first:
+                # Turn first only near the take-off band. Repeated turns can drift
+                # north, so recover distance from the wall before turning again.
+                wz = math.copysign(MIN_MOVE[2], eyaw)
+                duration = min(0.22, max(0.10, 0.55 * abs(eyaw) / abs(wz)))
+            else:
+                if not y_ok:
                     dx = 0.0
                     dy += (tol_far - TOL_CLOSE) / 2
                 else:
@@ -205,12 +225,9 @@ class Mission3(Mission):
                 speed = max(MIN_MOVE[:2])
                 vx, vy = speed * (c * dx + sn * dy) / distance, speed * (-sn * dx + c * dy) / distance
                 duration = min(0.35, max(0.14, 0.55 * distance / speed))
-            else:
-                wz = math.copysign(MIN_MOVE[2], eyaw)
-                duration = min(0.22, max(0.10, 0.55 * abs(eyaw) / abs(wz)))
             self.log(f"[mission 3] adjust ({p[0]:.2f}, {p[1]:.2f}, {math.degrees(p[2]):.1f} deg), "
                      f"pulse ({vx:.2f}, {vy:.2f}, {wz:.2f}) for {duration:.2f}s")
-            until = time.monotonic() + duration
+            until = min(deadline, time.monotonic() + duration)
             try:
                 while self.respawns == r0 and time.monotonic() < until:
                     send_cmd(self, vx, vy, wz)
@@ -314,14 +331,29 @@ class Mission3(Mission):
                 p = self.nav.pose()
             at_door = (p is not None and 12.0 < p[0] < ENTRY_PRE[0] + 0.3
                        and abs(p[1] - ENTRY_PRE[1]) < 0.35)
-            if not at_door and not self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=150.0,
-                                                  final_yaw=math.pi, abort=fell):
-                return "respawned" if fell() else "failed"
+            if not at_door:
+                reached = self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=150.0, final_yaw=math.pi, abort=fell)
+                if not reached and start_respawns and not fell():
+                    self.log("[mission 3] replanning the entrance approach after respawn")
+                    self.nav.settle(0.6)
+                    reached = self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=60.0, final_yaw=math.pi, abort=fell)
+                if not reached:
+                    return "respawned" if fell() else "failed"
             if fell() or not self.drive(*ENTRY_IN, math.pi, tol=0.10, vmax=0.45) or fell():
                 return "respawned" if fell() else "failed"
             self.log("[mission 3] inside")
-            self.nav.turn_to(SOUTH, tol_deg=8.0)
-            self.scan_gaps()                          # standing on the first walkway, the room ahead
+            self.nav.settle(0.5)
+            if self.localized() and not fell():
+                # The entrance rotation can coast out of tolerance. Confirm the
+                # stopped heading before scanning, then let place() align the feet.
+                turned = turn_to_stopped(self.nav, SOUTH, tol_deg=6.0, timeout=10.0, label="mission 3")
+                pose = self.nav.pose()
+                if pose is not None:
+                    self.log(f"[mission 3] entrance turn {'settled' if turned else 'incomplete'} "
+                             f"at {math.degrees(pose[2]):.1f} deg")
+            if fell():
+                return "respawned"
+            self.scan_gaps(first_gap=True)            # standing on the first walkway, the room ahead
         for k, jx in enumerate(JUMP_XS):
             if k < first:
                 continue
@@ -329,6 +361,7 @@ class Mission3(Mission):
             bias = jump_bias(width)
             i = GAP_IDS[k]
             ty = hi + BEFORE
+            tol_far = far_takeoff_tolerance(width, bias)
             p = self.nav.pose()
             if p is None:
                 return "respawned" if fell() else "failed"
@@ -341,17 +374,26 @@ class Mission3(Mission):
                     # step east and on without stopping (a waypoint 0.3 m south, same strip)
                     if not self.drive(WALK_X, p[1] - 0.3, SOUTH, tol=0.15, vmax=0.5, through=True):
                         return "respawned" if fell() else "failed"
-                # End the continuous walk well behind the edge. Waiting for perfect heading
-                # while moving can carry G1 past the edge before its first stopped measurement.
-                if not self.drive(jx, ty + 0.32, SOUTH, tol=0.12, vmax=V_COLUMN, yaw_tol=math.pi):
+                # Reach the back of the take-off band under the continuous gait.
+                # Short standstill pulses often make no forward progress here.
+                approach_y = ty + tol_far + 0.02
+                if not self.drive(jx, approach_y, SOUTH, tol=0.08, vmax=V_COLUMN, yaw_tol=math.pi):
                     return "respawned" if fell() else "failed"
             self.nav.settle(0.8)
-            # the jump makes up a far stand only up to MAX_TARGET (gap 5 stood 0.45 m back, jumped
-            # the capped 1.75 m and landed 0.14 m past the edge)
-            tol_far = max(0.04, min(POS_TOL, MAX_TARGET - (BEFORE + (hi - lo) + PAST + bias) - 0.02)) + 0.05
 
             p = self.place(jx, ty, SOUTH, tol_far)
-            if p is None:
+            if fell():
+                return "respawned"
+            if k == 0 and not self.first_gap_confirmed:
+                self.log("[mission 3] gap 1: checking uncertain width from the take-off stance")
+                self.scan_gaps(seconds=2 * SCAN_S, first_gap=True)
+                if fell() or not self.first_gap_confirmed:
+                    self.log("[mission 3] gap 1: width still uncertain, holding position")
+                    return "respawned" if fell() else "failed"
+                lo, hi, width = self.course()[k]
+                bias = jump_bias(width)
+                p = self.place(jx, hi + BEFORE, SOUTH, far_takeoff_tolerance(width, bias))
+            if p is None or fell():
                 self.log(f"[mission 3] gap {i}: take-off pose outside limits, holding position")
                 return "respawned" if fell() else "failed"
             before = p[1] - hi                       # measured distance behind the edge
@@ -360,6 +402,21 @@ class Mission3(Mission):
                      f"{math.degrees(p[2]):.0f} deg), {before:.2f} m before edge -> jump {target:.2f} m")
             r = self.jr.jump(target)
             self.log(f"[mission 3] gap {i}: {r.reason}, max tilt {r.max_tilt_deg:.0f} deg")
+            if self.jr.requested and r.reason != "no /joint_states or /imu":
+                previous = None
+                largest_gap = 0.0
+                gap_phase = None
+                for stamp, stage, phase, _, _, tilt, *_ in self.jr.trace:
+                    if tilt > 45:
+                        break
+                    if stage != "policy" or stamp < self.jr.t_req:
+                        continue
+                    if previous is not None and stamp - previous > largest_gap:
+                        largest_gap = stamp - previous
+                        gap_phase = phase
+                    previous = stamp
+                self.log(f"[mission 3] gap {i}: after request before 45 deg, "
+                         f"largest sample interval {largest_gap * 1000:.0f} ms (phase {gap_phase})")
             if fell() or not r.ok:
                 # a fall respawns G1 after 5 s (sim) below 0.3 m, ~15 s wall at the sim's real-time
                 # factor: wait for it rather than walk blind
@@ -413,14 +470,15 @@ class Mission3(Mission):
                 self.nav.settle(1.0)
                 self.nav.wait_localized(timeout=10.0)
                 continue
-            self.nav.settle(1.0)                     # localizer re-seeds at (16, 11)
-            self.nav.wait_localized(timeout=20.0)
-            end = time.monotonic() + 20.0             # TF can still hold the pre-respawn pose
+            self.nav.settle(1.0)
+            # A pose can return before the localizer has locked again, or still
+            # refer to the old location. Wait for both before using another attempt.
+            end = time.monotonic() + 75.0
             while time.monotonic() < end:
-                p = self.nav.pose(1.0)
+                p = self.nav.pose(1.0) if self.localized() else None
                 if p is not None and math.hypot(p[0] - 16.0, p[1] - 11.0) < 1.0:
                     break
-                time.sleep(0.2)
+                self.nav.settle(0.2)
         self.stop()
         return MissionResult(self.MISSION, status=FAIL,
                              detail=f"Jump course stopped after {MAX_ATTEMPTS} attempts")
