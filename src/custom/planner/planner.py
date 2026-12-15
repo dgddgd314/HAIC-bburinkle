@@ -1,17 +1,20 @@
 """Instruction -> ordered mission list.
 
-The team writes the instruction itself (rulebook: the order is the team's choice), always in this form:
+The team writes the instruction (rulebook: the order is the team's choice).  The TA notice of 12/16
+forbids naming missions by number, so it describes the robot's actions in plain sentences, one task
+per sentence, for example:
 
-    Do missions 3, 6, 1, 2, 4, 5 in this order. Mission 1 goal is (15.5, 18.0). Mission 2 color is green.
+    First, cross the cliff course by jumping over the gaps. Next, kick the soccer ball into the goal.
+    Next, walk to the point (15.5, 18.0). Next, find the green cone in the cone room and stop in
+    front of it. Next, find out which room is the classroom and carry the pencil there. Finally, use
+    the Panda arm to put the pencil into the pencil holder.
 
-so the planner only has to copy the order, the mission 1 point and the mission 2 colour exactly.
+1. A local LLM (Ollama, model HAIC_PLANNER_MODEL, default qwen3.5:4b; server OLLAMA_HOST) reads it
+   and answers, in a JSON schema, the tasks in order (by task name), the point and the cone colour.
+2. The same text is read sentence by sentence with keywords.  If the LLM is unavailable, invalid or
+   disagrees with the text, the keyword result is used (HAIC_REQUIRE_LLM=1: refuse instead).
 
-1. A local LLM (Ollama, model HAIC_PLANNER_MODEL, default qwen3.5:4b; server OLLAMA_HOST) reads the
-   instruction; its answer is forced into a JSON schema.
-2. The answer is checked against the same values read from the text with a regex.  If the LLM is
-   unavailable, its answer is invalid, or it disagrees with the text, the regex result is used.
-
-    plan("Do missions 2, 6, 1 in this order. Mission 1 goal is (14.2, 7.7). Mission 2 color is blue.")
+    plan("Find the blue cone and stop in front of it. Then score a goal. Finally walk to (14.2, 7.7).")
     -> [(2, {"color": "blue"}), 6, (1, {"goal": [14.2, 7.7]})]
 """
 from __future__ import annotations
@@ -27,33 +30,62 @@ import urllib.request
 
 COLORS = ("green", "blue", "orange")
 NUM = r"[-+]?\d+(?:\.\d+)?"
-ORDER_RE = re.compile(r"missions?\s*((?:[1-6]\b[\s,]*(?:and|then|->|→)?[\s,]*)+)", re.I)
 GOAL_RE = re.compile(rf"[(\[]\s*({NUM})\s*,\s*({NUM})\s*[)\]]")
-COLOR_FIELD = re.compile(r"\bmission\s*2(?:'s)?\s+(?:target\s+)?(?:cone\s+)?colou?r\s*(?:is\b\s*|[:=]\s*)?[\"']?([a-z]+)\b", re.I)
-CONE_DESCRIPTION = re.compile(
-    r"\b(?!(?:a|an|the|traffic|target)\b)([a-z]+)(?:[- ]colou?red)?\s+(?:traffic\s+)?cones?\b", re.I)
-CONE_PREDICATE = re.compile(
-    r"\b(?:cones?\s+(?:(?:that|which)\s+)?(?:is|in|colou?red)\s+|mission\s*2\s*[:,=]\s*)([a-z]+)\b", re.I)
+COLOR_RE = re.compile(r"\b(green|blue|orange)\b", re.I)
 
-SYSTEM_PROMPT = """You read one instruction for a humanoid robot and copy three things from it into JSON:
-- "order": the mission numbers (1-6) in exactly the order they are written. Do not reorder, add or drop any.
-- "goal": the two numbers of the mission 1 point [x, y], or null if mission 1 is not in the order.
-- "color": the mission 2 cone colour (green, blue or orange), or null if mission 2 is not in the order.
+# task name (what the LLM answers) -> mission id used by main.py
+TASKS = {
+    "walk_to_point": 1,
+    "cone": 2,
+    "cliff": 3,
+    "rooms_delivery": 4,
+    "pencil_holder": 5,
+    "soccer": 6,
+}
+# keyword check, tried in this order on each sentence (the point sentence is the one with (x, y);
+# both pencil tasks mention the pencil: the holder / Panda arm one is the insertion task)
+KEYWORDS = (
+    (1, re.compile(rf"[(\[]\s*{NUM}\s*,\s*{NUM}\s*[)\]]")),
+    (5, re.compile(r"holder|pencil cup|panda|robot arm|\barm\b|insert", re.I)),
+    (2, re.compile(r"\bcones?\b", re.I)),
+    (4, re.compile(r"classroom|cafeteria|nurse|which room|rooms?\b|deliver", re.I)),
+    (3, re.compile(r"cliff|gaps?\b|jump", re.I)),
+    (6, re.compile(r"soccer|football|\bball\b|kick|score|\bgoal\b", re.I)),
+)
+# sentence ends (not decimal points) and "then" / "after that" joints inside a sentence
+SPLIT_RE = re.compile(r"(?:\.(?!\d)|[;!?\n])|,?\s*\b(?:and then|then|after that|afterwards)\b", re.I)
+
+SYSTEM_PROMPT = """You plan tasks for a humanoid robot. The instruction lists tasks in plain sentences.
+Copy them into JSON:
+- "order": the tasks in exactly the order they are written, each once, using these names:
+  walk_to_point  = walk to a point given as (x, y)
+  cone           = find the cone of a colour in the cone room and stop in front of it
+  cliff          = cross the cliff course by jumping over the gaps
+  rooms_delivery = find out which room is the classroom (rooms: classroom, nurse's office, cafeteria) and carry the pencil there
+  pencil_holder  = use the Panda robot arm to put the pencil into the pencil holder
+  soccer         = kick / push the ball into the soccer goal
+  Do not reorder, add or drop any task.
+- "goal": the two numbers [x, y] of the walk_to_point task, or null if there is none.
+- "color": the cone colour (green, blue or orange), or null if there is no cone task.
 """
 
 FEW_SHOT = [
-    ("Do missions 3, 6, 1, 2, 4, 5 in this order. Mission 1 goal is (15.5, 18.0). Mission 2 color is green.",
-     {"order": [3, 6, 1, 2, 4, 5], "goal": [15.5, 18.0], "color": "green"}),
-    ("Do missions 2, 1 in this order. Mission 1 goal is (14.2, 7.7). Mission 2 color is orange.",
-     {"order": [2, 1], "goal": [14.2, 7.7], "color": "orange"}),
-    ("Do missions 5, 3 in this order.",
-     {"order": [5, 3], "goal": None, "color": None}),
+    ("First, cross the cliff course by jumping over the gaps. Next, kick the soccer ball into the goal. "
+     "Next, walk to the point (15.5, 18.0). Next, find the green cone in the cone room and stop in front of it. "
+     "Next, find out which room is the classroom and carry the pencil there. "
+     "Finally, use the Panda arm to put the pencil into the pencil holder.",
+     {"order": ["cliff", "soccer", "walk_to_point", "cone", "rooms_delivery", "pencil_holder"],
+      "goal": [15.5, 18.0], "color": "green"}),
+    ("Find the orange cone and stop in front of it. Then walk to (14.2, 7.7).",
+     {"order": ["cone", "walk_to_point"], "goal": [14.2, 7.7], "color": "orange"}),
+    ("Put the pencil into the pencil holder with the robot arm. After that, jump across the cliff gaps.",
+     {"order": ["pencil_holder", "cliff"], "goal": None, "color": None}),
 ]
 
 SCHEMA = {
     "type": "object",
     "properties": {
-        "order": {"type": "array", "items": {"type": "integer", "enum": [1, 2, 3, 4, 5, 6]}},
+        "order": {"type": "array", "items": {"type": "string", "enum": list(TASKS)}},
         "goal": {"type": ["array", "null"], "items": {"type": "number"}},
         "color": {"type": ["string", "null"], "enum": [*COLORS, None]},
     },
@@ -65,16 +97,16 @@ def to_steps(order, goal, color) -> list:
     """Validated plan: [(1, {"goal": [x, y]}), (2, {"color": c}), 3, ...]; ValueError if unusable."""
     order = [int(n) for n in order or []]
     if not order or any(not 1 <= n <= 6 for n in order) or len(set(order)) != len(order):
-        raise ValueError(f"bad mission order {order}")
+        raise ValueError(f"bad task order {order}")
     steps = []
     for n in order:
         if n == 1:
             if not goal or len(goal) != 2:
-                raise ValueError("mission 1 has no (x, y) goal")
+                raise ValueError("the walk-to-point task has no (x, y)")
             steps.append((1, {"goal": [float(goal[0]), float(goal[1])]}))
         elif n == 2:
             if str(color or "").lower() not in COLORS:
-                raise ValueError("mission 2 has no colour (green, blue or orange)")
+                raise ValueError("the cone task has no colour (green, blue or orange)")
             steps.append((2, {"color": str(color).lower()}))
         else:
             steps.append(n)
@@ -82,43 +114,64 @@ def to_steps(order, goal, color) -> list:
 
 
 class ConeColorError(ValueError):
-    """M2 명령에 사용할 색을 원문에서 확정할 수 없을 때 발생한다."""
+    """콘 색을 원문에서 하나로 정할 수 없을 때 발생한다."""
+
+
+def _clauses(instruction: str) -> list[str]:
+    return [c.strip() for c in SPLIT_RE.split(instruction) if c and c.strip()]
+
+
+def classify(clause: str) -> int | None:
+    for n, pattern in KEYWORDS:
+        if pattern.search(clause):
+            return n
+    return None
 
 
 def requested_cone_color(instruction: str) -> str:
-    """명시적인 M2 색을 우선하고, 자유 문장에서는 하나의 콘 색만 허용한다."""
-    colors = COLOR_FIELD.findall(instruction)
-    if not colors:
-        colors = CONE_PREDICATE.findall(instruction) or CONE_DESCRIPTION.findall(instruction)
-    values = {word.lower() for word in colors}
-    if len(values) == 1 and values <= set(COLORS):
+    """콘 문장에 적힌 색 하나를 돌려준다."""
+    cone = [c for c in _clauses(instruction) if classify(c) == 2]
+    values = {w.lower() for c in (cone or [instruction]) for w in COLOR_RE.findall(c)}
+    if len(values) == 1:
         return values.pop()
     supplied = ", ".join(sorted(values)) or "(없음)"
-    raise ConeColorError(f"M2 콘 색을 확인하세요. 입력값 {supplied}. 가능한 색은 green, blue, orange입니다.")
+    raise ConeColorError(f"콘 색을 확인하세요. 입력값 {supplied}. 가능한 색은 green, blue, orange입니다.")
 
 
 def rule_plan(instruction: str) -> list:
-    """팀의 정형 명령에서 순서와 좌표, 지정한 콘 색을 읽는다."""
-    m = ORDER_RE.search(instruction)
-    order = [int(d) for d in re.findall(r"[1-6]", m.group(1))] if m else []
+    """문장마다 키워드로 작업을 읽어 순서와 좌표, 콘 색을 정한다."""
+    order = []
+    for clause in _clauses(instruction):
+        n = classify(clause)
+        if n is not None and n not in order:
+            order.append(n)
     g = GOAL_RE.search(instruction)
-    color = requested_cone_color(instruction) if 2 in order or COLOR_FIELD.search(instruction) else None
+    color = requested_cone_color(instruction) if 2 in order else None
     return to_steps(order, g and [g.group(1), g.group(2)], color)
 
 
 def _ollama_host() -> str:
-    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+    # default: the team GPU server's Ollama through the tunnel custom/gpu/gpu_link.py opens
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11435")
     return (host if host.startswith("http") else "http://" + host).rstrip("/")
 
 
 def _ensure_ollama(wait: float = 15.0) -> None:
-    """Start `ollama serve` if the binary is installed but the server is not answering."""
+    """Wait for the GPU server tunnel (up to HAIC_LLM_WAIT s, default 240: bringup opens it and may
+    have to start the server's services); for a local Ollama start `ollama serve` if not running."""
     host = _ollama_host()
-    try:
-        urllib.request.urlopen(host + "/api/version", timeout=2).close()
-        return
-    except Exception:                                    # noqa: BLE001 - not running yet
-        pass
+    remote = host.endswith(":11435")
+    deadline = time.monotonic() + (float(os.environ.get("HAIC_LLM_WAIT", "240")) if remote else 0)
+    while True:
+        try:
+            urllib.request.urlopen(host + "/api/version", timeout=2).close()
+            return
+        except Exception:                                # noqa: BLE001 - not running yet
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(1.0)
+    if remote:
+        raise RuntimeError(f"team GPU server LLM not reachable at {host} (custom/gpu/gpu_link.py)")
     exe = shutil.which("ollama")
     if exe is None:
         raise RuntimeError("ollama is not installed")
@@ -149,42 +202,43 @@ def llm_plan(instruction: str, timeout: float = 60.0) -> list:
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         reply = json.loads(json.loads(r.read())["message"]["content"])
-    return to_steps(reply.get("order"), reply.get("goal"), reply.get("color"))
+    order = [TASKS[name] for name in reply.get("order") or []]
+    return to_steps(order, reply.get("goal"), reply.get("color"))
 
 
 def plan(instruction: str) -> list:
-    """LLM 계획을 원문의 좌표·콘 색과 대조한 후 미션 순서를 반환한다."""
+    """LLM 계획을 원문의 문장별 키워드·좌표·콘 색과 대조한 후 미션 순서를 반환한다."""
     instruction = (instruction or "").strip()
     try:
         rules = rule_plan(instruction)
     except ConeColorError:
         raise
     except ValueError as exc:
-        print(f"[planner] regex check could not read the sentence ({exc})", file=sys.stderr, flush=True)
+        print(f"[planner] keyword check could not read the text ({exc})", file=sys.stderr, flush=True)
         rules = None
     try:
         steps = llm_plan(instruction)
         written = {round(float(v), 3) for v in re.findall(NUM, instruction)}
-        for step in steps:                                # never run a goal the LLM made up
+        for step in steps:                                # never run a point the LLM made up
             if isinstance(step, tuple) and step[0] == 1 and \
                     any(round(v, 3) not in written for v in step[1]["goal"]):
-                raise ValueError(f"mission 1 goal {step[1]['goal']} is not written in the instruction")
+                raise ValueError(f"point {step[1]['goal']} is not written in the instruction")
             if isinstance(step, tuple) and step[0] == 2:
                 color = requested_cone_color(instruction)
                 if step[1]["color"] != color:
-                    raise ValueError(f"M2 입력 색은 {color}인데 플래너가 {step[1]['color']}를 선택했습니다.")
+                    raise ValueError(f"콘 색은 {color}인데 플래너가 {step[1]['color']}를 선택했습니다.")
         if rules is None or steps == rules:
             print(f"[planner] LLM plan: {steps}", file=sys.stderr, flush=True)
             return steps
         print(f"[planner] LLM plan {steps} differs from the text {rules}; using the text",
               file=sys.stderr, flush=True)
-    except Exception as exc:                              # noqa: BLE001 - no LLM: the regex
+    except Exception as exc:                              # noqa: BLE001 - no LLM: the keywords
         print(f"[planner] LLM failed ({type(exc).__name__}: {exc})", file=sys.stderr, flush=True)
         if rules is None or os.environ.get("HAIC_REQUIRE_LLM") == "1":
             raise
     if os.environ.get("HAIC_REQUIRE_LLM") == "1":
         raise ValueError("Team LLM plan disagreed with the written instruction; please resubmit.")
-    print(f"[planner] regex plan: {rules}", file=sys.stderr, flush=True)
+    print(f"[planner] keyword plan: {rules}", file=sys.stderr, flush=True)
     return rules
 
 

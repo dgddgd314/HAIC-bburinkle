@@ -43,13 +43,14 @@ from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E4
 from custom.perception.cones import CONE_SLOTS, goal_for
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd  # noqa: E402
-from custom.mission_6.stance_turn import turn_to_stopped  # noqa: E402
+from custom.navigation.stance_turn import turn_to_stopped  # noqa: E402
 from custom.jump.jump_runner import JumpRunner  # noqa: E402
 from custom.mission_3.gap_finder import (GapFinder, cloud_to_map, cloud_xyz, describe,  # noqa: E402
                                          gap_bands, jump_bias, GAP_WIDTHS)
 
 ENTRY_PRE = (14.6, 20.13)         # 0.85 m before the door on its centre line: the last leg is straight west
                                   # (a 75 deg turn at the door carried G1 into the north door post, sim NaN)
+V_ENTRY = float(os.environ.get("M3_V_ENTRY", "0.6"))   # m/s through the entrance door (was 0.45)
 ENTRY_IN = (12.3, 20.2)           # just inside the door (strip y 19.60-20.75): turn south here, then walk
                                   # 0.3 m to gap 1 (heading is corrected while walking)
 GAP_IDS = (1, 3, 5)                # positions jumped in the east column
@@ -74,7 +75,12 @@ POS_TOL = 0.20                    # too far back: a longer jump (MAX_TARGET may 
 TOL_CLOSE = 0.08                  # too close to the edge (toe margin ~0.15 m at BEFORE)
 TOL_SIDE = 0.10                   # sideways: landings stay >= ~0.15 m from the floor seams (JUMP_XS)
 YAW_TOL = math.radians(4.0)       # the jump goes where G1 faces: 9 deg landed 0.57 m sideways (seam)
-V_CORRIDOR = 0.65                 # m/s, brake at turns between the cone room and cliff entrance
+MARCH_VX = float(os.environ.get("M3_MARCH_VX", "0.22"))  # m/s real = 0.11 policy units: gait phase on
+MARCH_S = float(os.environ.get("M3_MARCH_S", "1.0"))   # s of marching in place when the feet stay apart
+STAND_VX = 0.004                  # m/s real: above the wrapper idle deadband, far below any motion
+STAND_S = float(os.environ.get("M3_STAND_S", "1.5"))   # s of standing mode before each jump (0: off)
+SQUARE_OK_CM = 3.0                # left-right fore/aft offset accepted without a march
+V_CORRIDOR = float(os.environ.get("M3_V_CORRIDOR", "1.0"))   # m/s (main 0.65; 1.5 overshot the cone-room exit 3/3 with the sensor walk node, 12/16)
 V_DRIVE, VY_DRIVE, W_DRIVE = 0.6, 0.4, 1.0     # holonomic moves inside the cliff room (1.0 m/s overshot into gap 3)
 V_COLUMN = 0.75                   # m/s, south along the east column to each take-off point (braking 0.6 m/s^2)
 VX_BACK = 0.25                    # backwards walking is the least stable
@@ -188,10 +194,44 @@ class Mission3(Mission):
         super().log(text if t0 is None else f"{time.monotonic() - t0:6.1f}s {text}")
 
     # ------------------------------------------------------------------ motion helpers
+    def _stance_fore(self):
+        q = self.jr.last_q
+        return None if q is None else 100.0 * self.jr.stance(q)["fore"]
+
+    def _hold_cmd(self, vx, seconds):
+        until = time.monotonic() + seconds
+        r0 = self.respawns
+        try:
+            while time.monotonic() < until and self.respawns == r0:
+                send_cmd(self, vx, 0.0, 0.0)
+                time.sleep(0.04)
+        finally:
+            self.stop()
+
+    def square_feet(self):
+        """Square the feet before the jump ramp (the wrapper's idle hold freezes them where the gait
+        stopped, left foot 3-14 cm ahead; squaring them in the ramp turns the pelvis and the jump goes
+        diagonal). Standing mode first (a tiny command keeps the walking policy running, gait phase
+        off); if still apart, one march in place (gait phase on, below the 0.2 m/s start-up dead zone)
+        and standing mode again."""
+        fmt = lambda f: "?" if f is None else f"{f:+.1f}"          # noqa: E731
+        f0 = self._stance_fore()
+        self._hold_cmd(STAND_VX, STAND_S)
+        self.nav.settle(0.3)
+        f1 = self._stance_fore()
+        msg = f"[mission 3] squaring feet: left ahead {fmt(f0)} -> {fmt(f1)} cm"
+        if f1 is not None and abs(f1) > SQUARE_OK_CM and MARCH_S > 0:
+            self._hold_cmd(MARCH_VX, MARCH_S)
+            self._hold_cmd(STAND_VX, STAND_S)
+            self.nav.settle(0.3)
+            msg += f" -> march -> {fmt(self._stance_fore())} cm"
+        self.log(msg)
+
     def place(self, x, y, yaw, tol_far, timeout=18.0):
         """Correct one take-off axis per short pulse and remeasure only after the gait settles."""
         deadline = time.monotonic() + timeout
         r0 = self.respawns
+        stretch, last = 1.0, None        # pulses lengthen while G1 does not move (standing feet)
         while self.respawns == r0:
             p = self.m_pose() if self.localized() else None
             if p is None:
@@ -225,6 +265,11 @@ class Mission3(Mission):
                 speed = max(MIN_MOVE[:2])
                 vx, vy = speed * (c * dx + sn * dy) / distance, speed * (-sn * dx + c * dy) / distance
                 duration = min(0.35, max(0.14, 0.55 * distance / speed))
+            if last is not None:
+                moved = math.hypot(p[0] - last[0], p[1] - last[1]) > 0.02 or abs(wrap(p[2] - last[2])) > math.radians(2)
+                stretch = 1.0 if moved else min(stretch * 1.6, 4.0)
+            last = p
+            duration *= stretch
             self.log(f"[mission 3] adjust ({p[0]:.2f}, {p[1]:.2f}, {math.degrees(p[2]):.1f} deg), "
                      f"pulse ({vx:.2f}, {vy:.2f}, {wz:.2f}) for {duration:.2f}s")
             until = min(deadline, time.monotonic() + duration)
@@ -326,7 +371,10 @@ class Mission3(Mission):
                 self.nav.settle(0.5)
                 # Cross the cone-room doorway on its centre line before turning
                 # west. The diagonal shortcut leaves only 0.30 m wall clearance.
-                if not self.nav.go_to(15.5, 21.8, then=((15.5, 20.25),), tol=0.12, abort=fell):
+                # one path through the doorway point to the entrance approach (no stop between:
+                # nav brakes to ~0.5 m/s for the 90 deg corner)
+                if not self.nav.go_to(15.5, 21.8, then=((15.5, 20.25), ENTRY_PRE), tol=0.15,
+                                      final_yaw=math.pi, abort=fell):
                     return "respawned" if fell() else "failed"
                 p = self.nav.pose()
             at_door = (p is not None and 12.0 < p[0] < ENTRY_PRE[0] + 0.3
@@ -339,7 +387,7 @@ class Mission3(Mission):
                     reached = self.nav.go_to(*ENTRY_PRE, tol=0.15, timeout=60.0, final_yaw=math.pi, abort=fell)
                 if not reached:
                     return "respawned" if fell() else "failed"
-            if fell() or not self.drive(*ENTRY_IN, math.pi, tol=0.10, vmax=0.45) or fell():
+            if fell() or not self.drive(*ENTRY_IN, math.pi, tol=0.10, vmax=V_ENTRY) or fell():
                 return "respawned" if fell() else "failed"
             self.log("[mission 3] inside")
             self.nav.settle(0.5)
@@ -400,6 +448,21 @@ class Mission3(Mission):
             target = min(before + (hi - lo) + PAST + bias, MAX_TARGET)
             self.log(f"[mission 3] gap {i} ({hi - lo:.2f} m): at ({p[0]:.2f}, {p[1]:.2f}, "
                      f"{math.degrees(p[2]):.0f} deg), {before:.2f} m before edge -> jump {target:.2f} m")
+            if STAND_S > 0 and not fell():
+                # The wrapper's idle hold freezes the feet where the gait stopped (left foot 3-14 cm
+                # ahead); squaring them in the jump ramp turns the pelvis and the jump goes diagonal.
+                self.square_feet()
+                q = self.nav.pose()
+                if q is None or fell():
+                    return "respawned" if fell() else "failed"
+                if q[1] - hi < BEFORE - TOL_CLOSE or abs(q[0] - jx) > TOL_SIDE + 0.05:
+                    self.log(f"[mission 3] gap {i}: moved to ({q[0]:.2f}, {q[1]:.2f}) while squaring, holding")
+                    return "failed"
+                p = q
+                before = p[1] - hi
+                target = min(before + (hi - lo) + PAST + bias, MAX_TARGET)
+                self.log(f"[mission 3] gap {i}: after squaring at ({p[0]:.2f}, {p[1]:.2f}, "
+                         f"{math.degrees(p[2]):.0f} deg), {before:.2f} m before edge -> jump {target:.2f} m")
             r = self.jr.jump(target)
             self.log(f"[mission 3] gap {i}: {r.reason}, max tilt {r.max_tilt_deg:.0f} deg")
             if self.jr.requested and r.reason != "no /joint_states or /imu":

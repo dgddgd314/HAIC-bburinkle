@@ -3,7 +3,10 @@
 sensors:
   g1:
     camera:                 # Intel RealSense D435i (colour + depth) on the head's camera mount
-      pitch_deg: 35.0       # downward tilt: 0 = level, 36.8 = the mount's own slot (mostly floor)
+      pitch_deg: 26.0       # downward tilt: 0 = level, 36.8 = the mount's own slot (mostly floor).
+                            # 26 (was 35, 12/16): our sensor walk node stands with the torso ~9 deg further
+                            # forward than the TA wrapper's held idle pose; 26 gives the standing view the
+                            # missions were tuned with (M6 keeper out of view at 35)
       forward_m: 0.0        # moved forward (+) / back (-) from the mount's slot
       up_m: 0.0
     lidar:                  # Ouster on top of the head: OS0-32 (wide 90 deg FOV), OS1-32 (45 deg),

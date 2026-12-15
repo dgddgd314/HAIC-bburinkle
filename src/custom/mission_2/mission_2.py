@@ -16,14 +16,15 @@ from std_msgs.msg import Empty  # noqa: E402
 
 from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
-from custom.mission_6.stance_turn import turn_to_stopped  # noqa: E402
+from custom.navigation.stance_turn import turn_to_stopped  # noqa: E402
 from custom.perception.cones import CONE_SLOTS, ConeDetector, goal_for, slot_of  # noqa: E402
 
 DOOR_VIEW = (15.5, 20.15)        # mission 2 start, in front of the cone-room door, facing +y
 INSIDE_VIEW = (15.5, 22.3)       # closer look if the first one is unsure
 GOAL_TOL = 0.10                  # success box is 0.5 x 0.5 m (+-0.25)
 RETRY_TOL = 0.18
-V_MAX, W_MAX = 0.6, 0.9          # real m/s, rad/s (fast walking policy, navigation/walk_cmd.py)
+V_MAX, W_MAX = 1.8, 1.6          # real m/s, rad/s (fast walking policy, navigation/walk_cmd.py)
+V_ROOM = 1.0                      # m/s inside the cone room: G1 coasts on after a stop (sensor walk node, 12/16)
 
 
 class Mission2(Mission):
@@ -101,6 +102,7 @@ class Mission2(Mission):
         # Brake and turn clear of the cone. Follow the final short, straight approach
         # with the same slow step-and-settle feedback used for navigation stop drift.
         staging = (gx, gy - 0.65)
+        self.nav.v_max = min(self.nav.v_max, V_ROOM)
         for _ in range(2):
             self.nav.go_to(*staging, tol=0.15, timeout=120.0, final_yaw=math.pi / 2)
             self.nav.settle(0.6)

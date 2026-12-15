@@ -13,6 +13,8 @@ sys.path.insert(0, str(SRC_ROOT))
 from mission_api import Mission, MissionResult, run_standalone
 
 PROMPT = "Pick up the wooden pencil and place it inside the gray square pencil holder."
+# Policy calls (5 actions x 0.1 s each). 60 ran out before the release on the laptop (12/15).
+MAX_CHUNKS = 150
 
 
 class Mission5(Mission):
@@ -47,11 +49,13 @@ class Mission5(Mission):
             self.create_subscription(kind, topic, lambda msg, k=key: store(k, msg), qos_profile_sensor_data)
         command = self.create_publisher(Float64MultiArray, "/panda/eef_delta_command", 1)
         uri = os.environ.get("M5_POLICY_URL", "ws://127.0.0.1:18055")
+        from custom.gpu.gpu_link import wait_for_server
+        wait_for_server(uri, log=self.log)
         with connect(uri, compression=None, open_timeout=10) as ws:
             ws.recv(timeout=10)  # OpenPI sends metadata before the first observation.
             closed = False
             release_steps = 0
-            for _ in range(60):
+            for chunk in range(MAX_CHUNKS):
                 deadline = time.monotonic() + 10
                 while len(latest) < 3 or min(v[0] for v in latest.values()) < time.monotonic() - 2:
                     if time.monotonic() > deadline:
@@ -91,13 +95,20 @@ class Mission5(Mission):
                         opening = dict(zip(fingers.name, fingers.position))
                         if release_steps >= 10 and opening["gripper0_finger_joint1"] > 0.03:
                             # Clear the holder after the learned release, keeping both fingers open.
-                            for _ in range(8):
+                            # (the referee counts any pencil-Panda contact as still held: let the pencil
+                            # drop with the fingers open, then lift well clear of its top)
+                            for _ in range(4):
+                                command.publish(Float64MultiArray(data=[0., 0., 0., 0., 0., 0., -1.]))
+                                time.sleep(0.12)
+                            for _ in range(16):
                                 command.publish(Float64MultiArray(data=[0., 0., 0.4, 0., 0., 0., -1.]))
                                 time.sleep(0.15)
+                            self.log(f"[M5] released after {chunk + 1} policy calls")
                             return self.result()
                     else:
                         release_steps = 0
                     closed |= grip >= 0
+        self.log(f"[M5] stopped at the {MAX_CHUNKS}-call limit (closed={closed}, release steps={release_steps})")
         return self.result()
 
 

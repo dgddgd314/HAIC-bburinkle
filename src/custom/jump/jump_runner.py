@@ -18,6 +18,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+import mujoco
 import numpy as np
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.qos import qos_profile_sensor_data
@@ -69,6 +70,27 @@ class JumpRunner:
                                     callback_group=grp)
         self.log(f"[jump] policy {self.bundle.name} (zero lin vel: {self.pol.zero_lin_vel})")
 
+    def stance(self, q):
+        """Feet in the pelvis frame from joint angles: left-right fore/aft and sideways offsets (m),
+        foot yaw of each foot and their mean, relative to the pelvis heading (deg)."""
+        m = self.est.m
+        if not hasattr(self, "_kd"):
+            self._kd = mujoco.MjData(m)
+        d = self._kd
+        d.qpos[:] = 0
+        d.qpos[3] = 1.0
+        d.qpos[self.est.qadr] = q
+        mujoco.mj_kinematics(m, d)
+        (lx, ly, _), (rx, ry, _) = (d.xpos[b] for b in self.est.feet)
+        yaws = [np.degrees(np.arctan2(d.xmat[b].reshape(3, 3)[1, 0], d.xmat[b].reshape(3, 3)[0, 0]))
+                for b in self.est.feet]
+        return dict(fore=lx - rx, side=ly - ry, yaw_l=yaws[0], yaw_r=yaws[1], yaw_mean=(yaws[0] + yaws[1]) / 2)
+
+    @staticmethod
+    def _fmt_stance(st):
+        return (f"left-right fore/aft {100 * st['fore']:+.1f} cm, width {100 * st['side']:.1f} cm, "
+                f"foot yaw L {st['yaw_l']:+.1f} / R {st['yaw_r']:+.1f} deg")
+
     # ------------------------------------------------------------------ public
     def ready(self, timeout: float = 5.0) -> bool:
         end = time.monotonic() + timeout
@@ -93,6 +115,8 @@ class JumpRunner:
             self.t_req = None
             self.recovered_at = None
             self.max_tilt = 0.0
+            self.yaw_turn = 0.0                          # pelvis yaw change from ramp start to the request
+            self.t_prev = None
             self.respawned = False
             self.result = None
             self.trace = []
@@ -100,7 +124,7 @@ class JumpRunner:
             self.imu_log = [] if os.environ.get("JUMP_TRACE") else None
             self.done.clear()
             self.stage = "ramp"
-        self.log(f"[jump] jump {target:.2f} m")
+        self.log(f"[jump] jump {target:.2f} m; stance before ramp: {self._fmt_stance(self.stance(self.q_ramp0))}")
         # sim time runs at ~0.35x real time under load: the wall-clock guard must be generous
         if not self.done.wait(4.0 * (self.RAMP + self.STANDBY + self.TIMEOUT) + 10.0):
             with self.lock:
@@ -191,6 +215,10 @@ class JumpRunner:
                     eff = []
                 self.raw.append([t, q.tolist(), qd.tolist(), list(eff), None, self.last_imu, time.perf_counter()])
             ts = t - self.t_stage
+            if not self.requested:
+                if self.t_prev is not None:
+                    self.yaw_turn += float(self.est.w[2]) * (t - self.t_prev)
+                self.t_prev = t
             self.trace.append([t, self.stage, self.pol.phase, float(e.height), tuple(int(c) for c in e.contact),
                                float(np.degrees(np.arccos(np.clip(-e.gravity[2], -1, 1)))),
                                float(np.linalg.norm(e.lin_vel)),
@@ -208,6 +236,8 @@ class JumpRunner:
             if not self.requested and ts >= self.STANDBY:
                 self.pol.request(self.jump_target)
                 self.requested, self.t_req = True, t
+                self.log(f"[jump] at request: pelvis turned {np.degrees(self.yaw_turn):+.1f} deg since the ramp; "
+                         f"stance {self._fmt_stance(self.stance(q))}")
             self._send(self.pol.step(e.lin_vel, self.est.w, e.gravity, q, qd, e.height, e.contact,
                                      est_inputs=dict(lin_vel=e.lin_vel, ang_vel=self.est.w, tilt=tilt)))
             if self.requested and self.recovered_at is None and self.pol.phase in (0, 4) and t - self.t_req > 0.3:

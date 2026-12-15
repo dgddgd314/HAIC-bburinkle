@@ -1,4 +1,4 @@
-"""Pulse the final yaw correction and confirm the heading after stopping."""
+"""Pulse the final yaw correction and confirm the heading after stopping (shared by missions 2, 3, 6)."""
 import math
 import time
 
@@ -11,6 +11,7 @@ def turn_to_stopped(nav, yaw_goal, tol_deg=5.0, timeout=15.0, label="M6"):
     progress_yaw = None
     progress_at = time.monotonic()
     turn_floor = MIN_MOVE[2]
+    stretch, last_yaw = 1.0, None   # pulses lengthen while G1 does not turn (standing feet)
     try:
         while time.monotonic() < deadline:
             if nav.interrupted is not None and nav.interrupted.is_set():
@@ -47,9 +48,17 @@ def turn_to_stopped(nav, yaw_goal, tol_deg=5.0, timeout=15.0, label="M6"):
             speed = max(turn_floor, min(nav.w_max, nav.W_ICP, 1.5 * abs(error)))
             send(nav.m, 0.0, 0.0, math.copysign(speed, error))
             if abs(error) < math.radians(25):
-                time.sleep(pulse_seconds)
+                if last_yaw is not None:
+                    turned = abs(math.atan2(math.sin(yaw - last_yaw), math.cos(yaw - last_yaw)))
+                    stretch = 1.0 if turned > math.radians(1.5) else min(stretch * 1.6, 8.0)
+                last_yaw = yaw
+                until = time.monotonic() + pulse_seconds * stretch
+                while time.monotonic() < until:       # keep the command fresh (0.5 s timeout)
+                    send(nav.m, 0.0, 0.0, math.copysign(speed, error))
+                    time.sleep(0.05)
                 nav.settle(0.45)
             else:
+                last_yaw = None
                 time.sleep(0.05)
         nav.log(f"[{label}] Turn timeout: target={math.degrees(yaw_goal):.1f}, pose={nav.pose()}")
         return False

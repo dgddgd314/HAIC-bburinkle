@@ -29,7 +29,7 @@ from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import send  # noqa: E402
 from custom.mission_6.ball_vision import inside_goal
 from custom.mission_6.field_vision import BALL_R, FieldVision, GOAL_BOX  # noqa: E402
-from custom.mission_6.stance_turn import turn_to_stopped
+from custom.navigation.stance_turn import turn_to_stopped
 from custom.mission_6.kick import Kick, t_cross  # noqa: E402
 
 GOAL = (9.25, 1.4)

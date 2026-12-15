@@ -18,12 +18,27 @@ SRC_ROOT = Path(__file__).resolve().parents[2]
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from custom.mission_4.room_scores import assign_rooms, request_scores
+from custom.mission_4.room_scores import ROOMS, assign_rooms, request_scores
 from custom.navigation.nav import Navigator
 from mission_api import FAIL, Mission, MissionResult, run_standalone
 
 # Public doorway geometry in north-to-south order (world metres).
 DOOR_Y = (17.5, 10.5, 3.59)
+V_DOOR = 0.5          # m/s near the doors (arms clear of the jambs)
+V_HALL = float(os.environ.get("M4_V_HALL", "1.5"))   # m/s along the hallway centre x 16.3 (was 0.5)
+# skip the last door when both views already name different rooms this clearly (score margin)
+SKIP_MARGIN = float(os.environ.get("M4_SKIP_MARGIN", "1.5"))
+
+
+def clear_pair(scores, margin):
+    """Two views whose best rooms differ and each beat their runner-up by at least margin."""
+    best = []
+    for sc in scores.values():
+        top = sorted(sc.values(), reverse=True)
+        if len(top) < 2 or top[0] - top[1] < margin:
+            return False
+        best.append(max(sc, key=sc.get))
+    return len(set(best)) == len(best)
 
 
 class Mission4(Mission):
@@ -71,8 +86,10 @@ class Mission4(Mission):
     def run(self) -> MissionResult:
         """Survey the doors and repeat from scratch after a respawn."""
         self.begin_mission(4)
-        nav = Navigator(self, w_max=1.2, interrupted=self.respawned)
+        nav = Navigator(self, v_max=V_DOOR, w_max=1.2, interrupted=self.respawned)
         url = os.environ.get("M4_VLM_URL", "http://127.0.0.1:8044/scores")
+        from custom.gpu.gpu_link import wait_for_server
+        wait_for_server(url, log=self.log)
         while True:
             self.respawned.clear()
             try:
@@ -107,8 +124,12 @@ class Mission4(Mission):
                 return False
             if not nav.go_to(16.3, pose[1], tol=0.18):
                 return False
-            if not nav.go_to(16.3, y, tol=0.18):
-                return False
+            nav.v_max = V_HALL                       # the long leg along the hallway centre
+            try:
+                if not nav.go_to(16.3, y, tol=0.18):
+                    return False
+            finally:
+                nav.v_max = V_DOOR
         return nav.go_to(17.4, y, tol=0.12, final_yaw=0.0)
 
     def survey(self, nav, url):
@@ -117,6 +138,13 @@ class Mission4(Mission):
         for y, jpeg in self.doorway_views(nav):
             scores[y] = request_scores(url, jpeg)
             self.log(f"[M4] Door y={y}: {scores[y]}")
+            if len(scores) == 2 and clear_pair(scores, SKIP_MARGIN):
+                last = next(d for d in DOOR_Y if d not in scores)
+                seen = {d: max(sc, key=sc.get) for d, sc in scores.items()}
+                rest = next(r for r in ROOMS if r not in seen.values())
+                self.log(f"[M4] two clear views {seen}: door y={last} is the {rest}, not visited")
+                scores[last] = {r: (0.0 if r == rest else -10.0) for r in ROOMS}
+                break
         rooms = assign_rooms([scores[y] for y in DOOR_Y])
         y = DOOR_Y[rooms.index("classroom")]
         if not self.stand_at_door(nav, y) or not nav.go_to(18.85, y, tol=0.15):

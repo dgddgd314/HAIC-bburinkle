@@ -28,7 +28,7 @@ from tf2_ros import TransformException
 from custom.mission_6.learned_kick import LearnedKick
 from custom.mission_6.ball_action import PUSH_FOOT_OFFSET, STANCE_WALL_CLEARANCE, WalkingPush, recover_wall, recover_wall_kick
 from custom.mission_6.ball_vision import inside_goal, locate_ball, locate_keeper
-from custom.mission_6.stance_turn import turn_to_stopped
+from custom.navigation.stance_turn import turn_to_stopped
 from custom.navigation.nav import Navigator
 from custom.navigation.walk_cmd import MIN_MOVE, send
 from custom.perception.camera import camera_pitch_correction
