@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import math
 import os
 import sys
 import threading
@@ -20,6 +21,7 @@ if str(SRC_ROOT) not in sys.path:
 
 from custom.mission_4.room_scores import ROOMS, assign_rooms, request_scores
 from custom.navigation.nav import Navigator
+from custom.navigation.stance_turn import turn_to_stopped
 from mission_api import FAIL, Mission, MissionResult, run_standalone
 
 # Public doorway geometry in north-to-south order (world metres).
@@ -27,6 +29,7 @@ DOOR_Y = (17.5, 10.5, 3.59)
 V_DOOR = 0.5          # m/s near the doors (arms clear of the jambs)
 V_HALL = float(os.environ.get("M4_V_HALL", "1.5"))   # m/s along the hallway centre x 16.3 (was 0.5)
 # skip the last door when both views already name different rooms this clearly (score margin)
+FACE_DEG = float(os.environ.get("M4_FACE_DEG", "20"))   # turn in place first above this heading error
 SKIP_MARGIN = float(os.environ.get("M4_SKIP_MARGIN", "1.5"))
 
 
@@ -104,12 +107,47 @@ class Mission4(Mission):
 
     def doorway_views(self, nav):
         """Yield the same stationary JPEGs to the mission and practice recorder."""
-        # Spawn is beside the middle door. Visit middle, north, then south.
-        for y in (DOOR_Y[1], DOOR_Y[0], DOOR_Y[2]):
+        # Spawn is beside the middle door: middle, north, then south. Started at one end of the
+        # hallway (after the pitch the robot is at y 2-9), sweep from the nearest end instead
+        # (12/16: middle -> north -> south from y 2.6 took 206 s).
+        order = (DOOR_Y[1], DOOR_Y[0], DOOR_Y[2])
+        pose = nav.pose() if nav.wait_localized() else None
+        if pose is not None and pose[1] < 7.0:
+            order = (DOOR_Y[2], DOOR_Y[1], DOOR_Y[0])
+        elif pose is not None and pose[1] > 14.0:
+            order = (DOOR_Y[0], DOOR_Y[1], DOOR_Y[2])
+        self.log(f"[M4] door order {order} from y={'?' if pose is None else f'{pose[1]:.1f}'}")
+        for y in order:
             if not self.stand_at_door(nav, y):
                 raise ValueError(f"Doorway y={y} unreachable")
             nav.settle()
             yield y, self.capture()
+
+    def _face(self, nav, x, y):
+        """Turn in place toward (x, y) before a straight leg. The follower turns while walking
+        once within 46 deg, so a leg begun 90 deg off (facing the door after a photo) walks an
+        arc; at 1.5 m/s along the hallway the arc was wide."""
+        pose = nav.pose()
+        if pose is None or math.dist(pose[:2], (x, y)) <= nav.NEAR:
+            return                                  # short legs step sideways, heading kept
+        if not nav.grid.segment_free(pose[0], pose[1], x, y):
+            return                                  # bent path (e.g. via the soccer door)
+        heading = math.atan2(y - pose[1], x - pose[0])
+        if abs(math.remainder(heading - pose[2], 2 * math.pi)) > math.radians(FACE_DEG):
+            turn_to_stopped(nav, heading, tol_deg=8.0, timeout=10.0, label="M4")
+
+    def _go(self, nav, x, y, **kw):
+        """go_to, replanned from where G1 stopped: from the pitch the path bends through the
+        soccer door and the follower can leave it (12/16 order 1-2-3-6-4-5: 2 of 3 M4 FAILs)."""
+        for k in range(3):
+            self._face(nav, x, y)
+            if nav.go_to(x, y, **kw):
+                return True
+            if self.respawned.is_set():
+                return False
+            self.log(f"[M4] go_to ({x:.2f}, {y:.2f}) stopped; replanning ({k + 1}/3)")
+            nav.settle(0.6)
+        return False
 
     def stand_at_door(self, nav, y):
         """빠른 보행 정책의 팔·어깨가 벽에 걸리지 않도록 복도 중앙을 통해 문에 접근한다."""
@@ -120,17 +158,27 @@ class Mission4(Mission):
             return False
         if abs(pose[1] - y) > 1.0:
             # Back away from the camera position before turning beside the door jamb.
-            if pose[0] > 17.0 and not nav.go_to(16.85, pose[1], tol=0.09):
+            if pose[0] > 17.0 and not self._go(nav, 16.85, pose[1], tol=0.09):
                 return False
-            if not nav.go_to(16.3, pose[1], tol=0.18):
+            if not self._go(nav, 16.3, pose[1], tol=0.18):
                 return False
             nav.v_max = V_HALL                       # the long leg along the hallway centre
             try:
-                if not nav.go_to(16.3, y, tol=0.18):
+                if not self._go(nav, 16.3, y, tol=0.18):
                     return False
             finally:
                 nav.v_max = V_DOOR
-        return nav.go_to(17.4, y, tol=0.12, final_yaw=0.0)
+        elif math.dist(pose[:2], (16.3, y)) > 1.5 and nav.grid.segment_free(pose[0], pose[1], 16.3, y):
+            # from the cliff exit (13.6, 11.4): cross to the hallway fast, slow only at the door.
+            # Only on a straight open leg: from the pitch the path bends ~110 deg through the
+            # soccer door, and at 1.5 m/s G1 ran 0.8 m past the bend (12/16, 2 FAILs).
+            nav.v_max = V_HALL
+            try:
+                if not self._go(nav, 16.3, y, tol=0.18):
+                    return False
+            finally:
+                nav.v_max = V_DOOR
+        return self._go(nav, 17.4, y, tol=0.12, final_yaw=0.0)
 
     def survey(self, nav, url):
         """Classify each view, solve the layout and enter the identified classroom."""

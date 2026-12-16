@@ -54,7 +54,7 @@ TURN_TAIL = float(os.environ.get("WALK_TURN_TAIL", "0.6"))   # s of marching aft
 TAIL_WZ = 0.11                                # policy units: gait on (>= 0.1), barely turning
 RIGHT_PHASE = float(os.environ.get("WALK_RIGHT_PHASE", "0.5"))
 CMD_TIMEOUT = 0.5                             # s sim: /cmd_vel silent this long -> stop (simulator: 0.5 s)
-FOREIGN_HOLD = 0.06                           # s sim: quiet time before we take the joints back
+FOREIGN_HOLD = float(os.environ.get("WALK_FOREIGN_HOLD", "0.3"))   # s sim: quiet time before we take the joints back (0.06 resumed walking twice inside every kick and swapped in the walking gains, 12/16)
 DEBUG = os.environ.get("WALK_DEBUG") == "1"
 UNSTALL = os.environ.get("WALK_UNSTALL", "vx")     # turn-stall kick: vx (0.4 m/s for 0.5 s; best of flip | phase0 | vx) | 0
 STALL_S = float(os.environ.get("WALK_STALL_S", "0.4"))

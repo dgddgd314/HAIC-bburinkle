@@ -44,6 +44,7 @@ GOAL_VIEW = (9.25, 5.2)         # 골 안 공 재확인 자리(골키퍼 줄 y 2
 KEEPER_PERIOD = 3.0             # README: 3초에 한 번 왕복
 KICK_SPEED = 8.0                # m/s (오프라인 648회: 2.5-7 m 전부 골, 넘어짐 0)
 PRE_DIST = (2.2, 1.8, 1.4, 1.0)  # 준비점: 차는 자리 뒤 거리 후보(공이 화면에 다 들어오게; 벽이 가까우면 짧게)
+PRE_V_NEAR_WALL = float(os.environ.get("M6_PRE_V_WALL", "1.0"))   # m/s to a spot < 1 m from a wall
 PRE_CLEAR = float(os.environ.get("M6_PRE_CLEAR", "0.6"))   # m: 준비점 벽 여유(0.35에서 c08 북쪽 벽에 부딪힘, 12/16)
 YAW_TOL = 4.0
 ALIGN_TRIES = 6                 # 4 with the TA walker; a re-approach costs ~80 s
@@ -57,6 +58,7 @@ MIN_KEEPER = 8                  # 골키퍼 표본 이만큼 모이면 위상 �
 DEBUG = os.environ.get("M6_DEBUG") == "1"
 KEEPER_CLEAR = 1.3              # 공이 지날 때 골키퍼 중심이 조준점에서 이만큼 멀면 OK(반폭 0.35+공 0.11+여유)
 V_MAX, W_MAX = 1.8, 1.6
+V_HALL = 1.5                    # m/s along the hallway centre x 16.3 (as M4; 0.65 took 29 s for 7 m)
 
 
 def aim_ok(ball, ax):
@@ -195,8 +197,10 @@ class Mission6(Mission):
         # Public east-room doorway centres, also used by the M4 survey.
         door_y = min((3.59, 10.5, 17.5), key=lambda y: abs(y - pose[1]))
         self.log(f"[M6] leaving delivery room at y={door_y:.2f} via the central corridor")
-        for x, y in ((16.3, door_y), (16.3, 10.5)):
-            if not self.walk(self.nav.grid, x, y, tol=0.16, v_max=0.65):
+        for x, y, v in ((16.3, door_y, 0.65), (16.3, 10.5, V_HALL)):
+            if abs(y - door_y) < 0.3 and v == V_HALL:
+                continue                                  # already on y 10.5
+            if not self.walk(self.nav.grid, x, y, tol=0.16, v_max=v):
                 return False
             self.nav.settle(0.5)
         return True
@@ -221,10 +225,17 @@ class Mission6(Mission):
 
         th = threading.Thread(target=look, daemon=True)
         th.start()
+        old_v = self.nav.v_max
+        p = self.nav.pose()
+        if p is not None and math.dist(p[:2], spot) < 4.0:
+            # short bent leg from the cliff exit (13.6, 11.4): at 1.8 m/s G1 ran 1.4 m past the
+            # corner and lost the path (12/16, order 1-2-3-6-4-5)
+            self.nav.v_max = min(old_v, 1.0)
         try:
             self.nav.go_to(*spot, tol=0.3, timeout=timeout, abort=lambda: found[0] is not None,
                            log_every=5.0 if DEBUG else 0.0)
         finally:
+            self.nav.v_max = old_v
             stop.set()
             th.join(timeout=2.0)
         if found[0] is not None:
@@ -321,7 +332,9 @@ class Mission6(Mission):
         if pre is None:
             self.log("[M6] no free spot behind the ball; walking straight to the kick stance")
         else:
-            self.walk(grid, *pre, tol=0.15, yaw=yaw)
+            r, c = grid.to_cell(*pre)
+            # near a wall a 1.8 m/s leg drifted 0.4 m sideways into it (12/16 c08, 2 of 3 runs)
+            self.walk(grid, *pre, tol=0.15, yaw=yaw, v_max=PRE_V_NEAR_WALL if grid.clear[r, c] < 1.0 else None)
             self.nav.settle(0.3)
             # 다시 재기: 2 m보다 가까우면 공 아래쪽이 화면 밖으로 잘려 중심이 틀어진다(1.6 m에서 27 cm)
             p = self.nav.pose()
