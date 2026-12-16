@@ -56,6 +56,8 @@ RIGHT_PHASE = float(os.environ.get("WALK_RIGHT_PHASE", "0.5"))
 CMD_TIMEOUT = 0.5                             # s sim: /cmd_vel silent this long -> stop (simulator: 0.5 s)
 FOREIGN_HOLD = 0.06                           # s sim: quiet time before we take the joints back
 DEBUG = os.environ.get("WALK_DEBUG") == "1"
+UNSTALL = os.environ.get("WALK_UNSTALL", "vx")     # turn-stall kick: vx (0.4 m/s for 0.5 s; best of flip | phase0 | vx) | 0
+STALL_S = float(os.environ.get("WALK_STALL_S", "0.4"))
 ACC_GAIN = 0.01                               # per IMU sample: accelerometer pull on the gravity estimate
 
 
@@ -95,6 +97,11 @@ class WalkNode(Node):
         self.max_tilt = 0.0
         self.last_js_t = None
         self.cmd_t = None                     # sim time of the last /cmd_vel
+        self.stall_t = 0.0                    # s spent turning in place without turning
+        self.g_from = 0.0
+        self.g_bad = 0
+        self.unstall_left = 0.0
+        self.unstalls = 0
         self.turn_tail = 0.0
         self.turn_sign = 1.0
         self.pub = self.create_publisher(JointState, "/g1/joint_command", 10)
@@ -124,6 +131,7 @@ class WalkNode(Node):
     def on_respawned(self, _m: Empty):
         # teleported upright with the default pose: restart the attitude estimate and the policy state
         self.g = None
+        self.g_from = (self.last_imu or 0.0) + 0.05     # sim s: ignore IMU samples older than this
         self.reset_policy()
         self.need_gains = True
 
@@ -140,13 +148,23 @@ class WalkNode(Node):
         self.w = w
         na = np.linalg.norm(a)
         if self.g is None:
-            if na > 1e-3:
+            # after a respawn, skip samples still from the falling robot (they can arrive after
+            # /g1/respawned): an upside-down start is a fixed point of the update below
+            if na > 1e-3 and t >= self.g_from:
                 self.g = -a / na
+                self.g_bad = 0
         else:
             self.g = self.g - np.cross(w, self.g) * dt
             if abs(na - G) < 3.0:             # walking: the pelvis acceleration averages out
                 self.g += ACC_GAIN * (-a / na - self.g)
             self.g /= np.linalg.norm(self.g)
+            # standing still and the estimate far from the accelerometer for 0.3 s: start over
+            calm = abs(na - G) < 1.5 and np.linalg.norm(w) < 0.5
+            self.g_bad = self.g_bad + 1 if calm and float(np.dot(self.g, -a / na)) < 0.5 else 0
+            if self.g_bad >= 30:
+                self.get_logger().warning("gravity estimate disagreed with the accelerometer: reset")
+                self.g = -a / na
+                self.g_bad = 0
         p = self.pending
         if p is not None and t >= p[0] - IMU_SYNC_TOL:
             self.pending = None
@@ -214,6 +232,25 @@ class WalkNode(Node):
                 self.phase = RIGHT_PHASE      # right turn from rest: lead with the other foot
             if RESTART_ACTION:
                 self.action[:] = 0.0
+        # turning in place, the policy can stall: the pelvis twists ~15 deg and the feet stop
+        # stepping (right turns at |wz| 0.45-0.8, for seconds). Detect it from the gyro and kick it.
+        pure_turn = abs(self.cmd[2]) >= 0.3 and max(abs(self.cmd[0]), abs(self.cmd[1])) < 0.1
+        if pure_turn and abs(self.w[2]) < 0.25 * abs(self.cmd[2]) * 2.0:
+            self.stall_t += POLICY_DT
+        else:
+            self.stall_t = 0.0
+        if UNSTALL != "0" and self.stall_t >= STALL_S:
+            self.stall_t = 0.0
+            self.unstalls += 1
+            if UNSTALL == "flip":
+                self.phase = (self.phase + 0.5) % 1.0
+            elif UNSTALL == "phase0":
+                self.phase = 0.0
+            elif UNSTALL == "vx":
+                self.unstall_left = 0.5
+        if self.unstall_left > 0:
+            self.unstall_left -= POLICY_DT
+            self.cmd[0] = max(self.cmd[0], 0.2)
         self.phase = (self.phase + POLICY_DT / GAIT_PERIOD) % 1.0
         moving = np.linalg.norm(self.cmd) >= 0.1
         o = self.obs
@@ -242,7 +279,7 @@ class WalkNode(Node):
 
     def report(self):
         if self.steps:
-            self.get_logger().info(f"{self.steps} steps in 10 s, max tilt {self.max_tilt:.1f} deg"
+            self.get_logger().info(f"{self.steps} steps in 10 s, max tilt {self.max_tilt:.1f} deg, turn unstalls {self.unstalls}"
                                    + (" (paused)" if self.paused else ""))
         self.steps = 0
         self.max_tilt = 0.0

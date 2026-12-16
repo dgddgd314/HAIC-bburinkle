@@ -45,8 +45,11 @@ KEEPER_PERIOD = 3.0             # README: 3초에 한 번 왕복
 KICK_SPEED = 8.0                # m/s (오프라인 648회: 2.5-7 m 전부 골, 넘어짐 0)
 PRE_DIST = (2.2, 1.8, 1.4)      # 준비점: 차는 자리 뒤 거리 후보(공이 화면에 다 들어오게; 벽이 가까우면 짧게)
 YAW_TOL = 4.0
+ALIGN_TRIES = 6                 # 4 with the TA walker; a re-approach costs ~80 s
+POS_LATE = 0.075                # accepted in the last two tries
 POS_OK = 0.05                   # 이 안이면 찬다(킥은 ±5 cm까지 성능 유지)
 POSTS = (6.82, 11.68)
+AIM_MARGIN_PER_M = float(os.environ.get("M6_AIM_MARGIN", "0.18"))   # was 0.1 with the TA walker
 KEEPER_Y = 2.6                  # 골키퍼 줄(y 2.25~2.94) 가운데
 REMEASURE_MIN = 2.0             # 이보다 가까운 재측정은 공이 크게 움직였을 때만 믿는다
 MIN_KEEPER = 8                  # 골키퍼 표본 이만큼 모이면 위상 맞추기
@@ -59,7 +62,9 @@ def aim_ok(ball, ax):
     """조준 x가 골 안에 충분히 들어오나: 멀수록 킥 방향 오차(약 ±5°)만큼 기둥에서 더 떨어져야 한다."""
     if ax is None:
         return False
-    margin = 0.35 + 0.1 * math.dist(ball, (ax, GOAL[1]))
+    # sensor walking node (12/16, 40 kicks): ball ends ~1.1 m (sd) from the aim at 4-7 m, and the
+    # misses aimed 10.2-10.6 (right post 11.68) -> keep the aim nearer the centre
+    margin = 0.35 + AIM_MARGIN_PER_M * math.dist(ball, (ax, GOAL[1]))
     return POSTS[0] + margin <= ax <= POSTS[1] - margin
 
 
@@ -267,7 +272,7 @@ class Mission6(Mission):
         """몸 방향은 대충(골 안 조준이면 OK), 위치는 그 방향에 맞는 서는 자리로 정확히.
         빠른 걷기는 최소 회전 0.8 rad/s라 2-3°로 돌려 맞추기 어렵지만 옆·앞걸음 위치는 1-4 cm로 맞는다.
         -> (위치 오차 m, 실제 yaw, 조준 x) 또는 None."""
-        for k in range(4):
+        for k in range(ALIGN_TRIES):
             p = self.nav.pose()
             if p is None:
                 return None
@@ -294,7 +299,8 @@ class Mission6(Mission):
             self.log(f"[M6] align {k + 1}: position error {err:.3f} m, aim x "
                      f"{'none' if ax is None else f'{ax:.2f}'}, yaw off centre "
                      f"{math.degrees(math.atan2(math.sin(p[2] - yaw), math.cos(p[2] - yaw))):+.1f} deg")
-            if ok and err <= POS_OK:
+            # the sensor walking node steps 5-10 cm at its shortest: late tries settle for a little more
+            if ok and err <= (POS_OK if k < ALIGN_TRIES - 2 else POS_LATE):
                 return err, p[2], ax
         return None
 
@@ -342,9 +348,14 @@ class Mission6(Mission):
             time.sleep(0.05)
         self.watch_keeper(False)
         samples = list(self.keeper_samples)
-        if not self.kick.wait_still(timeout=1.0, min_rest=0.0):
-            self.log("[M6] stance still moving; rechecking before shooting")
-            return False
+        if not self.kick.wait_still(timeout=3.0, min_rest=0.0):
+            # standing on the walking policy the robot sways a little: settle once more in place
+            # instead of walking the whole approach again (2 min, 12/16)
+            self.stop()
+            self.nav.settle(0.8)
+            if not self.kick.wait_still(timeout=3.0, min_rest=0.0):
+                self.log("[M6] stance still moving; rechecking before shooting")
+                return False
         now = self.kick.now()
         if now is None:
             self.log("[M6] no simulation clock for the keeper window; observing again")
@@ -357,6 +368,7 @@ class Mission6(Mission):
         if start is None:
             self.log("[M6] keeper window unavailable; observing again before shooting")
             return False
+        self._goal_seen = None           # each kick: goal looks start fresh
         return self.kick.run(speed=KICK_SPEED, start_at=start)
 
     def in_goal(self):
@@ -373,7 +385,14 @@ class Mission6(Mission):
                 self.log(f"[M6] goal candidate ({b[0]:.2f}, {b[1]:.2f}), frame {n}")
                 if previous is not None and math.dist(previous, b) <= 2 * BALL_R:
                     return True
+                # a ball in a goal corner is seen in one frame per look (12/16: 6.91/1.07 then
+                # 6.87/1.27 a look later, then 60 s of searching): a still ball across looks counts
+                last = getattr(self, "_goal_seen", None)
+                if previous is None and last is not None and math.dist(last, b) <= 0.3:
+                    self.log("[M6] same goal candidate as the previous look")
+                    return True
                 previous = b
+        self._goal_seen = previous
         self.log(f"[M6] no ball in the goal ({n} frames)")
         return False
 
@@ -398,9 +417,22 @@ class Mission6(Mission):
                 break
             self.nav.turn_to(math.atan2(ball[1] - p[1], ball[0] - p[0]), tol_deg=8.0)
             self.nav.settle(0.65)
+            seen = ball
             ball = self.vision.ball(frames=3, newer_than=time.monotonic())
             if ball is None:
                 continue
+            if math.dist(ball, seen) > 0.3:
+                # right after the turn the body can still sway (12/16: 0.6 m off, kicked wide):
+                # settle, measure again and keep the two that agree
+                self.nav.settle(0.8)
+                again = self.vision.ball(frames=3, newer_than=time.monotonic())
+                if again is not None:
+                    pairs = sorted(((math.dist(a, b), a, b) for a, b in
+                                    ((ball, again), (seen, again), (ball, seen))), key=lambda x: x[0])
+                    _, a, b = pairs[0]
+                    self.log(f"[M6] ball measurements disagree: seen ({seen[0]:.2f}, {seen[1]:.2f}), "
+                             f"stopped ({ball[0]:.2f}, {ball[1]:.2f}), again ({again[0]:.2f}, {again[1]:.2f})")
+                    ball = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
             self.log(f"[M6] attempt {attempt + 1}: ball ({ball[0]:.2f}, {ball[1]:.2f}), "
                      f"{math.dist(ball, GOAL):.2f} m to the goal, {time.monotonic() - t0:.0f} s")
             kicked = self.shoot(ball)

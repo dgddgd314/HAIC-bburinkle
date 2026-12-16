@@ -48,10 +48,38 @@ class Mission5(Mission):
         ):
             self.create_subscription(kind, topic, lambda msg, k=key: store(k, msg), qos_profile_sensor_data)
         command = self.create_publisher(Float64MultiArray, "/panda/eef_delta_command", 1)
+        # pace the actions in SIM time: the demonstrations were recorded at 10 Hz sim time
+        # (gen_demos.py); 0.1 s wall at the laptop's ~0.5 real-time factor sent them twice as often
+        from rosgraph_msgs.msg import Clock
+        sim = {"t": None}
+
+        def on_clock(msg):
+            sim["t"] = msg.clock.sec + msg.clock.nanosec * 1e-9
+
+        self.create_subscription(Clock, "/clock", on_clock, qos_profile_sensor_data)
+
+        def wait_sim(dt):
+            t0, w0 = sim["t"], time.monotonic()
+            while time.monotonic() - w0 < 5 * dt:      # wall cap: no clock -> wall pacing
+                if t0 is None:
+                    if time.monotonic() - w0 >= dt:
+                        return
+                elif sim["t"] is not None and sim["t"] - t0 >= dt:
+                    return
+                time.sleep(0.005)
         uri = os.environ.get("M5_POLICY_URL", "ws://127.0.0.1:18055")
         from custom.gpu.gpu_link import wait_for_server
         wait_for_server(uri, log=self.log)
-        with connect(uri, compression=None, open_timeout=10) as ws:
+        for attempt in range(3):                      # the GPU server can be slow to answer
+            try:
+                ws = connect(uri, compression=None, open_timeout=30)
+                break
+            except (TimeoutError, OSError) as exc:
+                self.log(f"[M5] policy server connect failed ({type(exc).__name__}); retry {attempt + 1}/3")
+                time.sleep(2.0)
+        else:
+            raise TimeoutError("M5 policy server did not answer")
+        with ws:
             ws.recv(timeout=10)  # OpenPI sends metadata before the first observation.
             closed = False
             release_steps = 0
@@ -88,7 +116,7 @@ class Mission5(Mission):
                     raise ValueError("Invalid M5 policy response")
                 for dx, dy, dz, rx, ry, rz, grip in np.clip(actions[:5], -1, 1):
                     command.publish(Float64MultiArray(data=[dy, -dx, dz, ry, -rx, rz, grip]))
-                    time.sleep(0.1)
+                    time.sleep(0.1)   # wall pacing: sim-time 0.1 s failed 6/6 (12/16)
                     if closed and grip < 0:
                         release_steps += 1
                         fingers = latest["joint"][1]

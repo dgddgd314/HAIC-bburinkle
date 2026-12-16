@@ -1,8 +1,13 @@
 """Pulse the final yaw correction and confirm the heading after stopping (shared by missions 2, 3, 6)."""
 import math
+import os
 import time
 
 from custom.navigation.walk_cmd import LIMITS, MIN_MOVE, send
+
+
+SLOW_W = float(os.environ.get("TURN_SLOW_W", "0.6"))     # rad/s; 0 = old pulses
+SLOW_LEAD = 3.0                                           # deg: stop this early (coast)
 
 
 def turn_to_stopped(nav, yaw_goal, tol_deg=5.0, timeout=15.0, label="M6"):
@@ -47,6 +52,23 @@ def turn_to_stopped(nav, yaw_goal, tol_deg=5.0, timeout=15.0, label="M6"):
                          f"target={math.degrees(yaw_goal):.1f}, minimum={turn_floor:.2f}")
             speed = max(turn_floor, min(nav.w_max, nav.W_ICP, 1.5 * abs(error)))
             send(nav.m, 0.0, 0.0, math.copysign(speed, error))
+            if abs(error) < math.radians(25) and SLOW_W > 0:
+                # sensor walking node: pulses under 0.5 s do not step (0 deg) and 1 s ones turn
+                # 40-55 deg, so creep at a steady 0.6 rad/s (~20 deg/s, coasts 1-8 deg) and stop
+                # a few degrees early; G1 at <= 0.44 rad/s only twists the pelvis and swings back.
+                until = time.monotonic() + 4.0
+                while time.monotonic() < until:
+                    p2 = nav.m.pose(timeout=0.2)
+                    if p2 is None:
+                        break
+                    e2 = math.atan2(math.sin(yaw_goal - p2[2]), math.cos(yaw_goal - p2[2]))
+                    if abs(e2) < math.radians(SLOW_LEAD) or e2 * error < 0:
+                        break
+                    send(nav.m, 0.0, 0.0, math.copysign(SLOW_W, error))
+                    time.sleep(0.05)
+                nav.m.stop()
+                nav.settle(0.8)
+                continue
             if abs(error) < math.radians(25):
                 if last_yaw is not None:
                     turned = abs(math.atan2(math.sin(yaw - last_yaw), math.cos(yaw - last_yaw)))

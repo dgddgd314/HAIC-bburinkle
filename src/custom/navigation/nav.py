@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import heapq
 import math
+import os
 import time
 from pathlib import Path
 
@@ -21,6 +22,9 @@ from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd
 
 MAP_DIR = Path(__file__).resolve().parents[1] / "maps_structural"
 RES0, OX, OY = 0.02, 5.0, -0.5            # source grid: 2 cm, lower-left world (5.0, -0.5)
+
+
+NUDGE_MIN_S = float(os.environ.get("NAV_NUDGE_MIN_S", "0.3"))
 
 
 class GridMap:
@@ -401,6 +405,7 @@ class Navigator:
         """Call after go_to: stand still, measure, and nudge back if the stop drifted. Returns the
         final distance (inf without a pose)."""
         d = float("inf")
+        last = None
         for k in range(tries + 1):
             self.settle(rest)
             if self.interrupted and self.interrupted.is_set():
@@ -409,13 +414,21 @@ class Navigator:
             if p is None:
                 return d
             d = math.hypot(x - p[0], y - p[1])
+            # the sensor walking node needs a few steps' worth of command to step at all: a nudge
+            # that did not move G1 is made longer next time (kept across calls, as in place()).
+            if last is not None:
+                moved = math.hypot(p[0] - last[0], p[1] - last[1])
+                self._nudge_stretch = (1.0 if moved > 0.03 else min(getattr(self, "_nudge_stretch", 1.0) * 1.8, 8.0))
+            last = p
             self.log(f"[nav] stop {k}: ({p[0]:.2f}, {p[1]:.2f}), {d:.2f} m from ({x:.2f}, {y:.2f})")
             if d < tol or k == tries:
                 return d
             # stop the nudge halfway: G1 drifts on after the stop (a full nudge overshot 0.09 -> 0.08 m)
             # Near a kick stance the gait keeps moving after a stop. Bound command
             # duration as well as distance so delayed pose feedback cannot prolong the step.
-            timeout = 0.5 * d / MIN_MOVE[1] if d <= pulse_radius else 4.0
+            # sensor walking node: under 0.3 s of command G1 does not step (0.3 s moves it 5-10 cm)
+            timeout = (max(NUDGE_MIN_S, 0.5 * d / MIN_MOVE[1] * getattr(self, "_nudge_stretch", 1.0))
+                       if d <= pulse_radius else 4.0)
             self._nudge(x, y, max(0.5 * tol, 0.5 * d), timeout=timeout)
         return d
 

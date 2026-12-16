@@ -114,6 +114,11 @@ class Kick:
             if ok:
                 return True
             time.sleep(0.02)
+        with self.lock:                       # say what was still moving (sensor walk node stands live)
+            if self.qd is not None and self.gyro is not None:
+                j = int(np.argmax(np.abs(self.qd)))
+                self.m.log(f"[M6] not still: {self.policy.names[j]} {abs(self.qd[j]):.2f} rad/s (< 0.3), "
+                           f"gyro {np.linalg.norm(self.gyro):.2f} rad/s (< 0.15)")
         return False
 
     def run(self, speed: float = 8.0, start_at: float | None = None) -> bool:
