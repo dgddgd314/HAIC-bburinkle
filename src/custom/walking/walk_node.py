@@ -95,6 +95,7 @@ class WalkNode(Node):
         self.need_gains = True
         self.steps = 0
         self.max_tilt = 0.0
+        self.resume_left, self.resume_tilt = 0.0, 0.0
         self.last_js_t = None
         self.cmd_t = None                     # sim time of the last /cmd_vel
         self.stall_t = 0.0                    # s spent turning in place without turning
@@ -201,7 +202,10 @@ class WalkNode(Node):
             self.paused = False
             self.reset_policy()
             self.need_gains = True
-            self.get_logger().info("joints free again: walking resumed")
+            dev = np.abs(q - DEFAULT_POS)
+            self.resume_left, self.resume_tilt = 2.0, 0.0      # watch the hand-over for 2 s
+            self.get_logger().info(f"joints free again: walking resumed (largest joint offset from the "
+                                   f"walking pose {math.degrees(dev.max()):.0f} deg, {JOINTS[int(dev.argmax())]})")
         if self.need_gains:
             g = JointState()
             g.name = list(JOINTS)
@@ -275,7 +279,13 @@ class WalkNode(Node):
         if DEBUG and self.steps % 10 == 0:
             self.get_logger().info(f"dbg t {t:.2f} cmd {self.cmd.round(2).tolist()} g {self.g.round(3).tolist()} "
                                    f"w {self.w.round(2).tolist()} lag {self.last_imu - t:+.3f}")
-        self.max_tilt = max(self.max_tilt, math.degrees(math.acos(max(-1.0, min(1.0, -self.g[2])))))
+        tilt = math.degrees(math.acos(max(-1.0, min(1.0, -self.g[2]))))
+        self.max_tilt = max(self.max_tilt, tilt)
+        if self.resume_left > 0:
+            self.resume_tilt = max(self.resume_tilt, tilt)
+            self.resume_left -= POLICY_DT
+            if self.resume_left <= 0:
+                self.get_logger().info(f"hand-over to walking: max tilt {self.resume_tilt:.1f} deg in 2 s")
 
     def report(self):
         if self.steps:

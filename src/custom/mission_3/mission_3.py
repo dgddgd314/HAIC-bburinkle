@@ -80,6 +80,12 @@ MARCH_S = float(os.environ.get("M3_MARCH_S", "1.0"))   # s of marching in place 
 STAND_VX = 0.004                  # m/s real: above the wrapper idle deadband, far below any motion
 STAND_S = float(os.environ.get("M3_STAND_S", "1.5"))   # s of standing mode before each jump (0: off)
 SQUARE_OK_CM = 3.0                # left-right fore/aft offset accepted without a march
+MARCH_TRIES = int(os.environ.get("M3_MARCH_TRIES", "1"))   # marches while apart (3 crept 0.5-0.8 m into gap 1, 12/16)
+MARCH_MIN_S = 0.4                 # s: march at least this long (the gait has started stepping)
+MARCH_MAX_S = float(os.environ.get("M3_MARCH_MAX_S", "1.0"))   # s: give up on one march
+SQUARE_STOP_CM = float(os.environ.get("M3_SQUARE_STOP_CM", "1.5"))   # stop marching inside this
+MARCH_DRIFT = 0.05                # m: stop marching once G1 has crept this far
+STAND_S_AFTER = float(os.environ.get("M3_STAND_S_AFTER", "1.0"))     # s standing after a march
 V_CORRIDOR = float(os.environ.get("M3_V_CORRIDOR", "1.0"))   # m/s (main 0.65; 1.5 overshot the cone-room exit 3/3 with the sensor walk node, 12/16)
 V_DRIVE, VY_DRIVE, W_DRIVE = 0.6, 0.4, 1.0     # holonomic moves inside the cliff room (1.0 m/s overshot into gap 3)
 V_COLUMN = 0.75                   # m/s, south along the east column to each take-off point (braking 0.6 m/s^2)
@@ -220,12 +226,39 @@ class Mission3(Mission):
         self.nav.settle(0.3)
         f1 = self._stance_fore()
         msg = f"[mission 3] squaring feet: left ahead {fmt(f0)} -> {fmt(f1)} cm"
-        if f1 is not None and abs(f1) > SQUARE_OK_CM and MARCH_S > 0:
-            self._hold_cmd(MARCH_VX, MARCH_S)
-            self._hold_cmd(STAND_VX, STAND_S)
+        f = f1
+        for _ in range(MARCH_TRIES if MARCH_S > 0 else 0):
+            if f is None or abs(f) <= SQUARE_OK_CM:
+                break
+            # A fixed-length march stops at a random gait phase (12/16: 36 of 79 marches ended
+            # further apart). March until the swing foot passes the other one, then stand.
+            caught = self._march_until_square()
+            self._hold_cmd(STAND_VX, STAND_S_AFTER)
             self.nav.settle(0.3)
-            msg += f" -> march -> {fmt(self._stance_fore())} cm"
+            f = self._stance_fore()
+            msg += f" -> march{'' if caught is None else f' (stop at {caught:+.1f})'} -> {fmt(f)} cm"
         self.log(msg)
+
+    def _march_until_square(self):
+        """March in place; stop as soon as the feet pass each other. -> offset at the stop, or None."""
+        t0 = time.monotonic()
+        r0 = self.respawns
+        p0 = self.nav.pose(0.05)
+        try:
+            while time.monotonic() - t0 < MARCH_MAX_S and self.respawns == r0:
+                send_cmd(self, MARCH_VX, 0.0, 0.0)
+                time.sleep(0.02)
+                p = self.nav.pose(0.05)
+                if p0 is not None and p is not None and math.dist(p0[:2], p[:2]) > MARCH_DRIFT:
+                    return None
+                if time.monotonic() - t0 < MARCH_MIN_S:
+                    continue
+                f = self._stance_fore()
+                if f is not None and abs(f) <= SQUARE_STOP_CM:
+                    return f
+            return None
+        finally:
+            self.stop()
 
     def place(self, x, y, yaw, tol_far, timeout=18.0):
         """Correct one take-off axis per short pulse and remeasure only after the gait settles."""
