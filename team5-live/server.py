@@ -272,5 +272,6 @@ if __name__ == "__main__":
     node = rclpy.create_node("team5_public_dashboard")
     threading.Thread(target=receive_camera, name="front-camera", daemon=True).start()
     node.create_subscription(Twist,"/cmd_vel",motion,qos_profile_sensor_data)
+    node.create_subscription(Twist,"/team5/walk_cmd",motion,qos_profile_sensor_data)
     threading.Thread(target=rclpy.spin,args=(node,),daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1",17951),Handler).serve_forever()

@@ -18,7 +18,7 @@
 <button type="button" class="secondary" id="fill-command" disabled>M1~M4</button>
 <button type="button" class="secondary" id="fill-combined" disabled>M1~M6</button>
 <button type="button" class="secondary" id="fill-m5">M5 단독</button><button type="button" class="secondary" id="fill-m6">M6 단독</button></div>
-<p><code id="command-template">Do missions 1, 2, 3, 4, 5, 6 in this order. Mission 1 goal is {M1 dest}. Mission 2 color is {M2 color}.</code></p>
+<p><code id="command-template">좌표와 콘 색은 화면의 현재 배치에 맞춰 채워집니다. 한 문장에 한 동작씩 영어로 작성하세요.</code></p>
 <p class="sub">M5는 Panda 팔로 연필을 꽂고, M6는 골키퍼가 비키는 순간에 공을 찹니다. 명령을 고른 뒤 ‘명령 제출’을 누르세요.</p></div></section>
 <div class="top controls"><button type="button" id="reset" disabled>초기 위치로 복귀</button><button type="button" id="randomize" class="secondary" disabled>새 랜덤 맵</button><button type="button" id="baseMap" class="secondary" hidden>검증 배치로 복귀</button><small id="notice" role="status"></small></div>
 <div class="grid"><section class="video"><div class="top"><h2>G1 전방 카메라</h2><small id="feed">연결 중</small></div><img id="cam" alt="G1 머리 카메라 실시간 영상"></section>
@@ -67,8 +67,15 @@ el('cam').onload=()=>setTimeout(nextFrame,120);el('cam').onerror=()=>setTimeout(
 // 사용자가 누른 시점에 화면에 보이는 두 목표로 편집 가능한 명령을 채운다.
 function fillCommand(order){
   const input=el('instruction');
-  input.value=order.length===1?'Do mission '+order+' only.':
-    `Do missions ${order} in this order. Mission 1 goal is ${el('goal').textContent}. Mission 2 color is ${el('color').textContent}.`;
+  const tasks={
+    1: `Walk to ${el('goal').textContent}.`,
+    2: `Find the ${el('color').textContent} cone and stop in front of it.`,
+    3: 'Jump across the cliff gaps.',
+    4: 'Identify the classroom among the three rooms and deliver the pencil there.',
+    5: 'Use the Panda arm to put the pencil into the pencil holder.',
+    6: 'Kick the ball into the goal.'
+  };
+  input.value=order.split(', ').map(id=>tasks[id]).join(' ');
   input.focus();
 }
 el('fill-command').onclick=()=>fillCommand('1, 2, 3, 4');
