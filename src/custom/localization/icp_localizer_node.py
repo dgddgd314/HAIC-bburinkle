@@ -171,6 +171,11 @@ class IcpLocalizer(Node):
             self.gyro_yaw = 0.0
             self.gen += 1                                  # results of in-flight scans are stale
         self.get_logger().info(f"re-seed from {source}: ({x:.2f}, {y:.2f}, {math.degrees(yaw):.0f} deg)")
+        # tell the navigator at once: the last status (ok, from before the teleport) stayed fresh,
+        # wait_localized() passed and G1 planned from the old pose for up to 10 s (12/16)
+        self.status_pub.publish(String(data=json.dumps({
+            "ok": False, "searching": True, "reseeded": source,
+            "x": round(x, 3), "y": round(y, 3), "yaw_deg": round(math.degrees(yaw), 2)})))
 
     # ------------------------------------------------------------------ worker
     def loop(self):
@@ -260,6 +265,12 @@ class IcpLocalizer(Node):
                                           yaw_step_deg=5.0, ref=ref)
                 if not res.ok:
                     res = self.loc.relocalize(pts, prior, radius=1.0, step=0.25, yaw_range_deg=45.0, ref=ref)
+                if not res.ok:
+                    # G1 can step off the respawn point before the first fix (12/16: 1.7 m east,
+                    # never relocalized, M4 lost): widen once more
+                    r3 = self.loc.relocalize(pts, prior, radius=2.5, step=0.25, yaw_range_deg=30.0, ref=ref)
+                    if r3.ok:
+                        res = r3
             if lost and not res.ok:
                 for sx, sy, syaw in KNOWN_SPOTS:
                     r2 = self.loc.relocalize(pts, Pose(sx, sy, math.radians(syaw), prior.z, prior.roll,
@@ -267,6 +278,13 @@ class IcpLocalizer(Node):
                                                    ref=ref)
                     if r2.ok and (not res.ok or r2.inlier_ratio > res.inlier_ratio):
                         res = r2
+            if lost and not res.ok:
+                # translation-only slips: after an M6 kick the estimate jumped 2.2 m north with the
+                # yaw still right, and the 1 m search never reached the truth (12/16, stuck for
+                # M4/M5). Search +-3 m, yaw +-30 deg (about the cost of the known-spot pass).
+                r3 = self.loc.relocalize(pts, prior, radius=3.0, step=0.25, yaw_range_deg=30.0, ref=ref)
+                if r3.ok:
+                    res = r3
             min_r = float(self.get_parameter("search_min_ratio").value)
             if res.ok and res.inlier_ratio < min_r:
                 res = type(res)(res.pose, False, res.inlier_ratio, res.rmse, res.n_points, res.leveled)

@@ -9,6 +9,7 @@ as 0.9.  With the bundled policy (walking.policy: null) the scale is 1.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -41,9 +42,38 @@ FAST = SCALE[0] > 1.0
 MIN_MOVE = (0.25, 0.3, 1.1) if FAST else (0.1, 0.1, 0.15)
 
 
+# TA notice 12/16 (3): the simulator falls back to its built-in controller when our joint commands
+# stop for 0.2 s (sim) or G1 respawns. That controller also reads /cmd_vel, so motion commands go
+# only to our walking node on its own topic; on /cmd_vel the built-in one then just holds G1 still
+# (stationary_idle). Mission.stop() still sends zeros on /cmd_vel, which our node also obeys.
+TEAM_TOPIC = "/team5/walk_cmd"
+USE_TEAM_TOPIC = os.environ.get("HAIC_TA_WALK") != "1"      # testing only: built-in walking
+
+
+def _team_pub(mission):
+    pub = vars(mission).get("_team5_walk_pub")          # not getattr: a Mock invents attributes
+    if pub is None and USE_TEAM_TOPIC:
+        try:
+            from rclpy.node import Node
+            from geometry_msgs.msg import Twist
+        except ImportError:
+            return None
+        if not isinstance(mission, Node) or type(mission).__module__.startswith("unittest"):
+            return None                                      # unit tests: a mock mission
+        pub = mission.create_publisher(Twist, TEAM_TOPIC, 10)
+        mission._team5_walk_pub, mission._team5_twist = pub, Twist
+    return pub
+
+
 def send(mission, vx: float = 0.0, vy: float = 0.0, wz: float = 0.0) -> None:
     """Command real body-frame velocities (m/s, m/s, rad/s)."""
     vals = []
     for v, (lo, hi), s in zip((vx, vy, wz), LIMITS, SCALE):
         vals.append(max(lo, min(hi, float(v))) / s)
-    mission.cmd_vel(*vals)
+    pub = _team_pub(mission)
+    if pub is None:
+        mission.cmd_vel(*vals)
+        return
+    t = mission._team5_twist()
+    t.linear.x, t.linear.y, t.angular.z = vals
+    pub.publish(t)

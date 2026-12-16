@@ -27,6 +27,8 @@ from mission_api import FAIL, Mission, MissionResult, run_standalone
 # Public doorway geometry in north-to-south order (world metres).
 DOOR_Y = (17.5, 10.5, 3.59)
 V_DOOR = 0.5          # m/s near the doors (arms clear of the jambs)
+V_PITCH = 1.0         # m/s from the pitch out through the soccer door
+SOCCER_IN, SOCCER_DOOR, SOCCER_OUT = (12.4, 8.5), (12.9, 9.2), (14.0, 9.0)
 V_HALL = float(os.environ.get("M4_V_HALL", "1.5"))   # m/s along the hallway centre x 16.3 (was 0.5)
 # skip the last door when both views already name different rooms this clearly (score margin)
 FACE_DEG = float(os.environ.get("M4_FACE_DEG", "20"))   # turn in place first above this heading error
@@ -107,15 +109,12 @@ class Mission4(Mission):
 
     def doorway_views(self, nav):
         """Yield the same stationary JPEGs to the mission and practice recorder."""
-        # Spawn is beside the middle door: middle, north, then south. Started at one end of the
-        # hallway (after the pitch the robot is at y 2-9), sweep from the nearest end instead
-        # (12/16: middle -> north -> south from y 2.6 took 206 s).
-        order = (DOOR_Y[1], DOOR_Y[0], DOOR_Y[2])
+        # Always sweep from the nearer end of the hallway to the other end, never from the middle
+        # (from the middle the third door is 14 m back across it). Spawn y 11.0 -> north first;
+        # after the pitch (y 2-9) -> south first.
         pose = nav.pose() if nav.wait_localized() else None
-        if pose is not None and pose[1] < 7.0:
-            order = (DOOR_Y[2], DOOR_Y[1], DOOR_Y[0])
-        elif pose is not None and pose[1] > 14.0:
-            order = (DOOR_Y[0], DOOR_Y[1], DOOR_Y[2])
+        south_first = pose is not None and pose[1] < DOOR_Y[1]
+        order = (DOOR_Y[2], DOOR_Y[1], DOOR_Y[0]) if south_first else DOOR_Y
         self.log(f"[M4] door order {order} from y={'?' if pose is None else f'{pose[1]:.1f}'}")
         for y in order:
             if not self.stand_at_door(nav, y):
@@ -156,7 +155,39 @@ class Mission4(Mission):
         pose = nav.pose()
         if pose is None:
             return False
-        if abs(pose[1] - y) > 1.0:
+        if pose[0] < 13.0:
+            # in the pitch (order ...-6-4-...): a planned path bends ~110 deg through the soccer
+            # door in many short steps, too sharp for 1.5 m/s and slow at 0.5 m/s. Walk it as
+            # straight legs at 1.0 m/s: (inner door corner) -> door -> open corridor (14.0, 9.0).
+            legs = []
+            if pose[1] < 4.2:
+                # by the goal after a kick (12/16: from (7.2, 1.9) G1 fell crossing the keeper's
+                # line y 2.9 on a diagonal): leave straight north first
+                legs.append((min(max(pose[0], 7.5), 11.0), 4.6))
+            start = legs[-1] if legs else pose[:2]
+            if not nav.grid.segment_free(start[0], start[1], *SOCCER_DOOR):
+                legs.append(SOCCER_IN)
+            legs += [SOCCER_DOOR, SOCCER_OUT]
+            nav.v_max = V_PITCH
+            try:
+                self._face(nav, *legs[0])
+                if not nav.go_to(*legs[0], tol=0.25, then=legs[1:]) and not self._go(nav, *SOCCER_OUT, tol=0.25):
+                    return False
+            finally:
+                nav.v_max = V_DOOR
+            pose = nav.pose()
+            if pose is None:
+                return False
+        if pose[0] < 16.0 and math.dist(pose[:2], (16.3, y)) > 1.5 \
+                and nav.grid.segment_free(pose[0], pose[1], 16.3, y):
+            # open corridor or cliff exit: straight to the hallway centre fast
+            nav.v_max = V_HALL
+            try:
+                if not self._go(nav, 16.3, y, tol=0.18):
+                    return False
+            finally:
+                nav.v_max = V_DOOR
+        elif abs(pose[1] - y) > 1.0:
             # Back away from the camera position before turning beside the door jamb.
             if pose[0] > 17.0 and not self._go(nav, 16.85, pose[1], tol=0.09):
                 return False

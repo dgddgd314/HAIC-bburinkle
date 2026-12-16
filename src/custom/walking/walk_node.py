@@ -54,7 +54,9 @@ TURN_TAIL = float(os.environ.get("WALK_TURN_TAIL", "0.6"))   # s of marching aft
 TAIL_WZ = 0.11                                # policy units: gait on (>= 0.1), barely turning
 RIGHT_PHASE = float(os.environ.get("WALK_RIGHT_PHASE", "0.5"))
 CMD_TIMEOUT = 0.5                             # s sim: /cmd_vel silent this long -> stop (simulator: 0.5 s)
-FOREIGN_HOLD = float(os.environ.get("WALK_FOREIGN_HOLD", "0.3"))   # s sim: quiet time before we take the joints back (0.06 resumed walking twice inside every kick and swapped in the walking gains, 12/16)
+RESPAWN_SETTLE = 1.0                          # s sim: stand still after a respawn before walking
+BLEND_S = float(os.environ.get("WALK_BLEND_S", "0"))     # s: ease from a foreign pose into walking (0.4 tested 12/16: hand-over tilt 8-31 deg, no better -> off)
+FOREIGN_HOLD = float(os.environ.get("WALK_FOREIGN_HOLD", "0.15"))  # s sim: quiet time before we take the joints back (0.06 resumed walking twice inside every kick and swapped in the walking gains; < 0.2 s, after which the simulator switches to its built-in controller, TA notice 12/16)
 DEBUG = os.environ.get("WALK_DEBUG") == "1"
 UNSTALL = os.environ.get("WALK_UNSTALL", "vx")     # turn-stall kick: vx (0.4 m/s for 0.5 s; best of flip | phase0 | vx) | 0
 STALL_S = float(os.environ.get("WALK_STALL_S", "0.4"))
@@ -92,10 +94,12 @@ class WalkNode(Node):
         self.pending = None
         self.foreign_t = None                 # sim time of the last joint command not from us
         self.paused = False
+        self.respawn_quiet, self.respawn_t = False, None
         self.need_gains = True
         self.steps = 0
         self.max_tilt = 0.0
         self.resume_left, self.resume_tilt = 0.0, 0.0
+        self.blend_q, self.blend_left = None, 0.0
         self.last_js_t = None
         self.cmd_t = None                     # sim time of the last /cmd_vel
         self.stall_t = 0.0                    # s spent turning in place without turning
@@ -109,6 +113,9 @@ class WalkNode(Node):
         self.gains = self.create_publisher(JointState, "/g1/joint_gains", 10)
         self.create_subscription(Imu, "/imu", self.on_imu, qos_profile_sensor_data)
         self.create_subscription(JointState, "/joint_states", self.on_joints, qos_profile_sensor_data)
+        # motion commands come on our own topic (TA notice 12/16 (3): the built-in controller reads
+        # /cmd_vel); /cmd_vel still carries the missions' stop() zeros
+        self.create_subscription(Twist, "/team5/walk_cmd", self.on_cmd, 10)
         self.create_subscription(Twist, "/cmd_vel", self.on_cmd, 10)
         self.create_subscription(JointState, "/g1/joint_command", self.on_command_seen, 10)
         self.create_subscription(Empty, "/g1/respawned", self.on_respawned, 10)
@@ -135,6 +142,15 @@ class WalkNode(Node):
         self.g_from = (self.last_imu or 0.0) + 0.05     # sim s: ignore IMU samples older than this
         self.reset_policy()
         self.need_gains = True
+        # forget the command from before the fall: cmd ramped back to it for up to 0.5 s and G1
+        # walked off the start point (12/16: relocalization at (16, 11) failed, M4 lost)
+        self.target_cmd = np.zeros(3)
+        self.cmd_t = None
+        self.blend_left = 0.0
+        # stay silent after a respawn (the simulator's stationary_idle holds the start pose, TA
+        # notice 12/16) until G1 has settled and the mission asks to move: taking the joints at
+        # once out of a jump left a 29 deg offset and G1 fell straight after the respawn (12/16)
+        self.respawn_quiet, self.respawn_t = True, None
 
     def reset_policy(self):
         self.action[:] = 0.0
@@ -196,6 +212,16 @@ class WalkNode(Node):
         self.last_js_t = t
         if self.g is None:
             return
+        if self.respawn_quiet:
+            if self.respawn_t is None:
+                self.respawn_t = t
+            if t - self.respawn_t < RESPAWN_SETTLE or np.linalg.norm(self.target_cmd) <= 1e-3:
+                return
+            self.respawn_quiet = False
+            self.paused = False
+            self.reset_policy()
+            self.need_gains = True
+            self.get_logger().info(f"after the respawn: walking from the start pose ({t - self.respawn_t:.1f} s)")
         if self.paused:
             if self.foreign_t is not None and t - self.foreign_t < FOREIGN_HOLD:
                 return
@@ -203,6 +229,8 @@ class WalkNode(Node):
             self.reset_policy()
             self.need_gains = True
             dev = np.abs(q - DEFAULT_POS)
+            if BLEND_S > 0:
+                self.blend_q, self.blend_left = q.copy(), BLEND_S   # ease out of the kick/jump pose
             self.resume_left, self.resume_tilt = 2.0, 0.0      # watch the hand-over for 2 s
             self.get_logger().info(f"joints free again: walking resumed (largest joint offset from the "
                                    f"walking pose {math.degrees(dev.max()):.0f} deg, {JOINTS[int(dev.argmax())]})")
@@ -273,7 +301,14 @@ class WalkNode(Node):
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = ME
         msg.name = list(JOINTS)
-        msg.position = [float(v) for v in DEFAULT_POS + ACTION_SCALE * a]
+        pos = DEFAULT_POS + ACTION_SCALE * a
+        if self.blend_left > 0:
+            # a kick ends with the elbows 60-80 deg off the walking pose; snapping them back in one
+            # step tilted G1 8-17 deg (and twice it fell): move there over BLEND_S instead
+            w = 1.0 - self.blend_left / BLEND_S
+            pos = self.blend_q + w * (pos - self.blend_q)
+            self.blend_left -= POLICY_DT
+        msg.position = [float(v) for v in pos]
         self.pub.publish(msg)
         self.steps += 1
         if DEBUG and self.steps % 10 == 0:

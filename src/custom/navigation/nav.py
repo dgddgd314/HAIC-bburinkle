@@ -161,6 +161,9 @@ class Navigator:
     # the robot lags behind it, so plan with a softer deceleration
     DECEL = 0.8                              # m/s^2 (1.4 overshot a cone box by 0.21 m at 1.8 m/s)
     NEAR = 0.7                               # m: closer than this, move holonomically (no turning)
+    NEAR_V = 0.5                             # m/s at SLOW_AT from the goal
+    SLOW_AT = 0.7                            # m: where the approach reaches NEAR_V (default: NEAR)
+    NEAR_GAIN, NEAR_VMAX = 1.2, 0.6          # holonomic last stretch: speed = gain * distance, capped
     W_ICP = 0.9                              # rad/s: 1.2-1.6 made the ICP localizer lose lock (cone room)
 
     def __init__(self, mission, grid: GridMap | None = None, *, v_max: float = 0.5,
@@ -313,7 +316,7 @@ class Navigator:
                     # instead of spinning round, keep the current heading
                     c, s = math.cos(yaw), math.sin(yaw)
                     bx, by = c * (gx - x) + s * (gy - y), -s * (gx - x) + c * (gy - y)
-                    sp = max(MIN_MOVE[0], min(0.6, 1.2 * dg))   # below MIN_MOVE the policy stands
+                    sp = max(MIN_MOVE[0], min(self.NEAR_VMAX, self.NEAR_GAIN * dg))   # below MIN_MOVE the policy stands
                     vx, vy = bx / dg * sp, by / dg * sp
                     k = max(-vx / 0.4, abs(vy) / 0.35, 1.0)      # backwards <= 0.4, sideways <= 0.35
                     send_cmd(self.m, vx / k, vy / k, 0.0)
@@ -327,7 +330,7 @@ class Navigator:
                 v_stop = math.sqrt(2.0 * self.DECEL * max(0.0, dg - 0.5 * tol))
                 # reach the holonomic last stretch (NEAR) at ~0.5 m/s: arriving faster, the policy
                 # walks on a step or two after the stop (mission 2 stopped 0.1-0.2 m past the goal)
-                v_stop = min(v_stop, 0.5 + 1.2 * max(0.0, dg - self.NEAR))
+                v_stop = min(v_stop, self.NEAR_V + 1.2 * max(0.0, dg - self.SLOW_AT))
                 v = min(self.v_max, v_stop, 0.5 + dg) * max(0.0, math.cos(err)) ** 3
                 # sharp corner ahead (> ~57 deg): arrive at it at ~0.5 m/s, or G1 swings wide
                 if seg + 2 < len(path):
