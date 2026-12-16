@@ -43,7 +43,7 @@ from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E4
 from custom.perception.cones import CONE_SLOTS, goal_for
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import MIN_MOVE, send as send_cmd  # noqa: E402
-from custom.mission_6.stance_turn import turn_to_stopped  # noqa: E402
+from custom.navigation.stance_turn import turn_to_stopped  # noqa: E402
 from custom.jump.jump_runner import JumpRunner  # noqa: E402
 from custom.mission_3.gap_finder import (GapFinder, cloud_to_map, cloud_xyz, describe,  # noqa: E402
                                          gap_bands, jump_bias, GAP_WIDTHS)

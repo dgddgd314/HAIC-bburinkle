@@ -3,13 +3,12 @@
 ## 실행 전 준비
 
 - 설치 스크립트는 `requirements.txt`에서 `lark`를, `ros_packages.txt`에서 `ros-humble-message-filters`를 읽는다. M2와 M6는 `robot.yaml`의 머리 카메라 하향각 35°를 기준으로 영상을 해석한다.
-- **플래너용 로컬 LLM (권장, 없어도 동작)**: [Ollama](https://ollama.com) 설치 후 모델 받기
-  ```bash
-  curl -fsSL https://ollama.com/install.sh | sh
-  ollama pull qwen3.5:4b          # 약 3.3 GB, 한 번만
-  ```
-  Ollama가 꺼져 있으면 플래너가 `ollama serve`를 직접 띄웁니다. Ollama나 모델이 없으면 규칙 기반 파서로 동작합니다.
-  환경 변수(선택): `OLLAMA_HOST`(기본 `http://127.0.0.1:11434`), `HAIC_PLANNER_MODEL`(기본 `qwen3.5:4b`). API 키 없음.
+- **센서 보행**은 `walking/walk_node.py`가 IMU와 관절 측정값을 받아 실행한다. 이동 명령은 `/team5/walk_cmd`로 보낸다. 평가에서는 `HAIC_TA_WALK`와 `HAIC_NO_GPU_LINK`를 설정하지 않는다.
+- **GPU 서버 자동 연결 (설치·수동 명령 없음)**: `python main.py --llm-web`만 실행하면 `bringup.launch.py`가 `gpu/gpu_link.py`를 띄워 팀 GPU 서버(`gpu-team5`, 조교 설정 그대로)로 SSH 터널을 자동으로 엽니다.
+  - `127.0.0.1:11435` → 서버 Ollama(플래너 LLM `qwen3.5:4b`), `127.0.0.1:8044` → M4 VLM, `127.0.0.1:18055` → M5 π0.5 정책
+  - 서버 서비스가 응답하지 않으면 서버의 `~/m1-m4/repo/start_team_models.sh`로 켜고, ssh가 끊기면 다시 연결합니다.
+  - 평가 PC에 Ollama나 모델을 설치할 필요가 없습니다. 플래너는 서버 LLM을 최대 240초 기다리고, 그래도 연결되지 않으면 규칙 기반 파서로 동작합니다.
+  - 환경 변수(시험용, 선택): `OLLAMA_HOST`(기본 `http://127.0.0.1:11435`), `HAIC_PLANNER_MODEL`(기본 `qwen3.5:4b`), `HAIC_NO_GPU_LINK=1`(자동 연결 끄기). API 키 없음.
 - 첫 실행 때 벽 점군 법선을 계산해 `~/.cache/haic_bburinkle/`에 저장합니다(약 3초). 이후 실행은 0.1초.
 
 ## 위치 추정 (`localization/`)
@@ -42,8 +41,7 @@
 
 ### 리스폰·위치 잃었을 때
 
-- 시뮬레이터 `/g1/mission_status`의 `startup`/`respawned` 이벤트의 `pos`, `yaw_deg`로 자동 재설정
-  (README 4절: 리스폰은 순간이동이라 오도메트리가 모름).
+- `/g1/respawned` 알림을 받으면 시작 자세 (16, 11, 0°)에서 위치를 다시 추정한다.
 - 수동 재설정: `/initialpose` (PoseWithCovarianceStamped) 발행.
 - 5스캔 연속 실패 → 마지막 위치 ±1 m 전방위 탐색, 실패 시 미션 시작 지점들 주변 탐색.
 
@@ -82,14 +80,15 @@ self.nav.settle(1.5)                        # 판정 전 멈춰 서기
 
 ## 플래너 (`planner/planner.py`)
 
-명령 한 줄 → `[(2, {"color": "blue"}), 6, (1, {"goal": [14.2, 7.7]})]`.
+웹 입력창에 영어 한 문단을 한 번 제출한다. **한 문장에 한 가지 작업만** 적고 실행 순서대로 나열한다. 한 문장에 여러 작업을 넣으면 키워드 검사에서 일부가 누락될 수 있다. 좌표와 콘 색은 평가 배치에 맞춘다.
 
-1. **로컬 LLM (Ollama)**: 미션 설명·순서 규칙·예시 6개가 든 프롬프트, 답은 JSON 스키마로 강제(temperature 0).
-   미션 1에 x, y가 없거나 미션 2에 색이 없으면 문제를 알려 주고 한 번 더 묻기. LLM이 낸 좌표가 명령문에 없으면 버림.
-2. **규칙 기반 (대체)**: Ollama가 없거나 실패하면. 좌표·색·키워드·after/before 순서.
+기본 배치에서 1 → 2 → 3 → 6 → 4 → 5 순서로 실행하는 예시
 
-검증(2026-11-28, 쉬움→어려움 4단계 100문장: 동의어, 색 묘사, 숫자 영어 단어, after/before/but first, 번호 목록, 정정·부정, 한국어):
-LLM+검증 100/100 (2회 동일, 문장당 약 0.8 s), 규칙만 71/100. 튜닝에 쓰지 않은 20문장도 20/20.
+> Walk to (15.5, 18.0). Find the green cone and stop in front of it. Jump across the cliff gaps. Kick the ball into the goal. Identify the classroom among the three rooms and deliver the pencil there. Finally, use the Panda arm to put the pencil into the pencil holder.
+
+서버 LLM이 만든 계획을 원문의 좌표·콘 색·작업 순서와 대조한다. 기본 설정에서 두 계획이 다르면 키워드 계획을 우선한다. 실행 로그에서 `[planner] LLM plan` 또는 `[planner] keyword plan`과 전체 순서를 확인할 수 있다.
+
+팀 GPU 안에서 직접 연습할 때는 `bash run_team_web.sh`를 저장소 루트에서 실행한다. 이 설정은 서버 내부 연습용이다. 평가 PC에서는 기본 자동 연결 설정을 사용한다.
 
 ## 미션 1
 
@@ -127,6 +126,6 @@ cd ~/m5/HAIC-bburinkle/src/openpi
 XLA_PYTHON_CLIENT_PREALLOCATE=false .venv/bin/python ~/m1-m4/repo/server/mission_5/serve.py checkpoints/pi05_haic_m5_lora/scripted_v1/19999
 ```
 
-평가 PC에서는 `ssh -N -L 127.0.0.1:18055:127.0.0.1:18055 gpu-team5`로 연결하고 `curl http://127.0.0.1:18055/healthz`로 준비 상태를 확인한다. 평가 PC에서 사용하는 주소는 `M5_POLICY_URL`로 바꿀 수 있다. 클라이언트는 함께 제출하는 OpenPI 직렬화 모듈을 사용한다. 공식 단독 실행은 `src/`에서 `python main.py --missions 5 --no-wait --no-step`이다.
+평가 PC에서는 `gpu/gpu_link.py`가 `127.0.0.1:18055` 터널을 자동으로 열고 서버가 꺼져 있으면 위 서버를 시작 스크립트로 켠다(수동 SSH 불필요). 준비 상태는 `python custom/gpu/gpu_link.py --check`로 볼 수 있다. 평가 PC에서 사용하는 주소는 `M5_POLICY_URL`로 바꿀 수 있다. 클라이언트는 함께 제출하는 OpenPI 직렬화 모듈을 사용한다. 공식 단독 실행은 `src/`에서 `python main.py --missions 5 --no-wait --no-step`이다.
 
 미션은 책상·손목 카메라와 Panda 관절 센서로 정책 입력을 만들고, 받침 좌표계 행동을 월드 좌표계로 회전해 공개 ROS 토픽에 전송한다. 정책이 그리퍼를 닫았다 다시 열면 손가락 센서로 열림을 확인하고, 그리퍼를 연 채 위로 물러난 뒤 심판에게 판정을 넘긴다.

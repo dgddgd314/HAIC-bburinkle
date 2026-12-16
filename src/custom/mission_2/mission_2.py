@@ -16,7 +16,7 @@ from std_msgs.msg import Empty  # noqa: E402
 
 from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
-from custom.mission_6.stance_turn import turn_to_stopped  # noqa: E402
+from custom.navigation.stance_turn import turn_to_stopped  # noqa: E402
 from custom.perception.cones import CONE_SLOTS, ConeDetector, goal_for, slot_of  # noqa: E402
 
 DOOR_VIEW = (15.5, 20.15)        # mission 2 start, in front of the cone-room door, facing +y

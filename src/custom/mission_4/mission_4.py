@@ -18,6 +18,7 @@ SRC_ROOT = Path(__file__).resolve().parents[2]
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+from custom.gpu.gpu_link import wait_for_server
 from custom.mission_4.room_scores import assign_rooms, request_scores
 from custom.navigation.nav import Navigator
 from mission_api import FAIL, Mission, MissionResult, run_standalone
@@ -73,6 +74,8 @@ class Mission4(Mission):
         self.begin_mission(4)
         nav = Navigator(self, w_max=1.2, interrupted=self.respawned)
         url = os.environ.get("M4_VLM_URL", "http://127.0.0.1:8044/scores")
+        if not wait_for_server(url, log=self.log):
+            return MissionResult(self.MISSION, status=FAIL, detail="VLM service unavailable")
         while True:
             self.respawned.clear()
             try:

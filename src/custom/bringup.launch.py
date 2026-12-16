@@ -31,6 +31,16 @@ def generate_launch_description() -> LaunchDescription:
                             "--ros-args", "-p", "odom_frame:=odom"],
                        name="icp_localizer", output="screen"),
     ]
+    # walking policy from /imu + /joint_states (no ground truth; TA notice 12/16).
+    # testing only: HAIC_TA_WALK=1 leaves walking to the simulator's built-in wrapper.
+    if os.environ.get("HAIC_TA_WALK") != "1":
+        nodes.insert(0, ExecuteProcess(cmd=[_python(), str(CUSTOM / "walking" / "walk_node.py")],
+                                       name="walk_node", output="screen"))
+    # team GPU server: SSH tunnel + start the LLM / VLM / policy services (TA notice 12/16).
+    # testing only: HAIC_NO_GPU_LINK=1 (e.g. a tunnel opened by hand is also fine: it is detected)
+    if os.environ.get("HAIC_NO_GPU_LINK") != "1":
+        nodes.append(ExecuteProcess(cmd=[_python(), str(CUSTOM / "gpu" / "gpu_link.py")],
+                                    name="gpu_link", output="screen"))
     # testing only: HAIC_NO_LOCALIZATION=1 python main.py --sim-only ... (run the nodes by hand)
     if os.environ.get("HAIC_NO_LOCALIZATION") == "1":
         nodes = []
