@@ -178,6 +178,7 @@ class Kick:
         self.m.log(f"[M6] kick start: sim {started:.2f}, speed {speed:.1f} m/s, joint error to start pose {err:.1f} deg")
         last, max_tilt = -1, 0.0
         last_target = None
+        skipped, max_gap, tilt_at, t_over = 0, 1, {}, None     # diagnostics for falls (12/18)
         deadline = time.monotonic() + 30
         try:
             while time.monotonic() < deadline:
@@ -191,6 +192,9 @@ class Kick:
                 el = now - started
                 if el >= dur:
                     self.m.log(f"[M6] kick done: {el:.2f} s, max tilt {max_tilt:.1f} deg")
+                    self.m.log(f"[M6] kick steps: {skipped} skipped of {self.policy.frames} (largest gap {max_gap}), "
+                               f"tilt by 0.5 s steps " + " ".join(f"{tilt_at.get(k, float('nan')):.0f}" for k in range(6))
+                               + (f", over 40 deg at {t_over:.2f} s" if t_over is not None else ""))
                     if EASE_S > 0 and last_target is not None:
                         self._ease_arms(last_target, now)
                     return True
@@ -198,9 +202,15 @@ class Kick:
                 if tick <= last:
                     time.sleep(0.002)
                     continue
+                if last >= 0 and tick - last > 1:
+                    skipped += tick - last - 1
+                    max_gap = max(max_gap, tick - last)
                 last = tick
                 tilt = math.degrees(math.acos(np.clip(rot.as_matrix()[2, 2], -1, 1)))
                 max_tilt = max(max_tilt, tilt)
+                tilt_at[int(el / 0.5)] = max(tilt_at.get(int(el / 0.5), 0.0), tilt)
+                if t_over is None and tilt > 40:
+                    t_over = el
                 torso = rot * Rotation.from_euler("ZXY", q[12:15])
                 target = self.policy.step(min(tick, self.policy.frames - 1), q, qd, gyro, torso, align, speed=speed)
                 self.m.stop()

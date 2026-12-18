@@ -24,6 +24,8 @@ CARRY_Z, RELEASE_Z = 0.35, 0.252
 DESK_RIM = 0.15                 # holder rim height above the desk, arm base frame (desk z 0)
 TIP_BIAS_X = 0.02
 REGRASP = 0                     # re-grasp after a miss: 12/18 c026 lost it again and hit the 150-call limit (621 s)
+START_HAND = (0.452, 0.0, 0.261)     # hand at the first policy call (arm base frame)
+BESIDE_R = 0.07                      # pencil end this far from the holder middle at the rim: beside it (outer half width 0.063)
 GUIDE_R = 0.12                       # hand this close to the holder with the pencil: place it
 
 
@@ -119,6 +121,22 @@ class Mission5(Mission):
             for _ in range(16):
                 move(0., 0., 0.02, -1, wait=0.15)
 
+        def restart_pose():
+            """After a missed grasp: open hand straight up to the start height, then over to the start
+            point, so the policy picks again as from its first call (12/18 random r7: it went on from the
+            desk, swept the pencil off and ran out its 150 calls)."""
+            for _ in range(40):
+                p = hand()[0]
+                if p[2] > START_HAND[2] - 0.012:
+                    break
+                move(0., 0., START_HAND[2] - p[2], -1)
+            for _ in range(40):
+                p = hand()[0]
+                ex, ey = START_HAND[0] - p[0], START_HAND[1] - p[1]
+                if np.hypot(ex, ey) < 0.015:
+                    break
+                move(ex, ey, START_HAND[2] - p[2], -1)
+
         def pencil_on_desk():
             """After letting go: is the pencil lying on the desk instead of standing in the holder?
             Yellow pixels outside the holder's box: demonstrations 27-137 in the holder, 304-438 on the desk."""
@@ -174,7 +192,12 @@ class Mission5(Mission):
             from custom.mission_5.holder import pencil_tip
             tries = [(0.02 * math.cos(a), 0.02 * math.sin(a)) for a in np.arange(8) * math.pi / 4]
             tx, ty = x, y
+            # the carried tip read in the image can be several cm off where it comes down
+            # (12/18 random r1: aimed 0.5 cm off, then sat on the rim 5 cm +x, five times over):
+            # what a rim look shows is added to the next carried looks
+            bias = np.zeros(2)
             for attempt in range(7):
+                aimed = False
                 p, off, _, lost = go(tx, ty, CARRY_Z)
                 if lost:
                     return False
@@ -187,7 +210,7 @@ class Mission5(Mission):
                     # not yellow, so the yellow end reads ~2 cm short towards the camera (3 rim checks)
                     tz = max(DESK_RIM + 0.005, p[2] - 0.17)
                     tip = None if img is None else pencil_tip(img, tz, p)
-                    tip = None if tip is None else (tip[0] + TIP_BIAS_X, tip[1], tz)
+                    tip = None if tip is None else (tip[0] + TIP_BIAS_X + bias[0], tip[1] + bias[1], tz)
                     if os.environ.get("M5_SAVE_DIR") and img is not None:
                         np.savez(os.path.join(os.environ["M5_SAVE_DIR"], f"line_{time.time():.0f}.npz"),
                                  rgb=img, hand=np.asarray(p), holder=np.array([x, y]))
@@ -202,6 +225,7 @@ class Mission5(Mission):
                     self.log(f"[M5] pencil tip at ({tip[0]:.3f}, {tip[1]:.3f}, {tip[2]:.3f}), hand "
                              f"({p[0]:.3f}, {p[1]:.3f}, {p[2]:.3f}); tip {np.hypot(dx, dy) * 100:.1f} cm off")
                     if np.hypot(dx, dy) < 0.012:
+                        aimed = True
                         break
                     tx, ty = tx + dx, ty + dy
                     p, off, _, lost = go(tx, ty, CARRY_Z)
@@ -213,14 +237,39 @@ class Mission5(Mission):
                 self.log(f"[M5] placing: hand ({p[0]:.3f}, {p[1]:.3f}, {p[2]:.3f}), "
                          f"holder ({x:.3f}, {y:.3f}), off {off * 100:.1f} cm")
                 if not stuck and off <= 0.04 and p[2] < release_z + 0.03:
-                    break
+                    # down at the release height: check that the pencil went in, not down beside the
+                    # holder (12/18 random r3: after a rim correction of +5.0/+2.2 cm it was let go
+                    # beside the holder). In the holder its yellow end shows at the rim inside the
+                    # opening (or is hidden); beside it the yellow end shows past the outer wall.
+                    img = rgb_now()
+                    tip = None if img is None else pencil_tip(img, DESK_RIM, p)
+                    tip = None if tip is None else (tip[0] + TIP_BIAS_X, tip[1])
+                    miss = None if tip is None else float(np.hypot(tip[0] - x, tip[1] - y))
+                    if miss is None or miss < BESIDE_R or attempt == 6:
+                        break
+                    if aimed:
+                        bias = bias + 0.5 * (np.array(tip) - (x, y))
+                        n = np.hypot(*bias)
+                        if n > 0.10:
+                            bias *= 0.10 / n
+                    tx, ty = p[0] + (x - tip[0]), p[1] + (y - tip[1])
+                    self.log(f"[M5] pencil beside the holder, tip seen at ({tip[0]:.3f}, {tip[1]:.3f}), "
+                             f"{miss * 100:.1f} cm from the middle; lifting, carried-tip correction "
+                             f"({bias[0] * 100:+.1f}, {bias[1] * 100:+.1f}) cm")
+                    continue
                 img = rgb_now()
                 tip = None if img is None else pencil_tip(img, DESK_RIM, p)
                 tip = None if tip is None else (tip[0] + TIP_BIAS_X, tip[1])
                 if tip is not None and 0.02 < np.hypot(tip[0] - x, tip[1] - y) < 0.12:
                     tx, ty = p[0] + (x - tip[0]), p[1] + (y - tip[1])
+                    if aimed:                          # the carried look said "over the middle"
+                        bias = bias + (np.array(tip) - (x, y))
+                        n = np.hypot(*bias)
+                        if n > 0.10:
+                            bias *= 0.10 / n
                     self.log(f"[M5] pencil on the rim, tip seen at ({tip[0]:.3f}, {tip[1]:.3f}); "
-                             f"moving the hand to ({tx:.3f}, {ty:.3f})")
+                             f"moving the hand to ({tx:.3f}, {ty:.3f}), carried-tip correction "
+                             f"({bias[0] * 100:+.1f}, {bias[1] * 100:+.1f}) cm")
                 else:
                     ox, oy = tries[attempt % len(tries)]
                     tx, ty = tx + ox, ty + oy
@@ -332,9 +381,10 @@ class Mission5(Mission):
                         if release_steps >= 10 and finger > 0.03:
                             if not carried:
                                 # opened again without a pencil (12/18: counted as placed after 5 calls)
-                                self.log("[M5] hand opened without the pencil; going on")
+                                self.log("[M5] hand opened without the pencil; back to the start pose")
+                                restart_pose()
                                 closed, release_steps = False, 0
-                                continue
+                                break
                             back_off()
                             self.log(f"[M5] released after {chunk + 1} policy calls")
                             if retries < REGRASP and pencil_on_desk():

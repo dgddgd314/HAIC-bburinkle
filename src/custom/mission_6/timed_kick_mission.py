@@ -42,6 +42,7 @@ VIEW2 = (12.3, 6.5)             # 두 번째 관측점: 공이 VIEW 바로 앞(�
 TURN_W = 1.2                    # 제자리 회전 명령(rad/s): 0.8-0.9는 서 있는 상태에서 거의 안 돈다
 SCAN_W = TURN_W                 # 돌면서 찾는 회전 속도
 SCAN_HALF = 1.3                 # 기준 방향 좌우로 이만큼(rad)
+GOAL_CORNERS = ((7.6, 1.2), (10.9, 1.2))   # inside the goal near each post (world)
 GOAL_VIEW = (9.25, 5.2)         # 골 안 공 재확인 자리(골키퍼 줄 y 2.9에서 2.3 m 뒤)
 KEEPER_PERIOD = 3.0             # README: 3초에 한 번 왕복
 KICK_SPEED = 8.0                # m/s (오프라인 648회: 2.5-7 m 전부 골, 넘어짐 0)
@@ -502,16 +503,25 @@ class Mission6(Mission):
                     confirmed = True
                     break
                 last = getattr(self, "_goal_seen", None)
-                p = self.nav.pose()
-                if last is not None and p is not None:
-                    # a ball by a post sits at the edge of the view (12/16 c01: 11.56/1.09, then
-                    # 60 s of searching the pitch): face the earlier sighting and look again
-                    self.nav.turn_to(math.atan2(last[1] - p[1], last[0] - p[0]), tol_deg=8.0)
+                # a ball by a post sits at the edge of the view (12/16 c01: 11.56/1.09, then
+                # 60 s of searching the pitch): face the earlier sighting and look again. With no
+                # sighting face each goal corner (12/18 random r2: ball at 7.74/0.93, the look
+                # straight ahead from the goal view missed it and 60 s went into searching the
+                # pitch; facing that corner it is seen in every frame)
+                for spot, why in (((last, "the earlier sighting"),) if last is not None else
+                                  ((GOAL_CORNERS[0], "the left goal corner"),
+                                   (GOAL_CORNERS[1], "the right goal corner"))):
+                    p = self.nav.pose()
+                    if p is None or self.respawned.is_set():
+                        break
+                    self.nav.turn_to(math.atan2(spot[1] - p[1], spot[0] - p[0]), tol_deg=8.0)
                     self.nav.settle(0.5)
                     if self.in_goal():
-                        self.log(f"[M6] ball in the goal (facing the earlier sighting), {time.monotonic() - t0:.0f} s")
+                        self.log(f"[M6] ball in the goal (facing {why}), {time.monotonic() - t0:.0f} s")
                         confirmed = True
                         break
+                if confirmed:
+                    break
                 ball = self.vision.ball(frames=3)
             if ball is None:
                 ball = self.look_for_ball()
