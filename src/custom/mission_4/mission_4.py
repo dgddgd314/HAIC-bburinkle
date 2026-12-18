@@ -7,6 +7,7 @@ import math
 import os
 import sys
 import threading
+import time
 from http.client import HTTPException
 from pathlib import Path
 
@@ -103,7 +104,8 @@ class Mission4(Mission):
                 return_value = MissionResult(self.MISSION, status=FAIL, detail=str(exc))
             finally:
                 self.stop()
-            if not self.respawned.is_set():
+            # giving up while lying on the floor: the respawn comes 5 s (sim) after the fall
+            if not self.respawned.is_set() and (return_value.status != FAIL or not self.respawned.wait(12.0)):
                 return return_value
             self.log("[M4] Respawned. Repeating the doorway survey.")
 
@@ -211,11 +213,24 @@ class Mission4(Mission):
                 nav.v_max = V_DOOR
         return self._go(nav, 17.4, y, tol=0.12, final_yaw=0.0)
 
+    def ask(self, url, jpeg):
+        """Room scores of one photo; if the server drops, wait for it (gpu_link restarts it) and ask again."""
+        from custom.gpu.gpu_link import wait_for_server
+        for attempt in range(3):
+            try:
+                return request_scores(url, jpeg)
+            except (OSError, HTTPException) as exc:
+                if attempt == 2:
+                    raise
+                self.log(f"[M4] VLM request failed ({type(exc).__name__}: {exc}); asking again")
+                time.sleep(2.0)
+                wait_for_server(url, log=self.log)
+
     def survey(self, nav, url):
         """Classify each view, solve the layout and enter the identified classroom."""
         scores = {}
         for y, jpeg in self.doorway_views(nav):
-            scores[y] = request_scores(url, jpeg)
+            scores[y] = self.ask(url, jpeg)
             self.log(f"[M4] Door y={y}: {scores[y]}")
             if len(scores) == 2 and clear_pair(scores, SKIP_MARGIN):
                 last = next(d for d in DOOR_Y if d not in scores)

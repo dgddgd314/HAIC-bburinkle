@@ -56,7 +56,10 @@ class Mission1(Mission):
                 # 12/16: after a respawn the walk stopped ("pose not updating", then "outside
                 # lookahead") and mission 1 gave up 6.7 m short: wait for the new fix and go again
                 if restarts >= 3 or time.monotonic() - t0 > 120.0:
-                    break
+                    # lying on the floor? the respawn comes 5 s (sim) after the fall
+                    if not self.respawned.wait(12.0):
+                        break
+                    restarts, t0 = 0, time.monotonic()
                 restarts += 1
                 self.stop()
                 respawned = self.respawned.is_set()

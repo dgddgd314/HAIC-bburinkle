@@ -64,7 +64,8 @@ class Mission2(Mission):
         while True:
             self.respawned.clear()
             result = self.approach_cone()
-            if not self.respawned.is_set():
+            # giving up while lying on the floor: the respawn comes 5 s (sim) after the fall
+            if not self.respawned.is_set() and (result.status != FAIL or not self.respawned.wait(12.0)):
                 return result
 
     def approach_cone(self) -> MissionResult:

@@ -58,7 +58,7 @@ SCAN_S = 1.2                      # s of LiDAR clouds for the gap-order fit at t
 JUMP_XS = (12.25, 12.25, 12.25)  # take-off x per gap, east column (gap 3 was 12.05 for a collision seam: the
                                   # walk there veered west towards gap 2, 12/4 trying 12.25)
 WALK_X = 12.4                     # walk south here between jumps: >= 0.5 m east of gaps 2 / 4 (x <= 11.85)
-BEFORE = 0.30                     # pelvis behind the near edge at take-off (toe ~0.15 m behind)
+BEFORE = float(os.environ.get("M3_BEFORE", "0.30"))   # pelvis behind the near edge at take-off (toe ~0.15 m behind; 0.30 -> 0.35 on 12/17)
 PAST = 0.45                       # planned pelvis landing beyond the far edge
 MAX_TARGET = 1.75                 # trained up to 2.0 m; a 1.89 m jump landed too hard and tumbled (real sim)
 # extra jump length per gap WIDTH: gap_finder.jump_bias (stock course: 0.35 m -> 0.40, 0.65 -> 0.17,
@@ -72,18 +72,48 @@ MAX_ATTEMPTS = 3
 # distance to the edge, so a few cm along the jump only shift the take-off, not the landing.
 # Rough is fine ("go roughly there and jump"); only the safety limits stay.
 POS_TOL = 0.20                    # too far back: a longer jump (MAX_TARGET may cut it a little short)
-TOL_CLOSE = 0.08                  # too close to the edge (toe margin ~0.15 m at BEFORE)
+MIN_BEFORE = float(os.environ.get("M3_MIN_BEFORE", "0.25"))                  # m: absolute nearest take-off (toe ~0.07 m from the edge); the march
+                                  # in place creeps 3-6 cm forward (12/17: the old BEFORE - TOL_CLOSE
+                                  # limit moved to 0.27 with BEFORE 0.35 and held every take-off)
+TOL_CLOSE = float(os.environ.get("M3_TOL_CLOSE", "0.05"))  # 12/17: band 0.25..0.35 (user)                  # too close to the edge (toe margin ~0.15 m at BEFORE)
+SIDE_STEP = float(os.environ.get("M3_SIDE_STEP", "9"))   # m: x off by more -> short side step first
+SLOW_V = float(os.environ.get("M3_SLOW_V", "0.21"))   # m/s near the band (gait stays on >= 0.2 m/s real)
+SLOW_D = float(os.environ.get("M3_SLOW_D", "0.30"))   # m: slow down this close to the goal
+SLOW_AFTER = float(os.environ.get("M3_SLOW_AFTER", "0.3"))  # 12/17: 0.5 -> 0.3                  # s at full speed first (starting from standing needs >= 0.25 m/s)
+RIGHT_LAST = os.environ.get("M3_RIGHT_LAST", "0") == "1"   # forward creep: stop with the right foot ahead
+RIGHT_CM = 0.0                    # cm the right foot must be ahead of the left at the stop (any amount)
+RIGHT_WIN = 0.07                  # m: may stop this much early to catch the right step (gait 0.6 s,
+                                  # ~13 cm per cycle at 0.21 m/s); the band's near limit stays a hard stop
+ONE_ALIGN = os.environ.get("M3_ONE_ALIGN", "1") == "1"   # one walk in, then jump from any safe spot
+ONE_FAR = float(os.environ.get("M3_ONE_FAR", "0.35"))   # m: farthest take-off accepted after one walk
+SHORT_MIN_S = 0.3                 # s of stepping before a short walk in may stop
+MAX_ALIGN = int(os.environ.get("M3_MAX_ALIGN", "3"))   # alignment walks before jumping anyway
+FEET_MAX_CM = float(os.environ.get("M3_FEET_MAX_CM", "6.0"))   # cm fore/aft: more -> walk in again
+HARD_MIN = -1.0                   # 12/17 user: always jump, even very near the edge (was 0.20)
+BACKUP_REL = 0.20                 # m back from where it stands when it walked in too near the edge
+SIDE_STEPS = 2                    # at most this many side steps per take-off
 TOL_SIDE = 0.10                   # sideways: landings stay >= ~0.15 m from the floor seams (JUMP_XS)
+LAND_CHECK = os.environ.get("M3_LAND_CHECK", "0") == "1"   # predicted-landing re-approach (off)
+MARCH_ONCE = os.environ.get("M3_MARCH_ONCE", "0") == "1"   # one march in place at the take-off (12/17: tried, removed by user)
+LAND_SIDE_TOL = 0.15              # m: predicted landing x off the take-off column -> come in again
+FEET = os.environ.get("M3_FEET", "0") == "1"   # foot squaring in creep (12/17: off by user choice)
+# gap 1 (right after the entrance turn): take-offs faced -85.7 deg on average (49 jumps) and landed
+# 6 cm east; gaps 3 / 5 faced -90. Turn a little further for the first jump only.
+FIRST_YAW = math.radians(float(os.environ.get("M3_FIRST_YAW_DEG", "0")))   # 12/17: 4 -> 0 (user)
 YAW_TOL = math.radians(4.0)       # the jump goes where G1 faces: 9 deg landed 0.57 m sideways (seam)
+BACKUP_M = float(os.environ.get("M3_BACKUP_M", "0.125"))   # m: creep back-up before coming in again
+CREEP_FAR = float(os.environ.get("M3_CREEP_FAR", "0.05"))                  # m: creep aims at a take-off at most this far behind BEFORE
+CREEP = os.environ.get("M3_CREEP", "1") == "1"   # continuous slow take-off alignment before pulses
 MARCH_VX = float(os.environ.get("M3_MARCH_VX", "0.22"))  # m/s real = 0.11 policy units: gait phase on
 MARCH_S = float(os.environ.get("M3_MARCH_S", "1.0"))   # s of marching in place when the feet stay apart
 STAND_VX = 0.004                  # m/s real: above the wrapper idle deadband, far below any motion
-STAND_S = float(os.environ.get("M3_STAND_S", "1.5"))   # s of standing mode before each jump (0: off)
-SQUARE_OK_CM = 3.0                # left-right fore/aft offset accepted without a march
-MARCH_TRIES = int(os.environ.get("M3_MARCH_TRIES", "1"))   # marches while apart (3 crept 0.5-0.8 m into gap 1, 12/16)
+JUMP_CMD = [float(v) for v in os.environ.get("M3_JUMP_CMD", "").split(",") if v]   # testing only
+STAND_S = float(os.environ.get("M3_STAND_S", "0"))   # s of standing mode before each jump (0: off)
+SQUARE_OK_CM = float(os.environ.get("M3_SQUARE_OK_CM", "5.0"))   # left-right fore/aft offset accepted (12/17: 3.0 -> 5.0; ~1.45 deg turn per cm)
+MARCH_TRIES = int(os.environ.get("M3_MARCH_TRIES", "0" if os.environ.get("M3_CREEP", "1") == "1" else "1"))   # marches while apart (3 crept 0.5-0.8 m into gap 1, 12/16)
 MARCH_MIN_S = 0.4                 # s: march at least this long (the gait has started stepping)
 MARCH_MAX_S = float(os.environ.get("M3_MARCH_MAX_S", "1.0"))   # s: give up on one march
-SQUARE_STOP_CM = float(os.environ.get("M3_SQUARE_STOP_CM", "1.5"))   # stop marching inside this
+SQUARE_STOP_CM = float(os.environ.get("M3_SQUARE_STOP_CM", "2.5"))   # stop marching inside this
 MARCH_DRIFT = 0.05                # m: stop marching once G1 has crept this far
 STAND_S_AFTER = float(os.environ.get("M3_STAND_S_AFTER", "1.0"))     # s standing after a march
 V_CORRIDOR = float(os.environ.get("M3_V_CORRIDOR", "1.0"))   # m/s (main 0.65; 1.5 overshot the cone-room exit 3/3 with the sensor walk node, 12/16)
@@ -98,9 +128,32 @@ def wrap(a):
     return math.atan2(math.sin(a), math.cos(a))
 
 
-def far_takeoff_tolerance(width, bias):
+# Jump command -> pelvis travel with the sensor walking node (12/17: 72 jumps, all five widths,
+# commands 1.35-1.75 m, incl. 18 fixed-command calibration jumps): travel = 1.49 * command - 0.94
+# (sd 5.8 cm, no width effect). Short commands fall short (1.40 -> 1.17, 1.50 -> 1.29). Replaces the
+# per-width jump_bias (tuned with the TA walker), which made every jump ~1.7 m and narrow gaps
+# land 0.66-0.82 m past the edge.
+JUMP_K, JUMP_C = 1.49, -0.94
+MIN_CMD = float(os.environ.get("M3_MIN_CMD", "1.70"))   # 12/17: commands <= 1.65: 5 falls in 186 jumps; 1.70-1.75: 0 in 110                    # shortest calibrated command (no extrapolation below)
+TRAVEL_MAX = JUMP_K * MAX_TARGET + JUMP_C
+
+
+# 12/17 falls per gap position and command (all logs): gap 1 at 1.50 0/37, at 1.70 4/67 (one-foot
+# landings ~0.9 m past); gaps 3 / 5 at <= 1.65 2/79, at 1.70-1.75 0/220
+# 12/17 by width (all logs): 0.35 m gaps at 1.70+ 9/79 not recovered (lands ~0.9 m past), at 1.50
+# 3/136 (old 1.35-1.40 versions); wider gaps at 1.70+ 4/392 -> the 1.50 floor for the first and narrow gaps
+MIN_CMD_FIRST = float(os.environ.get("M3_MIN_CMD_FIRST", "1.50"))
+
+
+def jump_command(travel, first=False):
+    """Command for a wanted pelvis travel (m), within the calibrated 1.35-1.75 m."""
+    lo_cmd = MIN_CMD_FIRST if first else MIN_CMD
+    return min(MAX_TARGET, max(lo_cmd, (travel - JUMP_C) / JUMP_K))
+
+
+def far_takeoff_tolerance(width, bias=0.0):
     """Allow the target distance to absorb a stand farther back up to MAX_TARGET."""
-    spare = MAX_TARGET - (BEFORE + width + PAST + bias) - 0.02
+    spare = TRAVEL_MAX - (BEFORE + width + PAST) - 0.02
     return max(0.04, min(POS_TOL, spare)) + 0.05
 
 
@@ -260,11 +313,208 @@ class Mission3(Mission):
         finally:
             self.stop()
 
+    def creep(self, x, y, yaw, tol_far, tries=7):
+        """In-place alignment without short pulses (12/17): the walking node ignores pulses
+        below ~0.3 s and a standing turn coasts back 4-5 deg, so walk continuously at the slowest
+        gait speed towards the middle of the take-off band, steering the heading while walking,
+        with the pose watched every 40 ms; stop early by the coast measured on the previous stop.
+        Heading only off: step 8 cm back and come forward again (the gait turns, standing does not).
+        Never steps closer to the edge than the band's near limit. -> settled pose or None."""
+        r0 = self.respawns
+        coast = 0.04                      # m the gait carries on after the stop command (learned)
+        coast_b = 0.06                    # the same walking backwards
+        # take off near BEFORE, not at the back of a wide band: a longer jump lands harder
+        # (12/17: 0.50 m gap from 0.55 m back, 1.64 m, tumbled forward; 1.35-1.50 m: 18/18 fine)
+        tol_wide = tol_far                # farthest take-off the jump still reaches (safe)
+        tol_far = min(tol_far, CREEP_FAR)
+        y_mid = y + (tol_far - TOL_CLOSE) / 2          # middle of the band y - TOL_CLOSE .. y + tol_far
+        y_near = y - TOL_CLOSE + 0.02                   # never stop nearer the edge than this
+        resquares = 0
+        sides = 0
+        coast_s = 0.04                    # side-step coast (learned)
+        moves = 0                         # forward/back walks done (ONE_ALIGN: one, then jump)
+        for k in range(tries):
+            p = self.m_pose() if self.localized() else None
+            if p is None or self.respawns != r0:
+                return None
+            dx, dy = x - p[0], y - p[1]
+            eyaw = wrap(yaw - p[2])
+            fore = self._stance_fore()
+            if FEET:
+                feet_ok = fore is None or abs(fore) <= SQUARE_OK_CM or resquares >= 1
+            elif not LAND_CHECK:
+                # 12/17 batch 7 (v33): left foot 10.1 cm ahead -> pelvis turned -18.5 deg in the ramp,
+                # fell. 349 jumps: 0-3 cm -> -1.5 deg, 6-8 cm -> -9.3, 8-12 cm -> -13.1 (min -18.5).
+                # Feet more than FEET_MAX_CM apart: back up and walk in again (re-places the feet)
+                feet_ok = fore is None or abs(fore) <= FEET_MAX_CM or resquares >= 2
+                if not feet_ok:
+                    self.log(f"[mission 3] creep: feet {fore:+.1f} cm apart (> {FEET_MAX_CM:.0f}), "
+                             f"walking in again")
+            else:
+                # no squaring, but predict the sideways landing from the stance (157 jumps, 12/17:
+                # dx = -3.0 cm per cm left foot ahead + 2.3 cm per deg facing east of south,
+                # sd 3.3 cm) and come in once more if it would land far off the column
+                dx_land = (0.0 if fore is None else -0.030 * fore) + 0.023 * (math.degrees(p[2]) + 90.0)
+                feet_ok = abs(p[0] + dx_land - x) <= LAND_SIDE_TOL or resquares >= 1
+                if not feet_ok:
+                    self.log(f"[mission 3] creep: landing predicted {dx_land:+.2f} m sideways "
+                             f"(left ahead {'?' if fore is None else f'{fore:+.1f}'} cm); coming in again")
+            in_place = -tol_far <= dy <= TOL_CLOSE and abs(dx) <= TOL_SIDE
+            if in_place and abs(eyaw) <= YAW_TOL + math.radians(1) and feet_ok:
+                return p
+            # one alignment only (12/17, user): after one walk, or when the band is only a few cm
+            # ahead (too short to walk), jump from anywhere safe; the jump formula takes the
+            # distance. Only nearer than the near limit or out of the jump's reach walks again.
+            # after a walk in, jump from up to ONE_FAR before the edge (12/17: 0.37-0.41 m take-offs,
+            # one tumbled); a few cm behind the band (too short to walk) backs up 20 cm instead
+            safe = (-min(tol_wide, ONE_FAR - BEFORE) <= dy <= TOL_CLOSE and abs(dx) <= TOL_SIDE
+                    and abs(eyaw) <= YAW_TOL + math.radians(2))
+            if ONE_ALIGN and moves >= MAX_ALIGN + (2 if resquares else 0):
+                # at most MAX_ALIGN alignment walks (12/17, user): then jump from where it stands
+                self.log(f"[mission 3] creep: one alignment, jumping from {p[1] - (y - BEFORE):.2f} m "
+                         f"before the edge")
+                return p
+            if abs(eyaw) > math.radians(20):
+                turn_to_stopped(self.nav, yaw, tol_deg=8.0, timeout=8.0, label="mission 3")
+                self.nav.settle(0.5)
+                continue
+            if abs(dx) > SIDE_STEP and sides < SIDE_STEPS:
+                # well off the column (usually east after the entrance turn): a short side step
+                # (right when east), body y only, holding the heading
+                sides += 1
+                self.log(f"[mission 3] creep: side step {'right' if dx < 0 else 'left'} "
+                         f"{abs(dx) * 100:.0f} cm at ({p[0]:.2f}, {p[1]:.2f})")
+                t_end = time.monotonic() + 1.5
+                stop_p = None
+                try:
+                    while time.monotonic() < t_end and self.respawns == r0:
+                        q = self.nav.pose(0.2)
+                        if q is None:
+                            break
+                        ex = x - q[0]
+                        if abs(ex) <= coast_s + 0.01 or ex * dx <= 0:
+                            stop_p = q
+                            break
+                        c, sn = math.cos(q[2]), math.sin(q[2])
+                        wz = max(-0.6, min(0.6, 1.5 * wrap(yaw - q[2])))
+                        vy = math.copysign(MIN_MOVE[1], -sn * ex)
+                        send_cmd(self, 0.0, vy, wz)
+                        time.sleep(0.04)
+                finally:
+                    self.stop()
+                self.nav.settle(0.8)
+                q = self.m_pose()
+                if stop_p is not None and q is not None:
+                    carried = abs(q[0] - stop_p[0])
+                    if abs(p[0] - stop_p[0]) >= 0.03:
+                        coast_s = min(0.10, 0.5 * coast_s + 0.5 * carried)
+                    self.log(f"[mission 3] creep: side step stopped at x {stop_p[0]:.2f}, settled "
+                             f"({q[0]:.2f}, {q[1]:.2f}, {math.degrees(q[2]):.1f} deg)")
+                continue
+            goal_y = y_mid
+            yaw_bad = abs(eyaw) > YAW_TOL + math.radians(1)
+            # a few cm ahead only: the stop (coast) comes before the gait starts -> no move
+            # (12/17 h4: three tries at 13.12 -> 12.97 stood still); back up for a run-up
+            short = 0.0 < p[1] - y_mid < coast + 0.06
+            if ONE_ALIGN and short:
+                pass                              # a few cm behind: walk in anyway (start-up walk below)
+            elif ONE_ALIGN and moves >= 1 and dy > TOL_CLOSE:
+                # walked in too near the edge: from here, back 20 cm, then come in once more
+                goal_y = p[1] + BACKUP_REL
+            elif short or (abs(p[1] - y_mid) < 0.12 and (yaw_bad or not feet_ok)):
+                # near the band but turned / feet apart: back up, come forward again
+                # back up 12.5 cm (25 cm walked too far back, 12/17); with the backward coast
+                # (~8-12 cm) the run back in still gives the feet a pass inside the band
+                goal_y = y_mid + BACKUP_M
+                if not feet_ok and not short:
+                    resquares += 1
+            self.log(f"[mission 3] creep {k + 1}: at ({p[0]:.2f}, {p[1]:.2f}, {math.degrees(p[2]):.1f} deg), "
+                     f"band y {y - TOL_CLOSE:.2f}..{y + tol_far:.2f}, left ahead "
+                     f"{'?' if fore is None else f'{fore:+.1f}'} cm -> y {goal_y:.2f}")
+            forward = goal_y < p[1]
+            moves += 1
+            speed = max(MIN_MOVE[:2])
+            # a short walk in (12/17, user: no back-up for 0.35-0.41 m): start at the slowest
+            # speed that steps from standing and keep stepping SHORT_MIN_S before any stop
+            short_in = ONE_ALIGN and forward and p[1] - goal_y < 0.15
+            if short_in:
+                speed = MIN_MOVE[0]
+            t_end = time.monotonic() + 4.0
+            stop_p = None
+            stop_f = None
+            start_q = p
+            t_start = time.monotonic()
+            try:
+                while time.monotonic() < t_end and self.respawns == r0:
+                    q = self.nav.pose(0.2)
+                    if q is None:
+                        break
+                    ex, ey = x - q[0], goal_y - q[1]
+                    dist = max(1e-3, math.hypot(ex, ey))
+                    slow = dist < SLOW_D and time.monotonic() - t_start > SLOW_AFTER
+                    if short_in and time.monotonic() - t_start < SHORT_MIN_S and q[1] - coast > y_near:
+                        pass                      # let the gait start before the stop check
+                    elif forward and RIGHT_LAST and slow and q[1] - coast > y_near:
+                        # last step with the right foot: inside the window, stop once the right
+                        # foot is ahead; past the goal keep going until it is (or the near limit)
+                        # window: settles about 0.25..0.37 m before the edge (goal 0.30 + 7 cm)
+                        if dist <= coast + 0.01 + RIGHT_WIN or q[1] - coast <= goal_y:
+                            # the gait sets one more foot down after the stop (12/17: stopped on the
+                            # right foot ahead, settled left ahead 3/3) -> stop on the left foot
+                            # ahead so the last step is the right one
+                            f = self._stance_fore()
+                            if f is not None and f > RIGHT_CM:
+                                stop_p = q
+                                stop_f = f
+                                break
+                    elif dist <= (coast + 0.01 if forward else min(coast_b + 0.01, 0.5 * BACKUP_M)) or (forward and q[1] - coast <= y_near):
+                        stop_p = q
+                        break
+                    # coming forward through the band: stop when the feet pass each other
+                    # (the walking node freezes the feet where the gait stops)
+                    ys = q[1] - coast
+                    if (FEET and forward and y_near <= ys <= y + tol_far and abs(x - q[0]) <= TOL_SIDE - 0.03
+                            and abs(wrap(yaw - q[2])) <= YAW_TOL):
+                        f = self._stance_fore()
+                        if f is not None and abs(f) <= SQUARE_STOP_CM:
+                            stop_p = q
+                            break
+                    c, sn = math.cos(q[2]), math.sin(q[2])
+                    wz = max(-0.6, min(0.6, 1.5 * wrap(yaw - q[2])))
+                    # slow near the goal: the coast after the stop shrinks with the speed
+                    v = SLOW_V if slow else speed
+                    send_cmd(self, v * (c * ex + sn * ey) / dist, v * (-sn * ex + c * ey) / dist, wz)
+                    time.sleep(0.04)
+            finally:
+                self.stop()
+            self.nav.settle(0.8)
+            q = self.m_pose()
+            if stop_p is not None and q is not None:
+                carried = math.dist(stop_p[:2], q[:2])
+                if math.dist(start_q[:2], stop_p[:2]) < 0.05:
+                    pass                          # hardly walked: not a coast sample
+                elif forward:
+                    coast = min(0.12, max(0.0, 0.5 * coast + 0.5 * carried))
+                else:
+                    coast_b = min(0.12, max(0.0, 0.5 * coast_b + 0.5 * carried))
+                f = self._stance_fore()
+                self.log(f"[mission 3] creep {k + 1}: to y {goal_y:.2f}, stopped at ({stop_p[0]:.2f}, "
+                         f"{stop_p[1]:.2f}), settled ({q[0]:.2f}, {q[1]:.2f}, {math.degrees(q[2]):.1f} deg), "
+                         f"coast {carried:.2f} m, left ahead {'?' if f is None else f'{f:+.1f}'} cm"
+                         + ("" if stop_f is None else f" (at the stop {stop_f:+.1f})"))
+        return None
+
     def place(self, x, y, yaw, tol_far, timeout=18.0):
         """Correct one take-off axis per short pulse and remeasure only after the gait settles."""
+        if CREEP:
+            p = self.creep(x, y, yaw, tol_far)
+            if p is not None:
+                return p
         deadline = time.monotonic() + timeout
         r0 = self.respawns
-        stretch, last = 1.0, None        # pulses lengthen while G1 does not move (standing feet)
+        # pulses lengthen per axis while that axis's error does not shrink (standing feet ignore
+        # short pulses; a jittering pose on another axis must not reset the stretch)
+        stretch, last = {"x": 1.0, "y": 1.0, "yaw": 1.0}, {}
         while self.respawns == r0:
             p = self.m_pose() if self.localized() else None
             if p is None:
@@ -281,13 +531,16 @@ class Mission3(Mission):
             if time.monotonic() >= deadline:
                 break  # Evaluate the final settled pose without sending another pulse.
             vx = vy = wz = 0.0
+            err = {"x": abs(dx), "y": abs(dy + (tol_far - TOL_CLOSE) / 2), "yaw": abs(eyaw)}
             turn_first = -tol_far - 0.12 <= dy <= TOL_CLOSE and abs(eyaw) > math.radians(20)
             if (y_ok and x_ok) or turn_first:
+                axis = "yaw"
                 # Turn first only near the take-off band. Repeated turns can drift
                 # north, so recover distance from the wall before turning again.
                 wz = math.copysign(MIN_MOVE[2], eyaw)
                 duration = min(0.22, max(0.10, 0.55 * abs(eyaw) / abs(wz)))
             else:
+                axis = "y" if not y_ok else "x"
                 if not y_ok:
                     dx = 0.0
                     dy += (tol_far - TOL_CLOSE) / 2
@@ -298,11 +551,11 @@ class Mission3(Mission):
                 speed = max(MIN_MOVE[:2])
                 vx, vy = speed * (c * dx + sn * dy) / distance, speed * (-sn * dx + c * dy) / distance
                 duration = min(0.35, max(0.14, 0.55 * distance / speed))
-            if last is not None:
-                moved = math.hypot(p[0] - last[0], p[1] - last[1]) > 0.02 or abs(wrap(p[2] - last[2])) > math.radians(2)
-                stretch = 1.0 if moved else min(stretch * 1.6, 4.0)
-            last = p
-            duration *= stretch
+            if axis in last:            # this axis's error since its own last pulse
+                gained = last[axis] - err[axis] > (math.radians(1.5) if axis == "yaw" else 0.015)
+                stretch[axis] = 1.0 if gained else min(stretch[axis] * 1.6, 4.0)
+            last[axis] = err[axis]
+            duration *= stretch[axis]
             self.log(f"[mission 3] adjust ({p[0]:.2f}, {p[1]:.2f}, {math.degrees(p[2]):.1f} deg), "
                      f"pulse ({vx:.2f}, {vy:.2f}, {wz:.2f}) for {duration:.2f}s")
             until = min(deadline, time.monotonic() + duration)
@@ -462,7 +715,7 @@ class Mission3(Mission):
                     return "respawned" if fell() else "failed"
             self.nav.settle(0.8)
 
-            p = self.place(jx, ty, SOUTH, tol_far)
+            p = self.place(jx, ty, SOUTH - (FIRST_YAW if k == 0 else 0.0), tol_far)
             if fell():
                 return "respawned"
             if k == 0 and not self.first_gap_confirmed:
@@ -473,31 +726,64 @@ class Mission3(Mission):
                     return "respawned" if fell() else "failed"
                 lo, hi, width = self.course()[k]
                 bias = jump_bias(width)
-                p = self.place(jx, hi + BEFORE, SOUTH, far_takeoff_tolerance(width, bias))
+                p = self.place(jx, hi + BEFORE, SOUTH - FIRST_YAW, far_takeoff_tolerance(width, bias))
+            # band 0.25..0.35 m; one alignment only, outside it jump anyway (12/17, user) unless the
+            # toes would be at the edge (HARD_MIN)
+            if p is not None and not fell() and not MIN_BEFORE - 0.005 <= p[1] - hi <= ONE_FAR + 0.005:
+                if p[1] - hi < HARD_MIN:
+                    self.log(f"[mission 3] gap {i}: {p[1] - hi:.2f} m before the edge, too near")
+                    p = None
+                else:
+                    self.log(f"[mission 3] gap {i}: {p[1] - hi:.2f} m before the edge, outside "
+                             f"{MIN_BEFORE:.2f}..{ONE_FAR:.2f}; jumping anyway")
             if p is None or fell():
                 self.log(f"[mission 3] gap {i}: take-off pose outside limits, holding position")
                 return "respawned" if fell() else "failed"
             before = p[1] - hi                       # measured distance behind the edge
-            target = min(before + (hi - lo) + PAST + bias, MAX_TARGET)
+            target = jump_command(before + (hi - lo) + PAST, first=(k == 0 or hi - lo < 0.45))
             self.log(f"[mission 3] gap {i} ({hi - lo:.2f} m): at ({p[0]:.2f}, {p[1]:.2f}, "
                      f"{math.degrees(p[2]):.0f} deg), {before:.2f} m before edge -> jump {target:.2f} m")
-            if STAND_S > 0 and not fell():
+            if (STAND_S > 0 or MARCH_ONCE) and not fell():
                 # The wrapper's idle hold freezes the feet where the gait stopped (left foot 3-14 cm
                 # ahead); squaring them in the jump ramp turns the pelvis and the jump goes diagonal.
-                self.square_feet()
+                if STAND_S > 0:
+                    self.square_feet()
+                else:
+                    f0 = self._stance_fore()
+                    caught = self._march_until_square()     # one march in place, stops when the feet pass
+                    self.nav.settle(0.3)
+                    f1 = self._stance_fore()
+                    fmt = lambda f: "?" if f is None else f"{f:+.1f}"          # noqa: E731
+                    self.log(f"[mission 3] march in place: left ahead {fmt(f0)} -> {fmt(f1)} cm"
+                             + ("" if caught is None else f" (stopped at {caught:+.1f})"))
                 q = self.nav.pose()
                 if q is None or fell():
                     return "respawned" if fell() else "failed"
-                if q[1] - hi < BEFORE - TOL_CLOSE or abs(q[0] - jx) > TOL_SIDE + 0.05:
-                    self.log(f"[mission 3] gap {i}: moved to ({q[0]:.2f}, {q[1]:.2f}) while squaring, holding")
+                if (q[1] - hi < MIN_BEFORE or abs(q[0] - jx) > TOL_SIDE + 0.05) and not fell():
+                    # the march crept too near the edge (or aside): align once more, no march
+                    self.log(f"[mission 3] gap {i}: moved to ({q[0]:.2f}, {q[1]:.2f}) while marching; "
+                             f"aligning again")
+                    q = self.place(jx, ty, SOUTH - (FIRST_YAW if k == 0 else 0.0), tol_far)
+                    if q is None or fell():
+                        return "respawned" if fell() else "failed"
+                if q[1] - hi < MIN_BEFORE or abs(q[0] - jx) > TOL_SIDE + 0.05:
+                    self.log(f"[mission 3] gap {i}: at ({q[0]:.2f}, {q[1]:.2f}), too near the edge, holding")
                     return "failed"
                 p = q
                 before = p[1] - hi
-                target = min(before + (hi - lo) + PAST + bias, MAX_TARGET)
+                target = jump_command(before + (hi - lo) + PAST, first=(k == 0 or hi - lo < 0.45))
                 self.log(f"[mission 3] gap {i}: after squaring at ({p[0]:.2f}, {p[1]:.2f}, "
                          f"{math.degrees(p[2]):.0f} deg), {before:.2f} m before edge -> jump {target:.2f} m")
+            if JUMP_CMD:                              # testing only: fixed command per gap (calibration)
+                target = JUMP_CMD[min(k, len(JUMP_CMD) - 1)]
+                self.log(f"[mission 3] gap {i}: calibration command {target:.2f} m")
             r = self.jr.jump(target)
             self.log(f"[mission 3] gap {i}: {r.reason}, max tilt {r.max_tilt_deg:.0f} deg")
+            if r.ok and r.reason.startswith("handover"):
+                # 12/17: the walking policy took over from an unfinished landing; let it stand and
+                # catch itself before any step (batch 10: stepped at once and fell)
+                self.stop()
+                time.sleep(1.5)
             if self.jr.requested and r.reason != "no /joint_states or /imu":
                 previous = None
                 largest_gap = 0.0
@@ -532,13 +818,32 @@ class Mission3(Mission):
                 self.scan_gaps(0.6)                   # closer view of the gaps still ahead
             p = self.nav.pose()
             if p is not None:
+                expect = lo - (JUMP_K * target + JUMP_C - (before + (hi - lo)))
                 self.log(f"[mission 3] gap {i}: landed at ({p[0]:.2f}, {p[1]:.2f}), "
-                         f"{lo - p[1]:.2f} m past the edge (planned {PAST:.2f})")
-                if lo - p[1] < 0.30:
+                         f"{lo - p[1]:.2f} m past the edge (planned {PAST:.2f}, jump model "
+                         f"{lo - expect:.2f}{'; ESTIMATE OFF' if abs(p[1] - expect) > 0.25 else ''})")
+                past = lo - p[1]
+                if abs(p[1] - expect) > 0.25:
+                    # 12/17: three times the estimate said 0.1 m past (or in the gap) while the robot stood
+                    # on the strip as the jump model said; stepping south "from the edge" then walked
+                    # off the far side / into the next pit (3/3 falls). Look again, then trust the model
+                    self.nav.settle(1.0)
+                    self.nav.wait_localized(timeout=10.0)
+                    q = self.nav.pose()
+                    if q is not None and abs(q[1] - expect) <= 0.25:
+                        p, past = q, lo - q[1]
+                        self.log(f"[mission 3] gap {i}: estimate again ({p[0]:.2f}, {p[1]:.2f}), {past:.2f} m past")
+                    else:
+                        past = lo - expect
+                        self.log(f"[mission 3] gap {i}: estimate still off "
+                                 f"({'none' if q is None else f'{q[1]:.2f}'}), using the jump model {past:.2f} m past")
+                if past < 0.30:
                     # short landing, heels near the edge: first step straight south onto the strip
                     # (a 1.15 m strip; straight south keeps clear of gaps 2 / 4 beside it)
+                    # 12/17 batch 9: a braking drive to lo - PAST overshot and walked back north
+                    # (8 s, fell into the pit behind): walk through, south only, never back
                     self.log(f"[mission 3] gap {i}: close to the edge, stepping south first")
-                    if not self.drive(p[0], lo - PAST, SOUTH, tol=0.10):
+                    if not self.drive(p[0], lo - PAST - 0.10, SOUTH, tol=0.15, through=True, vmax=0.35):
                         return "respawned" if fell() else "failed"
             if fell():
                 return "respawned"
@@ -546,6 +851,14 @@ class Mission3(Mission):
         # last strip -> exit door
         # strafe east through the exit door at the policy's full sideways speed; the exit box is
         # 1.2 m wide in x, so stop on entering it
+        # 12/17 batch 34: a long last jump landed at y 10.65, south of the door (y 10.78..11.98);
+        # the diagonal strafe pressed into the jamb for 30 s. Step back north to the door's y first
+        p = self.nav.pose()
+        if p is not None and p[1] < EXIT_OUT[1] - 0.25:
+            self.log(f"[mission 3] south of the exit door at y {p[1]:.2f}: back north first")
+            if not self.drive(p[0], EXIT_OUT[1], SOUTH, tol=0.15, vmax=0.4):
+                if fell():
+                    return "respawned"
         if not self.drive(*EXIT_OUT, SOUTH, tol=0.22, vy_max=0.45):
             return "respawned" if fell() else "failed"
         self.nav.settle(0.3)
@@ -555,7 +868,10 @@ class Mission3(Mission):
         """중단된 구간을 재시도하고 경로를 완료했을 때 공식 판정을 요청한다."""
         self.begin_mission(3)
         t0 = self._t0 = time.monotonic()
-        for k in range(MAX_ATTEMPTS):
+        k, failed = -1, 0                             # respawns do not use up the attempts
+        while failed < MAX_ATTEMPTS and k < 2 * MAX_ATTEMPTS:
+            k += 1
+            r0 = self.respawns
             r = self.attempt(self.respawns)
             self.log(f"[mission 3] attempt {k + 1}: {r} ({time.monotonic() - t0:.0f} s)")
             if r == "ok":
@@ -564,8 +880,14 @@ class Mission3(Mission):
             if r == "failed":                         # e.g. the localizer did not re-lock after a landing
                 self.stop()
                 self.nav.settle(1.0)
-                self.nav.wait_localized(timeout=10.0)
-                continue
+                # lying on the floor? then the respawn comes 5 s (sim) after the fall: wait for it
+                # instead of burning the attempts there (12/18)
+                end = time.monotonic() + 12.0
+                while self.respawns == r0 and not self.localized() and time.monotonic() < end:
+                    self.nav.settle(0.2)
+                if self.respawns == r0:
+                    failed += 1
+                    continue
             self.nav.settle(1.0)
             # A pose can return before the localizer has locked again, or still
             # refer to the old location. Wait for both before using another attempt.

@@ -12,6 +12,7 @@ control back (the walking policy restarts 0.2 s later).
 from __future__ import annotations
 
 import json
+import math
 import os
 import threading
 import time
@@ -35,6 +36,12 @@ class JumpResult:
     reason: str
     max_tilt_deg: float
     duration: float
+
+
+HANDOVER_S = float(os.environ.get("JUMP_HANDOVER_S", "2.0"))   # s after touchdown without recovery
+HOP_N = int(os.environ.get("JUMP_HOP_N", "3"))       # airborne samples after the landing -> hand over (0: off)
+PUSH_VZ = 0.8                                       # m/s up in the push-off: its end, the toes roll
+ONE_FOOT_S = float(os.environ.get("JUMP_ONE_FOOT_S", "0.25"))  # s of one-foot stance after landing
 
 
 class JumpRunner:
@@ -114,6 +121,11 @@ class JumpRunner:
             self.requested = False
             self.t_req = None
             self.recovered_at = None
+            self.air_t = None                            # first sample of the flight (no foot contact)
+            self.touch_t = None                          # first contact after the flight
+            self.one_t = None                            # start of a one-foot stance after landing
+            self.still_t = None                          # start of a still two-foot stance after landing
+            self.hops = 0                                # airborne samples after the landing
             self.max_tilt = 0.0
             self.yaw_turn = 0.0                          # pelvis yaw change from ramp start to the request
             self.t_prev = None
@@ -158,7 +170,10 @@ class JumpRunner:
             dt = 0.01 if self.last_imu is None else min(max(t - self.last_imu, 0.0), 0.05)
             self.last_imu = t
             if getattr(self, "imu_log", None) is not None and self.stage not in ("idle", "done"):
-                self.imu_log.append((t, time.perf_counter()))          # JUMP_TRACE only
+                self.imu_log.append((t, time.perf_counter(),                 # JUMP_TRACE only
+                                     m.angular_velocity.x, m.angular_velocity.y, m.angular_velocity.z,
+                                     m.linear_acceleration.x, m.linear_acceleration.y, m.linear_acceleration.z,
+                                     m.orientation.w, m.orientation.x, m.orientation.y, m.orientation.z))
             self.est.imu_update([m.angular_velocity.x, m.angular_velocity.y, m.angular_velocity.z],
                                 [m.linear_acceleration.x, m.linear_acceleration.y, m.linear_acceleration.z], dt)
             p = self.pending_js
@@ -200,7 +215,14 @@ class JumpRunner:
                 measured = np.asarray([m.effort[idx[n]] for n in JOINTS[:12]])
                 if np.isfinite(measured).all():
                     effort = measured
-            e = self.est.update(q, qd, target=self.target_cmd, effort=effort)
+            odo = "normal"
+            if self.stage == "policy" and self.requested and self.est.r_imu is not None and self.est.g is not None:
+                vz = float(-self.est.g @ (self.est.v - np.cross(self.est.w, self.est.r_imu)))
+                if self.pol.phase == 1 and vz > PUSH_VZ:
+                    odo = "push"
+                elif self.pol.phase == 2:
+                    odo = "flight"
+            e = self.est.update(q, qd, target=self.target_cmd, effort=effort, odo=odo)
             if self.stage == "idle" or self.stage == "done":
                 return
             if self.respawned:
@@ -242,6 +264,50 @@ class JumpRunner:
                                      est_inputs=dict(lin_vel=e.lin_vel, ang_vel=self.est.w, tilt=tilt)))
             if self.requested and self.recovered_at is None and self.pol.phase in (0, 4) and t - self.t_req > 0.3:
                 self.recovered_at = t
+            if self.requested:
+                airborne = not any(e.contact)
+                if airborne:
+                    if self.air_t is None:
+                        self.air_t = t
+                elif self.air_t is not None:
+                    # contact after a real flight (>= 0.15 s; the push-off flickers for 20-60 ms)
+                    if self.touch_t is None and t - self.air_t >= 0.15:
+                        self.touch_t = t
+                    self.air_t = None
+            # 12/17: twice the policy landed, stood on one foot without finishing its phase and tipped
+            # over 1.5-2 s later (good jumps finish 0.8-0.9 s after touchdown, slowest 1.5 s): hand
+            # back to the walking policy, which steps to catch itself
+            # 12/17 batch 14: handed over at 1.3 s on one foot, tilt 15 deg and growing -> the walking
+            # policy staggered (57 deg) and fell. A sustained one-foot stance is the early sign
+            # (good jumps: at most ~0.14 s of single support): hand over as soon as it lasts ONE_FOOT_S
+            if self.touch_t is not None and t - self.touch_t > 0.25 and sum(e.contact) == 1:
+                if self.one_t is None:
+                    self.one_t = t
+            else:
+                self.one_t = None
+            one_foot = self.one_t is not None and t - self.one_t >= ONE_FOOT_S
+            # 12/17 jump bench: falls came from the policy hopping in place after the landing; handing
+            # over to the walking policy on the 3rd airborne sample after touchdown + 0.1 s cut the
+            # falls 1.5 % -> 0.4 % (900 jumps 1.40-1.75 m, walk_node taking over)
+            if self.touch_t is not None and t - self.touch_t > 0.1 and not any(e.contact):
+                self.hops += 1
+            hop = HOP_N > 0 and self.hops >= HOP_N
+            # standing still on both feet but the policy has not closed its phase: that is a recovery
+            # (good jumps: still from ~1.0 s after touchdown, phase closes ~0.1 s later)
+            if (self.touch_t is not None and t - self.touch_t > 0.6 and sum(e.contact) == 2
+                    and tilt < math.radians(6.0) and float(np.linalg.norm(e.lin_vel)) < 0.3):
+                if self.still_t is None:
+                    self.still_t = t
+            else:
+                self.still_t = None
+            if self.recovered_at is None and self.still_t is not None and t - self.still_t >= 0.4:
+                self._finish(True, f"stable {t - self.touch_t:.1f} s after touchdown (phase {self.pol.phase})")
+                return
+            if (HANDOVER_S > 0 and self.recovered_at is None and self.touch_t is not None
+                    and (one_foot or hop or t - self.touch_t > HANDOVER_S) and tilt < math.radians(25.0)):
+                self._finish(True, f"handover {t - self.touch_t:.1f} s after touchdown (phase {self.pol.phase}"
+                                   f"{', one foot' if one_foot else ''}{', hop' if hop else ''}, tilt {math.degrees(tilt):.0f} deg)")
+                return
             if self.recovered_at is not None and t - self.recovered_at >= self.HOLD:
                 self._finish(True, "recovered")
             elif self.requested and t - self.t_req > self.TIMEOUT:

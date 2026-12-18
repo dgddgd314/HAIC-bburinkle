@@ -24,6 +24,8 @@ import threading  # noqa: E402
 
 import numpy as np  # noqa: E402
 
+from std_msgs.msg import Empty  # noqa: E402
+
 from mission_api import FAIL, Mission, MissionResult, run_standalone  # noqa: E402
 from custom.navigation.nav import Navigator  # noqa: E402
 from custom.navigation.walk_cmd import send  # noqa: E402
@@ -102,7 +104,10 @@ class Mission6(Mission):
 
     def __init__(self) -> None:
         super().__init__()
-        self.nav = Navigator(self, v_max=V_MAX, w_max=W_MAX)
+        # a respawn puts G1 back at (16, 11) and draws a new ball position: drop everything and start over
+        self.respawned = threading.Event()
+        self.create_subscription(Empty, "/g1/respawned", lambda _m: self.respawned.set(), 10)
+        self.nav = Navigator(self, v_max=V_MAX, w_max=W_MAX, interrupted=self.respawned)
         # 빠른 걷기는 서 있다가 0.8-0.9 rad/s로 돌리면 거의 안 돈다(시계 방향 0.17-0.23 rad/s, 경로 따라가기가
         # 120 s 멈춘 원인). 1.2면 양쪽 0.6 rad/s. 넓은 경기장이라 ICP 제한(0.9)을 이 미션에서만 올린다.
         self.nav.W_ICP = TURN_W
@@ -171,6 +176,9 @@ class Mission6(Mission):
         for goal_yaw, w in ((base + sgn * SCAN_HALF, sgn * SCAN_W), (base - sgn * SCAN_HALF, -sgn * SCAN_W)):
             t_end = time.monotonic() + 2 * SCAN_HALF / SCAN_W * 2.5 + 3.0
             while time.monotonic() < t_end:
+                if self.respawned.is_set():      # turning now would hide the known start heading
+                    self.stop()
+                    return None
                 p = self.nav.pose()
                 if p is None:
                     break
@@ -247,6 +255,8 @@ class Mission6(Mission):
     def look_for_ball(self):
         """VIEW에서 돌며 찾고, 없으면 VIEW2(공이 VIEW 바로 앞일 때)에서 다시."""
         for spot in (None, VIEW2):
+            if self.respawned.is_set():
+                return None
             if spot is not None:
                 b = self.walk_and_look(spot, timeout=60.0)
                 if b is not None:
@@ -382,6 +392,8 @@ class Mission6(Mission):
         if start is None:
             self.log("[M6] keeper window unavailable; observing again before shooting")
             return False
+        if self.respawned.is_set():
+            return False
         self._goal_seen = None           # each kick: goal looks start fresh
         return self.kick.run(speed=KICK_SPEED, start_at=start)
 
@@ -397,7 +409,9 @@ class Mission6(Mission):
             n += 1
             if b is not None and inside_goal(b):
                 self.log(f"[M6] goal candidate ({b[0]:.2f}, {b[1]:.2f}), frame {n}")
-                if previous is not None and math.dist(previous, b) <= 2 * BALL_R:
+                # still rolling inside the goal: 8.82/1.75 then 8.48/1.75 one frame later was refused
+                # and 95 s went into searching (12/18); both sightings are inside, so 0.6 m is enough
+                if previous is not None and math.dist(previous, b) <= 0.6:
                     return True
                 # a ball in a goal corner is seen in one frame per look (12/16: 6.91/1.07 then
                 # 6.87/1.27 a look later, then 60 s of searching): a still ball across looks counts
@@ -413,14 +427,32 @@ class Mission6(Mission):
 
     # ------------------------------------------------------------------ mission
     def run(self) -> MissionResult:
+        """Play from scratch after every respawn (12/18: after a fall G1 went on to the old ball
+        position and kicked at nothing, 90 s)."""
         self.begin_mission(6)
-        t0 = self._t0 = time.monotonic()
+        self._t0 = time.monotonic()
+        while True:
+            self.respawned.clear()
+            result = self.play()
+            self.watch_keeper(False)
+            # giving up while lying on the floor: the respawn comes 5 s (sim) after the fall
+            if not self.respawned.is_set() and (result.status != FAIL or not self.respawned.wait(12.0)):
+                return result
+            self._goal_seen = None
+            self.log("[M6] respawned: starting over from (16, 11)")
+            self.nav.settle(0.5)
+
+    def play(self) -> MissionResult:
+        """Find the ball, kick, confirm the goal."""
+        t0 = time.monotonic()
         if not self.enter_from_delivery_room():
             self.stop()
             return MissionResult(self.MISSION, status=FAIL, detail="Could not reach the corridor")
         ball = None
         confirmed = False
         for attempt in range(4):
+            if self.respawned.is_set():
+                break
             if ball is None:
                 ball = self.walk_and_look(VIEW) or self.look_for_ball()
             if ball is None:
@@ -430,6 +462,8 @@ class Mission6(Mission):
             p = self.nav.pose()
             if p is None:
                 break
+            # come to rest from the walk first (12/18: braking from 1.3 m/s while turning, G1 fell once)
+            self.nav.settle(0.4)
             self.nav.turn_to(math.atan2(ball[1] - p[1], ball[0] - p[0]), tol_deg=8.0)
             self.nav.settle(0.65)
             seen = ball
@@ -451,6 +485,8 @@ class Mission6(Mission):
             self.log(f"[M6] attempt {attempt + 1}: ball ({ball[0]:.2f}, {ball[1]:.2f}), "
                      f"{math.dist(ball, GOAL):.2f} m to the goal, {time.monotonic() - t0:.0f} s")
             kicked = self.shoot(ball)
+            if self.respawned.is_set():
+                break
             if kicked and self.in_goal():
                 self.log(f"[M6] ball in the goal, {time.monotonic() - t0:.0f} s")
                 confirmed = True

@@ -56,16 +56,17 @@ class ConeDetector:
         if msg.encoding not in ("rgb8", "bgr8"):
             return
         a = np.frombuffer(msg.data, np.uint8).reshape(msg.height, msg.width, 3)
-        self.img = (a[:, :, ::-1] if msg.encoding == "bgr8" else a).copy(), time.monotonic()
+        self.img = (a[:, :, ::-1] if msg.encoding == "bgr8" else a).copy(), time.monotonic(), msg.header.stamp
 
     def _on_info(self, msg):
         self.K = np.array(msg.k, float).reshape(3, 3)
 
-    def _camera_pose(self):
-        """설정한 하향 각도를 반영한 광학 좌표계의 지도 자세를 반환한다."""
+    def _camera_pose(self, stamp=None):
+        """설정한 하향 각도를 반영한 광학 좌표계의 지도 자세를 반환한다 (stamp: 영상을 찍은 시각)."""
         from rclpy.time import Time
         try:
-            t = self.m._tf().lookup_transform("map", CAMERA_FRAME, Time()).transform
+            t = self.m._tf().lookup_transform("map", CAMERA_FRAME,
+                                              Time() if stamp is None else Time.from_msg(stamp)).transform
         except Exception:                                             # noqa: BLE001
             return None
         q = t.rotation
@@ -82,15 +83,17 @@ class ConeDetector:
         u = self.K @ (c / c[2])
         return u[0], u[1], c[2]
 
-    def classify_once(self, debug_path: str | None = None):
-        """{slot: (colour or None, votes)} from the latest image, or None if not ready."""
-        if self.img is None or self.K is None:
+    def classify_once(self, debug_path: str | None = None, img=None, at_stamp: bool = False):
+        """{slot: (colour or None, votes)} from the latest image, or None if not ready.
+        at_stamp: use the camera pose of the moment the image was taken."""
+        img = img or self.img
+        if img is None or self.K is None:
             return None
-        pose = self._camera_pose()
+        pose = self._camera_pose(img[2] if at_stamp else None)
         if pose is None:
             return None
         R, t = pose
-        rgb = self.img[0]
+        rgb = img[0]
         H, W = rgb.shape[:2]
         cls, _ = hue_class(rgb)
         out = {}
@@ -125,16 +128,29 @@ class ConeDetector:
         total = {s: np.zeros(3) for s in CONE_SLOTS}
         n = 0
         last_stamp = self.img[1] if self.img is not None else None
+        stamp_until = time.monotonic() + 0.5 * timeout      # no pose at the image times: use the latest
         while time.monotonic() < end and n < frames:
             if self.img is not None and self.img[1] != last_stamp:
-                last_stamp = self.img[1]
+                img = self.img
+                last_stamp = img[1]
                 dbg = str(Path(debug_dir) / f"cones_{view}_{n}.png") if debug_dir else None
-                r = self.classify_once(dbg)
+                # the pose of that instant arrives up to a few 0.1 s after the image. With the latest
+                # pose and G1 still swinging out of a turn, one frame read the neighbour's cone
+                # (12/18: blue was voted left and middle, G1 stopped one cone off)
+                r, wait = None, min(end, time.monotonic() + 0.8)
+                while r is None and time.monotonic() < wait:
+                    r = self.classify_once(dbg, img, at_stamp=time.monotonic() < stamp_until)
+                    if r is None:
+                        time.sleep(0.03)
                 if r is not None:
                     for s, (_, v) in r.items():
                         total[s] += v
                     n += 1
-            time.sleep(0.1)
+                    if self._smeared(total):
+                        self.log("[cones] one colour in two places, starting over: " + ", ".join(
+                            f"{s}: g{int(v[0])} b{int(v[1])} o{int(v[2])}" for s, v in total.items()))
+                        total, n = {s: np.zeros(3) for s in CONE_SLOTS}, 0
+            time.sleep(0.02)
         if n == 0:
             self.log("[cones] no camera image / camera TF")
             return {}
@@ -158,6 +174,12 @@ class ConeDetector:
                  ", ".join(f"{s}: g{int(v[0])} b{int(v[1])} o{int(v[2])}" for s, v in total.items()) +
                  f" -> {order}")
         return order
+
+    @staticmethod
+    def _smeared(total) -> bool:
+        """True if a colour has many votes in two slots: the frames do not line up with the cones."""
+        v = np.sort(np.array(list(total.values())), axis=0)          # per colour, over the slots
+        return bool(np.any((v[-2] >= 30) & (v[-2] > 0.2 * v[-1])))
 
     @staticmethod
     def _save_debug(rgb, boxes, out, path):

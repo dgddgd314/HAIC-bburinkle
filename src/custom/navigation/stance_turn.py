@@ -16,6 +16,7 @@ def turn_to_stopped(nav, yaw_goal, tol_deg=5.0, timeout=15.0, label="M6"):
     progress_yaw = None
     progress_at = time.monotonic()
     turn_floor = MIN_MOVE[2]
+    creep_min, creep_yaw = 0.0, None   # s: slow creeps get a minimum length once one did not turn G1
     stretch, last_yaw = 1.0, None   # pulses lengthen while G1 does not turn (standing feet)
     try:
         while time.monotonic() < deadline:
@@ -56,13 +57,21 @@ def turn_to_stopped(nav, yaw_goal, tol_deg=5.0, timeout=15.0, label="M6"):
                 # sensor walking node: pulses under 0.5 s do not step (0 deg) and 1 s ones turn
                 # 40-55 deg, so creep at a steady 0.6 rad/s (~20 deg/s, coasts 1-8 deg) and stop
                 # a few degrees early; G1 at <= 0.44 rad/s only twists the pelvis and swings back.
-                until = time.monotonic() + 4.0
+                # 12/18: 4.4 deg off with a 4.0 deg tolerance, every creep stopped 3 deg early before
+                # G1 had stepped -> 2 min on the spot. Then keep creeping a little longer each time.
+                if creep_yaw is not None:
+                    turned = abs(math.atan2(math.sin(yaw - creep_yaw), math.cos(yaw - creep_yaw)))
+                    creep_min = 0.0 if turned > math.radians(1.5) else min(creep_min + 0.4, 1.6)
+                creep_yaw = yaw
+                creep_from = time.monotonic()
+                until = creep_from + 4.0
                 while time.monotonic() < until:
                     p2 = nav.m.pose(timeout=0.2)
                     if p2 is None:
                         break
                     e2 = math.atan2(math.sin(yaw_goal - p2[2]), math.cos(yaw_goal - p2[2]))
-                    if abs(e2) < math.radians(SLOW_LEAD) or e2 * error < 0:
+                    if ((abs(e2) < math.radians(SLOW_LEAD) and time.monotonic() - creep_from >= creep_min)
+                            or e2 * error < 0):
                         break
                     send(nav.m, 0.0, 0.0, math.copysign(SLOW_W, error))
                     time.sleep(0.05)

@@ -258,6 +258,7 @@ class Navigator:
         seg = 0
         gx, gy = path[-1]
         lost_since = None
+        escape_until = None                 # wall-margin step-out deadline (once per follow)
         t_log = time.monotonic()
         try:
             while time.monotonic() < deadline:
@@ -309,6 +310,25 @@ class Navigator:
                     along = max(0.0, min(1.0, along))
                     tx, ty = ax + along * dx, ay + along * dy
                     if math.hypot(tx - x, ty - y) < 1e-6 or not self.grid.segment_free(x, y, tx, ty):
+                        # standing in a blocked (wall-margin) cell: every segment from here is
+                        # "blocked", so first side-step to the nearest free cell (12/17 M6 h1:
+                        # stopped at once and crept 6 m in stop_at pulses, 90 s)
+                        here = self.grid.to_cell(x, y)
+                        free = None if self.grid.free(*here) else self.grid.nearest_free(*here, max_cells=6)
+                        if free is not None and escape_until is None:
+                            escape_until = time.monotonic() + 4.0
+                            self.log(f"[nav] standing in a wall margin at ({x:.2f}, {y:.2f}); stepping out")
+                        if free is not None and time.monotonic() < escape_until:
+                            ex, ey = self.grid.to_world(*free)
+                            d = max(math.hypot(ex - x, ey - y), 1e-6)
+                            c, s = math.cos(yaw), math.sin(yaw)
+                            bx, by = c * (ex - x) + s * (ey - y), -s * (ex - x) + c * (ey - y)
+                            sp = max(MIN_MOVE[0], min(self.NEAR_VMAX, self.NEAR_GAIN * d))
+                            vx, vy = bx / d * sp, by / d * sp
+                            k = max(-vx / 0.4, abs(vy) / 0.35, 1.0)
+                            send_cmd(self.m, vx / k, vy / k, 0.0)
+                            time.sleep(0.05)
+                            continue
                         self.log("[nav] no visible route back to path; stopping")
                         return False
                 if on_final_leg and dg < self.NEAR and self.grid.segment_free(x, y, gx, gy):

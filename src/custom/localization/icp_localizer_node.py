@@ -271,6 +271,11 @@ class IcpLocalizer(Node):
                     r3 = self.loc.relocalize(pts, prior, radius=2.5, step=0.25, yaw_range_deg=30.0, ref=ref)
                     if r3.ok:
                         res = r3
+                if not res.ok and self.bad >= 2:
+                    # turned away more than 45 deg at the respawn (12/18: -54 deg): any heading
+                    r3 = self.loc.relocalize(pts, prior, radius=1.0, step=0.25, yaw_range_deg=180.0, ref=ref)
+                    if r3.ok:
+                        res = r3
             if lost and not res.ok:
                 for sx, sy, syaw in KNOWN_SPOTS:
                     r2 = self.loc.relocalize(pts, Pose(sx, sy, math.radians(syaw), prior.z, prior.roll,

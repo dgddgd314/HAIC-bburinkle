@@ -43,6 +43,9 @@ class StateEstimator:
     """
 
     F_ON, F_OFF = 40.0, 20.0      # N, normal force hysteresis for contact
+    F_LOADED = 120.0              # N, a foot this loaded touches even if the height estimate says 6-20 cm up
+    F_SURE = 250.0                # N, a foot this loaded touches whatever the height estimate says
+    F_PUSH = 200.0                # N, end of the push-off: only a foot this loaded is a fixed stance foot
 
     def __init__(self, m_free=None, xml: Path = G1_XML):
         self.m = mujoco.MjModel.from_xml_path(str(xml))
@@ -123,7 +126,9 @@ class StateEstimator:
             v_pel = self.v - np.cross(w, self.r_imu)
             self.h += float(-self.g @ v_pel) * dt
 
-    def update(self, q, qd, target=None, effort=None):
+    def update(self, q, qd, target=None, effort=None, odo="normal"):
+        """odo: "normal"; "push" = end of the push-off (only a firmly loaded foot is fixed);
+        "flight" = flight phase (only a clearly loaded foot is fixed)."""
         """Policy rate: contacts from leg torques, leg-odometry corrections.
         target: the joint position targets in effect (what we last commanded)."""
         if self.g is None:
@@ -142,7 +147,11 @@ class StateEstimator:
                 self.force[k] = up @ F
             if self.h is not None:                      # a foot far above the floor is not touching it
                 fz = np.array([self.h + up @ p for p, _, _, _ in feet])
-                near = fz < 0.06
+                # 12/17: twice the flight height estimate ended 4-10 cm high, so loaded feet (180-290 N
+                # on both) never counted as near, the height never got corrected and the policy stayed
+                # in its flight phase until it fell. A clearly loaded foot (in flight the legs read
+                # < 0 N) counts as touching within 0.20 m
+                near = (fz < 0.06) | ((fz < 0.20) & (self.force > self.F_LOADED)) | (self.force > self.F_SURE)
             else:
                 near = np.ones(2, bool)
             contact = np.where((self.force > self.F_ON) & near, True,
@@ -153,6 +162,14 @@ class StateEstimator:
             weight = np.ones(2)
         if self.h is None:                              # start: standing on the floor
             self.h = -min(up @ p for p, _, _, _ in feet)
+        # 12/17 jump bench (sim model, GT): at the end of the push-off the toes roll while the legs
+        # still read 50-200 N, leg odometry took the foot as fixed and the take-off speed came out up
+        # to 1 m/s low -> in flight the height read 20-50 cm low and the landings were hard (falls).
+        # Fixed feet only when firmly loaded there: height error at touchdown max 0.45 -> 0.28 m
+        if odo == "push":
+            weight = weight * (self.force > self.F_PUSH)
+        elif odo == "flight":
+            weight = weight * (self.force > self.F_LOADED)
         if weight.sum() > 0.05:
             # stance foot fixed: v_pelvis = -(w x p + v_rel), v_imu = v_pelvis + w x r_imu
             vs = np.array([-(vr + np.cross(w, p)) + np.cross(w, r_imu) for p, vr, _, _ in feet])

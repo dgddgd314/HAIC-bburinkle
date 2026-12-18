@@ -9,7 +9,8 @@ bringup.launch.py starts this script.  It
         127.0.0.1:18055 -> server pi0.5 policy   (mission 5)
   2. runs the team's start script on the server (start_team_models.sh: starts whichever service is
      not answering; it does nothing when all three are up), and
-  3. keeps the tunnel alive: if ssh exits it is opened again.
+  3. keeps watching: if ssh exits the tunnel is opened again; if a service stops answering the start
+     script is run again.
 
 Ports already answering on this PC (a tunnel opened by hand) are left alone.
 
@@ -24,6 +25,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 
@@ -55,6 +57,24 @@ def healthy(port: int) -> bool:
         return False
 
 
+def watch_services(stop) -> None:
+    """Start what is down at once, then check every 5 s: a service silent for three checks in a row
+    (a busy one can miss one) -> run the start script again."""
+    misses, first = 0, True
+    while not stop["flag"]:
+        down = [p for p in HEALTH if not healthy(p)]
+        misses = misses + 1 if down else 0
+        if down and (first or misses >= 3):
+            log(f"not answering: {down}")
+            start_services()
+            report()
+            misses = 0
+        elif first:
+            report()
+        first = False
+        time.sleep(5.0)
+
+
 def start_services() -> None:
     """Run the team start script on the server (idempotent; waits until every service answers)."""
     log(f"starting missing services on {HOST}: {START}")
@@ -68,7 +88,8 @@ def start_services() -> None:
 
 
 def open_tunnel(ports) -> subprocess.Popen:
-    args = ["ssh", "-N", *SSH_OPTS, "-o", "ExitOnForwardFailure=yes"]
+    # compressed: the M5 camera images shrink to ~40 % (slow upload lines, 12/18)
+    args = ["ssh", "-N", "-C", *SSH_OPTS, "-o", "ExitOnForwardFailure=yes"]
     for local, remote in ports:
         args += ["-L", f"127.0.0.1:{local}:127.0.0.1:{remote}"]
     log("tunnel " + ", ".join(f"{l}->{r}" for l, r in ports) + f" via {HOST}")
@@ -101,7 +122,7 @@ def main() -> None:
     tunnel = None
     stop = {"flag": False}
     signal.signal(signal.SIGTERM, lambda *_: stop.update(flag=True))
-    started = False
+    watcher = None
     try:
         while not stop["flag"]:
             if ours and (tunnel is None or tunnel.poll() is not None):
@@ -112,11 +133,9 @@ def main() -> None:
                 if not wait_ports(ours, 60):
                     log("tunnel ports did not open within 60 s")
                     continue
-            if not started:
-                if not all(healthy(p) for p in HEALTH):
-                    start_services()
-                report()
-                started = True
+            if watcher is None:
+                watcher = threading.Thread(target=watch_services, args=(stop,), daemon=True)
+                watcher.start()
             time.sleep(1.0)
     except KeyboardInterrupt:
         pass
@@ -129,8 +148,9 @@ if __name__ == "__main__":
     main()
 
 
-def wait_for_server(url: str, timeout: float = 120.0, log=print) -> bool:
-    """Missions 4 / 5: wait until the tunnelled server port answers (bringup may still be opening it)."""
+def wait_for_server(url: str, timeout: float = 240.0, log=print) -> bool:
+    """Missions 4 / 5: wait until the service itself answers (the tunnel's port is open even while the
+    service behind it is down or still loading its model)."""
     from urllib.parse import urlparse
     port = urlparse(url).port
     if port is None:
@@ -138,7 +158,7 @@ def wait_for_server(url: str, timeout: float = 120.0, log=print) -> bool:
     deadline = time.monotonic() + timeout
     warned = False
     while time.monotonic() < deadline:
-        if port_open(port):
+        if healthy(port) if port in HEALTH else port_open(port):
             return True
         if not warned:
             log(f"[gpu_link] waiting for the team GPU server on port {port} ...")

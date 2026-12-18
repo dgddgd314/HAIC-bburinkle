@@ -55,11 +55,14 @@ TAIL_WZ = 0.11                                # policy units: gait on (>= 0.1), 
 RIGHT_PHASE = float(os.environ.get("WALK_RIGHT_PHASE", "0.5"))
 CMD_TIMEOUT = 0.5                             # s sim: /cmd_vel silent this long -> stop (simulator: 0.5 s)
 RESPAWN_SETTLE = 1.0                          # s sim: stand still after a respawn before walking
+RESPAWN_STAND = 0.2                           # s sim: send the standing pose right after a respawn
+RESPAWN_TILT = 8.0                            # deg: leaning more than this after it -> stand up ourselves
 BLEND_S = float(os.environ.get("WALK_BLEND_S", "0"))     # s: ease from a foreign pose into walking (0.4 tested 12/16: hand-over tilt 8-31 deg, no better -> off)
 FOREIGN_HOLD = float(os.environ.get("WALK_FOREIGN_HOLD", "0.15"))  # s sim: quiet time before we take the joints back (0.06 resumed walking twice inside every kick and swapped in the walking gains; < 0.2 s, after which the simulator switches to its built-in controller, TA notice 12/16)
 DEBUG = os.environ.get("WALK_DEBUG") == "1"
 UNSTALL = os.environ.get("WALK_UNSTALL", "vx")     # turn-stall kick: vx (0.4 m/s for 0.5 s; best of flip | phase0 | vx) | 0
 STALL_S = float(os.environ.get("WALK_STALL_S", "0.4"))
+RESPAWN_ACC_GAIN = 0.1                        # same, while held still after a respawn
 ACC_GAIN = 0.01                               # per IMU sample: accelerometer pull on the gravity estimate
 
 
@@ -151,6 +154,26 @@ class WalkNode(Node):
         # notice 12/16) until G1 has settled and the mission asks to move: taking the joints at
         # once out of a jump left a 29 deg offset and G1 fell straight after the respawn (12/16)
         self.respawn_quiet, self.respawn_t = True, None
+        # a joint command from the fall can reach the simulator just after the teleport: it bent the
+        # legs for 0.2 s and the idle hold then froze G1 leaning 8-65 deg and turned up to 54 deg
+        # (12/18: never relocalized, or counted as a second fall). Replace it with the standing pose.
+        self.send_gains()
+        self.send_pose(DEFAULT_POS)
+
+    def send_gains(self):
+        g = JointState()
+        g.name = list(JOINTS)
+        g.position = [float(v) for v in KP]
+        g.velocity = [float(v) for v in KD]
+        self.gains.publish(g)
+
+    def send_pose(self, pos):
+        msg = JointState()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = ME
+        msg.name = list(JOINTS)
+        msg.position = [float(v) for v in pos]
+        self.pub.publish(msg)
 
     def reset_policy(self):
         self.action[:] = 0.0
@@ -173,7 +196,9 @@ class WalkNode(Node):
         else:
             self.g = self.g - np.cross(w, self.g) * dt
             if abs(na - G) < 3.0:             # walking: the pelvis acceleration averages out
-                self.g += ACC_GAIN * (-a / na - self.g)
+                # standing still after a respawn: follow the accelerometer quickly, the first sample is
+                # still shaken by the teleport (12/18: 28 deg wrong after 1 s, G1 walked off and fell)
+                self.g += (RESPAWN_ACC_GAIN if self.respawn_quiet else ACC_GAIN) * (-a / na - self.g)
             self.g /= np.linalg.norm(self.g)
             # standing still and the estimate far from the accelerometer for 0.3 s: start over
             calm = abs(na - G) < 1.5 and np.linalg.norm(w) < 0.5
@@ -210,13 +235,21 @@ class WalkNode(Node):
         if self.last_js_t is not None and t < self.last_js_t - 0.5:      # sim restarted
             self.foreign_t = None
         self.last_js_t = t
-        if self.g is None:
-            return
         if self.respawn_quiet:
             if self.respawn_t is None:
                 self.respawn_t = t
-            if t - self.respawn_t < RESPAWN_SETTLE or np.linalg.norm(self.target_cmd) <= 1e-3:
+            if t - self.respawn_t < RESPAWN_STAND:
+                self.send_pose(DEFAULT_POS)
+        if self.g is None:
+            return
+        if self.respawn_quiet:
+            if t - self.respawn_t < RESPAWN_SETTLE:
                 return
+            lean = math.degrees(math.acos(max(-1.0, min(1.0, -self.g[2]))))
+            if np.linalg.norm(self.target_cmd) <= 1e-3:
+                if lean < RESPAWN_TILT:
+                    return
+                self.get_logger().warning(f"leaning {lean:.0f} deg after the respawn: standing up")
             self.respawn_quiet = False
             self.paused = False
             self.reset_policy()
@@ -235,11 +268,7 @@ class WalkNode(Node):
             self.get_logger().info(f"joints free again: walking resumed (largest joint offset from the "
                                    f"walking pose {math.degrees(dev.max()):.0f} deg, {JOINTS[int(dev.argmax())]})")
         if self.need_gains:
-            g = JointState()
-            g.name = list(JOINTS)
-            g.position = [float(v) for v in KP]
-            g.velocity = [float(v) for v in KD]
-            self.gains.publish(g)
+            self.send_gains()
             self.need_gains = False
         if self.cmd_t is not None and t - self.cmd_t > CMD_TIMEOUT:     # as the simulator: stop
             self.target_cmd = np.zeros(3)
@@ -297,10 +326,6 @@ class WalkNode(Node):
         if not np.all(np.isfinite(a)):
             return
         self.action[:] = a
-        msg = JointState()
-        msg.header.stamp = self.get_clock().now().to_msg()
-        msg.header.frame_id = ME
-        msg.name = list(JOINTS)
         pos = DEFAULT_POS + ACTION_SCALE * a
         if self.blend_left > 0:
             # a kick ends with the elbows 60-80 deg off the walking pose; snapping them back in one
@@ -308,8 +333,7 @@ class WalkNode(Node):
             w = 1.0 - self.blend_left / BLEND_S
             pos = self.blend_q + w * (pos - self.blend_q)
             self.blend_left -= POLICY_DT
-        msg.position = [float(v) for v in pos]
-        self.pub.publish(msg)
+        self.send_pose(pos)
         self.steps += 1
         if DEBUG and self.steps % 10 == 0:
             self.get_logger().info(f"dbg t {t:.2f} cmd {self.cmd.round(2).tolist()} g {self.g.round(3).tolist()} "

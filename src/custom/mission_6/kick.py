@@ -19,6 +19,7 @@ from scipy.spatial.transform import Rotation
 
 from custom.mission_6.timed_kick_policy import KickPolicy
 
+EASE_S = float(__import__("os").environ.get("M6_EASE_S", "0"))   # s sim: arms to the walking pose after a kick. 0.5 tried 12/18: 14 of 25 runs fell (was 4 of 38) -> off
 T_CONTACT = 0.93            # 킥 시작 -> 공이 움직이기 시작(오프라인 대회 모델 측정, 8 m/s)
 
 
@@ -99,6 +100,29 @@ class Kick:
         return ball[0] + (goal_y - ball[1]) * math.cos(a) / math.sin(a)
 
     # --- run
+    def _ease_arms(self, target, t0):
+        """A kick ends with the elbows 58-67 deg off the walking pose; the walking policy took over from
+        there and G1 fell in 4 of 38 hand-overs (12/18). Legs keep the last kick target, the arms move
+        to the walking pose over EASE_S, then the walking node takes the joints back."""
+        from ros2_bridge.tools.g1_walk_policy_29dof import DEFAULT_POS, JOINTS
+        home = dict(zip(JOINTS, DEFAULT_POS))
+        arm = np.array([("shoulder" in n or "elbow" in n or "wrist" in n) for n in self.policy.names])
+        goal = np.array([home.get(n, v) for n, v in zip(self.policy.names, target)])
+        while True:
+            now = self.now()
+            if now is None:
+                return
+            w = min(1.0, (now - t0) / EASE_S)
+            pos = np.where(arm, target + w * (goal - target), target)
+            self.m.stop()
+            msg = self._JointState()
+            msg.name = self.policy.names
+            msg.position = pos.tolist()
+            self.cmd.publish(msg)
+            if w >= 1.0:
+                return
+            time.sleep(0.01)
+
     def wait_still(self, timeout: float = 6.0, min_rest: float = 0.6) -> bool:
         """걷기가 멈추고 관절·자이로가 가라앉을 때까지 (sim 시각 기준 최소 min_rest s)."""
         t0 = self.now()
@@ -153,6 +177,7 @@ class Kick:
         err = math.degrees(np.abs(q0 - d["joint_pos"][0]).max())
         self.m.log(f"[M6] kick start: sim {started:.2f}, speed {speed:.1f} m/s, joint error to start pose {err:.1f} deg")
         last, max_tilt = -1, 0.0
+        last_target = None
         deadline = time.monotonic() + 30
         try:
             while time.monotonic() < deadline:
@@ -166,6 +191,8 @@ class Kick:
                 el = now - started
                 if el >= dur:
                     self.m.log(f"[M6] kick done: {el:.2f} s, max tilt {max_tilt:.1f} deg")
+                    if EASE_S > 0 and last_target is not None:
+                        self._ease_arms(last_target, now)
                     return True
                 tick = int(el * self.policy.fps)
                 if tick <= last:
@@ -180,6 +207,7 @@ class Kick:
                 msg = self._JointState()
                 msg.name = self.policy.names
                 msg.position = np.asarray(target, float).tolist()
+                last_target = np.asarray(target, float)
                 self.cmd.publish(msg)
             return False
         finally:
